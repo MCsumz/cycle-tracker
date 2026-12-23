@@ -442,5 +442,57 @@
       }
     }
   },
-  "legendFertile": "most fertile (estimate)"
+  "legendFertile": "most fertile (estimate)",
+  "unusualCycle": "Unusual cycle",
+  "unusualTitle": "Mark this cycle as unusual?",
+  "unusualText": "For illness, a lot of stress, a long journey or when breastfeeding becomes clearly more or less. Ovulation can shift then. In this cycle green is only possible after a confirmed temperature rise.",
+  "unusualMark": "Mark",
+  "reasonUnusual": "This cycle is marked as unusual. Green only after a confirmed temperature rise.",
+  "hintUnusual": "This cycle is marked as unusual, so the calendar gives no green days. You can undo it by tapping any day of this cycle in the calendar.",
+  "rowUnusual": "marked as unusual",
+  "thisPhone": "This phone only",
+  "reminders": "Reminders",
+  "remindPeriod": "Period reminder",
+  "remindPeriodSub": "At 7 pm on the expected day, then 2 and 5 days later if nothing is logged",
+  "remindTemperature": "Temperature reminder",
+  "remindTemperatureSub": "Every morning at a time you choose",
+  "remindAt": "Every day at {time}",
+  "remindDenied": "Notifications are not allowed. Turn them on for Cycle Tracker in the phone settings.",
+  "notifyPeriod": "Is there something to log?",
+  "notifyTemperature": "Good morning! Please log today’s value.",
+  "lockTitle": "App lock",
+  "lockSub": "Open only with your own PIN",
+  "lockReason": "Unlock Cycle Tracker",
+  "@remindAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fingerprint": "fingerprint",
+  "unlockWith": "Unlock with {method}",
+  "unlockWithSub": "The PIN always works as well",
+  "usePin": "Use PIN",
+  "pinEnter": "Enter PIN",
+  "pinNew": "Choose a PIN with 4 digits",
+  "pinRepeat": "Enter the PIN again",
+  "pinMismatch": "The two PINs were different. Please start again.",
+  "pinWrong": "Wrong PIN",
+  "pinWait": "Too many attempts. Try again from {time}.",
+  "pinForgot": "Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.",
+  "@unlockWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "@pinWait": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

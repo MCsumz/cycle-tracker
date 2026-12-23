@@ -1,2 +1,3 @@
 NSCameraUsageDescription = "To scan the QR code of the other phone.";
 NSLocalNetworkUsageDescription = "To sync with your own server at home.";
+NSFaceIDUsageDescription = "To unlock the app.";

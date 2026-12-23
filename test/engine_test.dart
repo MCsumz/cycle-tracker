@@ -1,5 +1,6 @@
 import 'package:cycle_tracker/engine.dart';
 import 'package:cycle_tracker/models.dart';
+import 'package:cycle_tracker/reminders.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final base = DateTime.utc(2026, 1, 1);
@@ -47,6 +48,60 @@ void temps(AppData a, int firstDay, List<int> centi) {
 const low = [3640, 3645, 3642, 3638, 3650, 3644, 3641, 3647, 3643];
 
 void main() {
+  group('Ungewöhnlicher Zyklus', () {
+    test('Kalender gibt kein Grün, auch nicht in der Vorschau', () {
+      final a = history(year);
+      expect(colors(a, 28, 1, 28), contains('G'));
+      a.unusualDays.add(day(a, 12));
+      for (final now in [12, 20, 28, 40]) {
+        expect(colors(a, now, 1, 60), 'R' * 60, reason: 'Tag $now');
+      }
+      expect(at(a, 25).info(day(a, 25)).reason, Reason.unusual);
+    });
+
+    test('Temperatur macht weiter grün', () {
+      final a = history(year)..unusualDays.add(base);
+      a.unusualDays.add(day(a, 3));
+      temps(a, 8, [...low, 3670, 3675, 3680]);
+      final e = at(a, 20);
+      expect(e.info(day(a, 19)).color, DayColor.red);
+      expect(e.info(day(a, 20)).confirmed, isTrue);
+      expect(e.info(day(a, 2)).color, DayColor.red);
+    });
+
+    test('gilt nur für diesen Zyklus', () {
+      final a = history(year);
+      final normal = colors(a, 28, 1, 28);
+      a.unusualDays.add(addDays(a.periods.last.start, -1));
+      expect(colors(a, 28, 1, 28), normal);
+      expect(at(a, 28).cycles.where((c) => c.unusual), hasLength(1));
+    });
+  });
+
+  test('Erinnerungen: nur offene Termine, Messung schon eingetragen', () {
+    final a = history(year);
+    temps(a, 10, [3640]);
+    final e = at(a, 10);
+    final d = day(a, 10);
+    final now = DateTime(d.year, d.month, d.day, 5);
+    final plan =
+        planReminders(e, now, period: false, temperatureMinutes: 6 * 60 + 30);
+    expect(plan, hasLength(29));
+    expect(plan.first.at, DateTime(d.year, d.month, d.day + 1, 6, 30));
+    // Am zweiten Tag nach dem Termin bleibt die Erinnerung an Tag 5.
+    final n = e.nextPeriod!;
+    final late = DateTime(n.year, n.month, n.day + 2, 20);
+    expect(
+        planReminders(CycleEngine(a, addDays(n, 2)), late,
+                period: true, temperatureMinutes: null)
+            .map((r) => r.at),
+        [DateTime(n.year, n.month, n.day + 5, 19)]);
+    expect(
+        planReminders(CycleEngine(AppData(), n), now,
+            period: true, temperatureMinutes: null),
+        isEmpty);
+  });
+
   group('Kalender', () {
     test('ohne genug Zyklen ist jeder Tag rot', () {
       for (final h in [

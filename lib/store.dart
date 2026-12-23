@@ -108,6 +108,18 @@ class Store extends ChangeNotifier {
     });
   }
 
+  /// Markiert den Zyklus, in dem [d] liegt, oder nimmt die Markierung zurück.
+  Future<void> setUnusual(DateTime d, bool on) {
+    final c = engine.cycleFor(d);
+    return _set({
+      if (on)
+        Doc.unusualKey(d): true
+      else
+        for (final x in data.unusualDays)
+          if (engine.cycleFor(x)?.start == c?.start) Doc.unusualKey(x): null,
+    });
+  }
+
   Period? periodStartingOn(DateTime d) {
     for (final p in data.periods) {
       if (p.start == d) return p;

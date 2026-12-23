@@ -22,6 +22,7 @@ enum Reason {
   calendarBefore,
   strictNoTemps,
   waiting,
+  unusual,
   tooFew,
   outside,
   variable,
@@ -159,6 +160,7 @@ class Cycle {
     required this.earlySign,
     required this.signExtends,
     required this.ovulationPainDays,
+    required this.unusual,
   });
 
   final DateTime start;
@@ -189,6 +191,9 @@ class Cycle {
 
   /// Zyklustage mit Mittelschmerz.
   final List<int> ovulationPainDays;
+
+  /// Als ungewöhnlich markiert: Grün nur nach Temperatur.
+  final bool unusual;
 }
 
 class DayInfo {
@@ -293,10 +298,14 @@ class CycleEngine {
       if (log.ovulationPain) pain.add(d);
     }
     final shift = findTempShift(readings);
+    final last = addDays(p.start, end - 1);
+    final unusual =
+        data.unusualDays.any((d) => !d.isBefore(p.start) && !d.isAfter(last));
+    final byCalendar = calendarUsable && !unusual;
 
     // Beginn der roten Tage.
     final shortBefore = before != null && before < 21;
-    var firstRed = calendarUsable && !shortBefore ? calendarFirstRed : 1;
+    var firstRed = byCalendar && !shortBefore ? calendarFirstRed : 1;
     var earlySign = false;
     for (final d in [...anyMucus, ...lh, ...pain]) {
       if (d < firstRed) {
@@ -322,7 +331,7 @@ class CycleEngine {
           if (d <= shift.confirmedDay) d + 4,
       ].reduce(max);
       signExtends = greenFrom > base;
-    } else if (!tempMode && calendarUsable) {
+    } else if (!tempMode && byCalendar) {
       final base = calendarLastRed + 1;
       greenFrom = [base, for (final d in signs) d + 4].reduce(max);
       signExtends = greenFrom > base;
@@ -354,6 +363,7 @@ class CycleEngine {
       earlySign: earlySign,
       signExtends: signExtends,
       ovulationPainDays: pain,
+      unusual: unusual,
     );
   }
 
@@ -438,6 +448,7 @@ class CycleEngine {
         c.tempMode ? Reason.waiting : Reason.strictNoTemps,
       );
     }
+    if (c.unusual && c.shift == null) return (DayColor.red, Reason.unusual);
     if (!stats.enough && !c.tempMode) {
       return (DayColor.red, Reason.tooFew);
     }
@@ -502,7 +513,7 @@ class CycleEngine {
   (DayColor, Reason) _forecastColor(DateTime date, Cycle c, int n) {
     const none = (DayColor.none, Reason.tooFar);
     const variable = (DayColor.red, Reason.forecastVariable);
-    if (!calendarUsable) {
+    if (!calendarUsable || (c.unusual && c.shift == null)) {
       final (color, reason) = _color(c, n);
       if (n <= 35) {
         final maybeNext = n - 1 >= c.ovulationDay + 9;

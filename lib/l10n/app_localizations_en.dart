@@ -787,4 +787,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendFertile => 'most fertile (estimate)';
+
+  @override
+  String get unusualCycle => 'Unusual cycle';
+
+  @override
+  String get unusualTitle => 'Mark this cycle as unusual?';
+
+  @override
+  String get unusualText =>
+      'For illness, a lot of stress, a long journey or when breastfeeding becomes clearly more or less. Ovulation can shift then. In this cycle green is only possible after a confirmed temperature rise.';
+
+  @override
+  String get unusualMark => 'Mark';
+
+  @override
+  String get reasonUnusual =>
+      'This cycle is marked as unusual. Green only after a confirmed temperature rise.';
+
+  @override
+  String get hintUnusual =>
+      'This cycle is marked as unusual, so the calendar gives no green days. You can undo it by tapping any day of this cycle in the calendar.';
+
+  @override
+  String get rowUnusual => 'marked as unusual';
+
+  @override
+  String get thisPhone => 'This phone only';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get remindPeriod => 'Period reminder';
+
+  @override
+  String get remindPeriodSub =>
+      'At 7 pm on the expected day, then 2 and 5 days later if nothing is logged';
+
+  @override
+  String get remindTemperature => 'Temperature reminder';
+
+  @override
+  String get remindTemperatureSub => 'Every morning at a time you choose';
+
+  @override
+  String remindAt(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String get remindDenied =>
+      'Notifications are not allowed. Turn them on for Cycle Tracker in the phone settings.';
+
+  @override
+  String get notifyPeriod => 'Is there something to log?';
+
+  @override
+  String get notifyTemperature => 'Good morning! Please log today’s value.';
+
+  @override
+  String get lockTitle => 'App lock';
+
+  @override
+  String get lockSub => 'Open only with your own PIN';
+
+  @override
+  String get lockReason => 'Unlock Cycle Tracker';
+
+  @override
+  String get fingerprint => 'fingerprint';
+
+  @override
+  String unlockWith(String method) {
+    return 'Unlock with $method';
+  }
+
+  @override
+  String get unlockWithSub => 'The PIN always works as well';
+
+  @override
+  String get usePin => 'Use PIN';
+
+  @override
+  String get pinEnter => 'Enter PIN';
+
+  @override
+  String get pinNew => 'Choose a PIN with 4 digits';
+
+  @override
+  String get pinRepeat => 'Enter the PIN again';
+
+  @override
+  String get pinMismatch => 'The two PINs were different. Please start again.';
+
+  @override
+  String get pinWrong => 'Wrong PIN';
+
+  @override
+  String pinWait(String time) {
+    return 'Too many attempts. Try again from $time.';
+  }
+
+  @override
+  String get pinForgot =>
+      'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.';
 }

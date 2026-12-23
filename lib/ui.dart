@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import 'app_lock.dart' show BiometricKind;
 import 'engine.dart';
 import 'l10n/app_localizations.dart';
 import 'models.dart';
@@ -88,6 +89,11 @@ extension Format on AppLocalizations {
   String day(DateTime d) => DateFormat.MMMEd(_locale).format(d);
   String shortDate(DateTime d) => DateFormat.yMd(_locale).format(d);
   String month(DateTime d) => DateFormat.yMMMM(_locale).format(d);
+  String biometric(BiometricKind k) => switch (k) {
+        BiometricKind.fingerprint => fingerprint,
+        BiometricKind.faceId => 'Face ID',
+        BiometricKind.touchId => 'Touch ID',
+      };
   String time(DateTime d) => DateFormat.Hm(_locale).format(d);
 
   /// Montag bis Sonntag, abgekürzt.
@@ -127,6 +133,7 @@ extension Format on AppLocalizations {
         Reason.calendarBefore => reasonCalendarBefore,
         Reason.strictNoTemps => reasonStrictNoTemps,
         Reason.waiting => reasonWaiting,
+        Reason.unusual => reasonUnusual,
         Reason.tooFew => reasonTooFew(minCycles),
         Reason.outside => reasonOutside(minLength, maxLength),
         Reason.variable => reasonVariable,

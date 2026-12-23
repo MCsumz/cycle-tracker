@@ -117,14 +117,20 @@ class AppData {
   AppData({
     List<Period>? periods,
     Map<String, DayLog>? logs,
+    Set<DateTime>? unusualDays,
     this.accepted = false,
     this.specialSituation = false,
     this.strictMode = false,
   })  : periods = periods ?? [],
-        logs = logs ?? {};
+        logs = logs ?? {},
+        unusualDays = unusualDays ?? {};
 
   final List<Period> periods;
   final Map<String, DayLog> logs;
+
+  /// Tage mit Krankheit, Stress, Reise oder geändertem Stillen. Im Zyklus, in
+  /// den so ein Tag fällt, gilt der Kalender nicht.
+  final Set<DateTime> unusualDays;
 
   /// Hinweise beim ersten Start gelesen und bestätigt.
   bool accepted;

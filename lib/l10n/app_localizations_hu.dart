@@ -774,4 +774,109 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get legendFertile => 'legtermékenyebb (becsült)';
+
+  @override
+  String get unusualCycle => 'Szokatlan ciklus';
+
+  @override
+  String get unusualTitle => 'Szokatlannak jelölöd ezt a ciklust?';
+
+  @override
+  String get unusualText =>
+      'Betegség, sok stressz, nagy utazás esetén, vagy ha a szoptatás érezhetően több vagy kevesebb lesz. Ilyenkor a peteérés eltolódhat. Ebben a ciklusban zöld csak igazolt hőmérséklet-emelkedés után lehet.';
+
+  @override
+  String get unusualMark => 'Megjelölés';
+
+  @override
+  String get reasonUnusual =>
+      'Ez a ciklus szokatlannak van jelölve. Zöld csak igazolt hőmérséklet-emelkedés után lehet.';
+
+  @override
+  String get hintUnusual =>
+      'Ez a ciklus szokatlannak van jelölve, ezért a naptár nem ad zöld napot. Visszavonás: a naptárban koppints a ciklus egyik napjára.';
+
+  @override
+  String get rowUnusual => 'szokatlannak jelölve';
+
+  @override
+  String get thisPhone => 'Csak ez a telefon';
+
+  @override
+  String get reminders => 'Emlékeztetők';
+
+  @override
+  String get remindPeriod => 'Emlékeztető a menstruációra';
+
+  @override
+  String get remindPeriodSub =>
+      '19 órakor a várt napon, majd 2 és 5 nap múlva, ha nincs beírva semmi';
+
+  @override
+  String get remindTemperature => 'Emlékeztető a mérésre';
+
+  @override
+  String get remindTemperatureSub => 'Minden reggel a választott időpontban';
+
+  @override
+  String remindAt(String time) {
+    return 'Minden nap: $time';
+  }
+
+  @override
+  String get remindDenied =>
+      'Az értesítések nincsenek engedélyezve. Kapcsold be a Cycle Trackernél a telefon beállításaiban.';
+
+  @override
+  String get notifyPeriod => 'Van mit beírni?';
+
+  @override
+  String get notifyTemperature => 'Jó reggelt! Írd be a mai értéket.';
+
+  @override
+  String get lockTitle => 'Alkalmazászár';
+
+  @override
+  String get lockSub => 'Megnyitás csak saját PIN-kóddal';
+
+  @override
+  String get lockReason => 'Cycle Tracker feloldása';
+
+  @override
+  String get fingerprint => 'ujjlenyomat';
+
+  @override
+  String unlockWith(String method) {
+    return 'Feloldás ezzel: $method';
+  }
+
+  @override
+  String get unlockWithSub => 'A PIN-kód emellett mindig működik';
+
+  @override
+  String get usePin => 'PIN megadása';
+
+  @override
+  String get pinEnter => 'Add meg a PIN-kódot';
+
+  @override
+  String get pinNew => 'Válassz 4 számjegyű PIN-kódot';
+
+  @override
+  String get pinRepeat => 'Add meg újra a PIN-kódot';
+
+  @override
+  String get pinMismatch => 'A két PIN-kód eltért. Kezdd újra.';
+
+  @override
+  String get pinWrong => 'Hibás PIN-kód';
+
+  @override
+  String pinWait(String time) {
+    return 'Túl sok próbálkozás. Újra próbálhatod: $time.';
+  }
+
+  @override
+  String get pinForgot =>
+      'Jegyezd meg jól. Ha elfelejted a PIN-kódot, és a biometria sem működik, újra kell telepíteni az alkalmazást. Az adatok ekkor csak a másik telefonról vagy az otthoni szerverről jönnek vissza.';
 }

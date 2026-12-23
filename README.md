@@ -21,7 +21,9 @@ Cycle calendar with red and green days for Android and iOS, in English, German a
 - Learns from your own cycle lengths, green days by calendar after 6 cycles, always red when in doubt
 - Optional strict mode: green only after a confirmed rise in basal temperature
 - Evaluates basal temperature, cervical mucus, LH test strips and ovulation pain
+- Mark a cycle as unusual (illness, stress, travel, change in breastfeeding): green only after a confirmed temperature rise
 - Bleeding, pain, sex and notes for your records
+- Optional per phone: reminders with neutral wording and an app lock with its own PIN plus fingerprint or Face ID
 - Two phones, Android and iPhone mixed: automatic sync at home or transfer by QR code
 - No account, no cloud, no tracking
 

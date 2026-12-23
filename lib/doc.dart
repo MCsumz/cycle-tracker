@@ -25,6 +25,7 @@ class Doc {
   final Map<String, DocEntry> entries;
 
   static String periodKey(DateTime start) => 'p/${dayKey(start)}';
+  static String unusualKey(DateTime day) => 'u/${dayKey(day)}';
   static String logKey(DateTime day, String field) => 'l/${dayKey(day)}/$field';
 
   /// Liest JSON (auch das Format von 0.1.0) oder die kompakte Form.
@@ -132,6 +133,7 @@ class Doc {
   AppData toData({bool accepted = false}) {
     final periods = <Period>[];
     final fields = <String, Map<String, Object>>{};
+    final unusual = <DateTime>{};
     for (final e in entries.entries) {
       final v = e.value.v;
       final parts = e.key.split('/');
@@ -144,6 +146,8 @@ class Doc {
           throw const FormatException('Periodenende vor dem Beginn');
         }
         periods.add(Period(start, last));
+      } else if (parts.length == 2 && parts[0] == 'u') {
+        if (v as bool) unusual.add(_day(parts[1]));
       } else if (parts.length == 3 && parts[0] == 'l') {
         (fields[dayKey(_day(parts[1]))] ??= {})[parts[2]] = v;
       }
@@ -154,6 +158,7 @@ class Doc {
       logs: {
         for (final e in fields.entries) e.key: DayLog.fromFields(e.value),
       },
+      unusualDays: unusual,
       accepted: accepted,
       specialSituation: (value(specialKey) as bool?) ?? false,
       strictMode: (value(strictKey) as bool?) ?? false,

@@ -1401,6 +1401,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'most fertile (estimate)'**
   String get legendFertile;
+
+  /// No description provided for @unusualCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unusual cycle'**
+  String get unusualCycle;
+
+  /// No description provided for @unusualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this cycle as unusual?'**
+  String get unusualTitle;
+
+  /// No description provided for @unusualText.
+  ///
+  /// In en, this message translates to:
+  /// **'For illness, a lot of stress, a long journey or when breastfeeding becomes clearly more or less. Ovulation can shift then. In this cycle green is only possible after a confirmed temperature rise.'**
+  String get unusualText;
+
+  /// No description provided for @unusualMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get unusualMark;
+
+  /// No description provided for @reasonUnusual.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle is marked as unusual. Green only after a confirmed temperature rise.'**
+  String get reasonUnusual;
+
+  /// No description provided for @hintUnusual.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle is marked as unusual, so the calendar gives no green days. You can undo it by tapping any day of this cycle in the calendar.'**
+  String get hintUnusual;
+
+  /// No description provided for @rowUnusual.
+  ///
+  /// In en, this message translates to:
+  /// **'marked as unusual'**
+  String get rowUnusual;
+
+  /// No description provided for @thisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone only'**
+  String get thisPhone;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @remindPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period reminder'**
+  String get remindPeriod;
+
+  /// No description provided for @remindPeriodSub.
+  ///
+  /// In en, this message translates to:
+  /// **'At 7 pm on the expected day, then 2 and 5 days later if nothing is logged'**
+  String get remindPeriodSub;
+
+  /// No description provided for @remindTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature reminder'**
+  String get remindTemperature;
+
+  /// No description provided for @remindTemperatureSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every morning at a time you choose'**
+  String get remindTemperatureSub;
+
+  /// No description provided for @remindAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String remindAt(String time);
+
+  /// No description provided for @remindDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are not allowed. Turn them on for Cycle Tracker in the phone settings.'**
+  String get remindDenied;
+
+  /// No description provided for @notifyPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Is there something to log?'**
+  String get notifyPeriod;
+
+  /// No description provided for @notifyTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning! Please log today’s value.'**
+  String get notifyTemperature;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get lockTitle;
+
+  /// No description provided for @lockSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open only with your own PIN'**
+  String get lockSub;
+
+  /// No description provided for @lockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Cycle Tracker'**
+  String get lockReason;
+
+  /// No description provided for @fingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'fingerprint'**
+  String get fingerprint;
+
+  /// No description provided for @unlockWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with {method}'**
+  String unlockWith(String method);
+
+  /// No description provided for @unlockWithSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN always works as well'**
+  String get unlockWithSub;
+
+  /// No description provided for @usePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get usePin;
+
+  /// No description provided for @pinEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get pinEnter;
+
+  /// No description provided for @pinNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN with 4 digits'**
+  String get pinNew;
+
+  /// No description provided for @pinRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again'**
+  String get pinRepeat;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two PINs were different. Please start again.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get pinWrong;
+
+  /// No description provided for @pinWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again from {time}.'**
+  String pinWait(String time);
+
+  /// No description provided for @pinForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.'**
+  String get pinForgot;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'app_lock.dart';
+import 'reminders.dart';
 import 'screens/calendar.dart';
 import 'screens/cycles.dart';
 import 'screens/home.dart';
@@ -14,13 +16,25 @@ import 'ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = await Store.load();
-  runApp(CycleTrackerApp(store: store, sync: HomeSync(store)));
+  runApp(CycleTrackerApp(
+    store: store,
+    sync: HomeSync(store),
+    reminders: Reminders(store),
+    lock: AppLock(store.prefs),
+  ));
 }
 
 class CycleTrackerApp extends StatelessWidget {
-  const CycleTrackerApp({super.key, required this.store, required this.sync});
+  const CycleTrackerApp(
+      {super.key,
+      required this.store,
+      required this.sync,
+      required this.reminders,
+      required this.lock});
   final Store store;
   final HomeSync sync;
+  final Reminders reminders;
+  final AppLock lock;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -42,19 +56,27 @@ class CycleTrackerApp extends StatelessWidget {
           // Für Seiten ohne AppBar.
           builder: (context, child) => AnnotatedRegion(
             value: Theme.of(context).appBarTheme.systemOverlayStyle!,
-            child: child!,
+            child: LockGate(lock: lock, child: child!),
           ),
           home: store.data.accepted
-              ? Shell(store: store, sync: sync)
+              ? Shell(
+                  store: store, sync: sync, reminders: reminders, lock: lock)
               : Onboarding(store: store, sync: sync),
         ),
       );
 }
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.store, required this.sync});
+  const Shell(
+      {super.key,
+      required this.store,
+      required this.sync,
+      required this.reminders,
+      required this.lock});
   final Store store;
   final HomeSync sync;
+  final Reminders reminders;
+  final AppLock lock;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -89,6 +111,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       widget.store.refreshDay();
+      widget.reminders.refresh();
       widget.sync.setForeground(true);
     } else if (state == AppLifecycleState.hidden) {
       widget.sync.setForeground(false);
@@ -114,7 +137,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           0 => HomeScreen(store: store, sync: sync),
           1 => CalendarScreen(store: store),
           2 => CyclesScreen(store: store, sync: sync),
-          _ => MoreScreen(store: store, sync: sync),
+          _ => MoreScreen(
+              store: store,
+              sync: sync,
+              reminders: widget.reminders,
+              lock: widget.lock),
         },
       ),
       bottomNavigationBar: NavigationBar(

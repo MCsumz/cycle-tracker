@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:cycle_tracker/app_lock.dart';
 import 'package:cycle_tracker/doc.dart';
 import 'package:cycle_tracker/main.dart';
 import 'package:cycle_tracker/models.dart';
+import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/screens/more.dart';
 import 'package:cycle_tracker/screens/qr_screens.dart';
 import 'package:cycle_tracker/store.dart';
@@ -16,20 +18,255 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final today = DateTime.utc(2026, 12, 23);
 
+class FakeNotifier implements Notifier {
+  bool allowed = true;
+  List<Reminder>? planned;
+
+  @override
+  Future<bool> askPermission() async => allowed;
+
+  @override
+  Future<void> replaceAll(List<Reminder> reminders, AppLocalizations l) async =>
+      planned = reminders;
+}
+
+late FakeNotifier notifier;
+late DateTime clock;
+late FakeBiometrics biometrics;
+
+class FakeBiometrics implements Biometrics {
+  BiometricKind? kind = BiometricKind.fingerprint;
+  bool ok = false;
+  int asked = 0;
+
+  @override
+  Future<BiometricKind?> available() async => kind;
+
+  @override
+  Future<bool> ask(AppLocalizations l) async {
+    asked++;
+    return ok;
+  }
+}
+
+Future<void> enterPin(WidgetTester t, String pin) async {
+  for (final c in pin.split('')) {
+    await t.tap(find.widgetWithText(InkWell, c));
+    await t.pump();
+  }
+  await t.pumpAndSettle();
+}
+
 Future<Store> open(WidgetTester t,
-    {bool accepted = true, String language = 'de'}) async {
+    {bool accepted = true, String language = 'de', String? pin}) async {
   t.view.physicalSize = const Size(390 * 3, 844 * 3);
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
   SharedPreferences.setMockInitialValues(
       {'accepted': accepted, 'language': language});
   final s = await Store.load(today: today);
-  await t.pumpWidget(CycleTrackerApp(store: s, sync: HomeSync(s)));
+  if (pin != null) {
+    final lock = AppLock(s.prefs, biometrics: FakeBiometrics()..ok = true);
+    await lock.setPin(pin);
+    await lock.setBiometric(true, lookupAppLocalizations(const Locale('de')));
+  }
+  await t.pumpWidget(CycleTrackerApp(
+    store: s,
+    sync: HomeSync(s),
+    reminders: Reminders(s, notifier: notifier, now: () => clock),
+    lock: AppLock(s.prefs, now: () => clock, biometrics: biometrics),
+  ));
   await t.pumpAndSettle();
   return s;
 }
 
 void main() {
+  setUp(() {
+    notifier = FakeNotifier();
+    clock = DateTime(2026, 12, 23, 12);
+    biometrics = FakeBiometrics();
+  });
+
+  testWidgets('Ungewöhnlicher Zyklus: markieren und zurücknehmen', (t) async {
+    final s = await open(t);
+    await s.addPeriod(addDays(today, -10));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Kalender'));
+    await t.pumpAndSettle();
+    for (final on in [true, false]) {
+      await t.tap(find.text('20'));
+      await t.pumpAndSettle();
+      await t.scrollUntilVisible(find.text('Ungewöhnlicher Zyklus'), 100,
+          scrollable: find.byType(Scrollable).last);
+      await t.tap(find.text('Ungewöhnlicher Zyklus'));
+      await t.pumpAndSettle();
+      if (on) {
+        await t.tap(find.text('Markieren'));
+        await t.pumpAndSettle();
+      }
+      expect(s.engine.current!.unusual, on);
+      await t.tapAt(const Offset(195, 20));
+      await t.pumpAndSettle();
+    }
+  });
+
+  testWidgets('Erinnerungen: einschalten, abgelehnt, erledigt', (t) async {
+    final s = await open(t);
+    await s.addPeriod(addDays(today, -10));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('An die Periode erinnern'), 100,
+        scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
+    notifier.allowed = false;
+    await t.tap(find.text('An die Periode erinnern'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('nicht erlaubt'), findsOneWidget);
+    expect(notifier.planned, isNull);
+
+    notifier.allowed = true;
+    await t.tap(find.text('An die Periode erinnern'));
+    await t.pumpAndSettle();
+    expect(notifier.planned!.map((r) => r.at), [
+      DateTime(2027, 1, 10, 19),
+      DateTime(2027, 1, 12, 19),
+      DateTime(2027, 1, 15, 19),
+    ]);
+
+    // Neue Periode: Der Termin rückt weiter.
+    await s.addPeriod(today);
+    await t.pumpAndSettle();
+    expect(notifier.planned!.first.at, DateTime(2027, 1, 20, 19));
+
+    await t.tap(find.text('An die Periode erinnern'));
+    await t.pumpAndSettle();
+    expect(notifier.planned, isEmpty);
+  });
+
+  Future<void> away(WidgetTester t, Duration d) async {
+    for (final x in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(x);
+    }
+    clock = clock.add(d);
+    for (final x in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(x);
+    }
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('Sperre: PIN, Biometrie und Wechsel der App', (t) async {
+    await open(t, pin: '1357');
+    expect(biometrics.asked, 1);
+    expect(find.text('Kalender'), findsNothing);
+    await enterPin(t, '1111');
+    expect(find.text('Falsche PIN'), findsOneWidget);
+    expect(find.text('Kalender'), findsNothing);
+    await enterPin(t, '1357');
+    expect(find.text('Kalender'), findsOneWidget);
+
+    await away(t, const Duration(seconds: 10));
+    expect(find.text('Kalender'), findsOneWidget);
+    await away(t, const Duration(minutes: 1));
+    expect(find.text('Kalender'), findsNothing);
+    expect(biometrics.asked, 2);
+    biometrics.ok = true;
+    await t.tap(find.byIcon(Icons.fingerprint));
+    await t.pumpAndSettle();
+    expect(find.text('Kalender'), findsOneWidget);
+    await away(t, const Duration(minutes: 1));
+    expect(biometrics.asked, 4);
+    expect(find.text('Kalender'), findsOneWidget);
+
+    // Verdeckt sofort, noch bevor die Übersicht der Apps erscheint.
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await t.pump();
+    expect(find.text('Kalender'), findsNothing);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(find.text('Kalender'), findsOneWidget);
+  });
+
+  testWidgets('Sperre: einrichten und ausschalten', (t) async {
+    final s = await open(t);
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    Future<void> tapLock() async {
+      await t.scrollUntilVisible(find.text('App-Sperre'), 100,
+          scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.text('App-Sperre'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('App-Sperre'));
+      await t.pumpAndSettle();
+    }
+
+    await tapLock();
+    await enterPin(t, '2468');
+    await enterPin(t, '2469');
+    expect(find.textContaining('verschieden'), findsOneWidget);
+    await enterPin(t, '2468');
+    biometrics.ok = true;
+    await enterPin(t, '2468');
+    final lock = AppLock(s.prefs);
+    expect(lock.locked, isTrue);
+    expect(lock.biometric, isTrue);
+    expect(s.prefs.getString('app_lock_pin'), isNot(contains('2468')));
+    expect(find.text('Entsperren mit Fingerabdruck'), findsOneWidget);
+
+    await tapLock();
+    await enterPin(t, '0000');
+    expect(find.text('Falsche PIN'), findsOneWidget);
+    expect(lock.enabled, isTrue);
+    await enterPin(t, '2468');
+    expect(lock.enabled, isFalse);
+    expect(lock.biometric, isFalse);
+  });
+
+  test('Sperre: nach falschen PINs warten, auch nach Neustart', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    AppLock create() =>
+        AppLock(prefs, biometrics: biometrics, now: () => clock);
+    await create().setPin('1234');
+    for (var i = 0; i < AppLock.freeAttempts; i++) {
+      expect(create().waitUntil, isNull);
+      expect(await create().checkPin('0000'), isFalse);
+    }
+    expect(create().waitUntil, clock.add(const Duration(seconds: 30)));
+    expect(await create().checkPin('1234'), isFalse);
+    clock = clock.add(const Duration(seconds: 31));
+    expect(await create().checkPin('0000'), isFalse);
+    expect(create().waitUntil, clock.add(const Duration(seconds: 60)));
+    clock = clock.add(const Duration(seconds: 61));
+    expect(await create().checkPin('1234'), isTrue);
+    expect(await create().checkPin('0000'), isFalse);
+    expect(create().waitUntil, isNull);
+  });
+
+  test('Sperre: Abfrage beim Einrichten lässt nichts verdeckt', () async {
+    SharedPreferences.setMockInitialValues({});
+    final lock = AppLock(await SharedPreferences.getInstance(),
+        biometrics: biometrics..ok = true, now: () => clock);
+    final l = lookupAppLocalizations(const Locale('de'));
+    for (var i = 0; i < 2; i++) {
+      await lock.setPin('1234');
+      lock.onLifecycle(AppLifecycleState.inactive);
+      await lock.setBiometric(true, l);
+      await lock.disable();
+      lock.onLifecycle(AppLifecycleState.resumed);
+    }
+    await lock.setPin('1234');
+    expect(lock.covered, isFalse);
+  });
+
   testWidgets('Erster Start: Hinweise müssen bestätigt werden', (t) async {
     final s = await open(t, accepted: false);
     expect(find.text('Cycle Tracker'), findsOneWidget);

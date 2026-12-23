@@ -1,8 +1,10 @@
 // Bildschirmfotos: flutter test --update-goldens tool/screens_test.dart
 import 'dart:io';
 
+import 'package:cycle_tracker/app_lock.dart';
 import 'package:cycle_tracker/main.dart';
 import 'package:cycle_tracker/models.dart';
+import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:flutter/material.dart';
@@ -90,7 +92,11 @@ void main() {
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
     debugDisableShadows = false;
-    await t.pumpWidget(CycleTrackerApp(store: s, sync: HomeSync(s)));
+    await t.pumpWidget(CycleTrackerApp(
+        store: s,
+        sync: HomeSync(s),
+        reminders: Reminders(s),
+        lock: AppLock(s.prefs)));
     await t.pumpAndSettle();
     if (tab != null) {
       await t.tap(find.text(tab));
@@ -171,6 +177,22 @@ void main() {
       await s.setLog(addDays(today, -6), const DayLog(sex: Sex.protected));
       await shot(t, s, dark ? 'first-cycle-dark' : 'first-cycle',
           tab: 'Calendar', dark: dark);
+    });
+  }
+  testWidgets('Sperre', (t) async {
+    final s = await demo(12);
+    await AppLock(s.prefs).setPin('1234');
+    await shot(t, s, 'lock');
+  });
+  for (final language in ['en', 'de', 'hu']) {
+    testWidgets('Dieses Handy $language', (t) async {
+      final s = await demo(12, language: language);
+      await shot(t, s, 'more-phone-$language',
+          tab: {'en': 'More', 'de': 'Mehr', 'hu': 'Egyéb'}[language],
+          act: () async {
+        await t.drag(find.byType(Scrollable).first, const Offset(0, -520));
+        await t.pumpAndSettle();
+      });
     });
   }
 }

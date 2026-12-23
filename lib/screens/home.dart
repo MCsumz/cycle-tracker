@@ -91,12 +91,15 @@ class HomeScreen extends StatelessWidget {
 
   static List<Widget> _hints(CycleEngine e, AppLocalizations l) {
     final s = e.stats;
-    final calendar = !e.data.strictMode && !e.data.specialSituation;
+    final unusual = e.current?.unusual ?? false;
+    final calendar = !e.data.strictMode && !e.data.specialSituation && !unusual;
     return [
       if (e.data.specialSituation)
         Hint(l.hintSpecial)
       else if (e.data.strictMode && !(e.current?.tempMode ?? false))
         Hint(l.hintStrict, icon: Icons.thermostat)
+      else if (unusual)
+        Hint(l.hintUnusual, icon: Icons.warning_amber_rounded)
       else if (calendar && !s.enough)
         Hint(l.hintTooFew(s.count, minCycles), icon: Icons.school_outlined)
       else if (calendar && s.learning)

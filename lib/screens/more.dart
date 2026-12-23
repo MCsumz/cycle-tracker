@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../app_lock.dart';
 import '../doc.dart';
+import '../reminders.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 
-const appVersion = '0.2.4';
+const appVersion = '0.3.0';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});
@@ -91,10 +93,120 @@ class LanguagePicker extends StatelessWidget {
       );
 }
 
+/// Einstellungen, die nur für dieses Handy gelten.
+class PhoneSettings extends StatelessWidget {
+  const PhoneSettings(
+      {super.key,
+      required this.store,
+      required this.reminders,
+      required this.lock});
+  final Store store;
+  final Reminders reminders;
+  final AppLock lock;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([reminders, lock]),
+        builder: (context, _) {
+          final l = context.l;
+          final minutes = reminders.temperatureMinutes;
+          return Section(
+            title: l.thisPhone,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.remindPeriod),
+                  subtitle: Text(l.remindPeriodSub),
+                  value: reminders.period,
+                  onChanged: (on) async {
+                    final ok = await reminders.setPeriod(on);
+                    if (context.mounted) _report(context, ok);
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.remindTemperature),
+                  subtitle: Text(minutes == null
+                      ? l.remindTemperatureSub
+                      : l.remindAt(l.time(DateTime(2024, 1, 1, 0, minutes)))),
+                  value: minutes != null,
+                  onChanged: (on) async {
+                    if (!on) {
+                      await reminders.setTemperature(null);
+                      return;
+                    }
+                    final t = await showTimePicker(
+                      context: context,
+                      initialTime: const TimeOfDay(hour: 6, minute: 30),
+                    );
+                    if (t == null) return;
+                    final ok =
+                        await reminders.setTemperature(t.hour * 60 + t.minute);
+                    if (context.mounted) _report(context, ok);
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.lockTitle),
+                  subtitle: Text(l.lockSub),
+                  value: lock.enabled,
+                  onChanged: (on) => _setLock(context, on),
+                ),
+                if (lock.enabled)
+                  FutureBuilder(
+                    future: lock.availableBiometric(),
+                    builder: (context, kind) => kind.data == null
+                        ? const SizedBox.shrink()
+                        : SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l.unlockWith(l.biometric(kind.data!))),
+                            subtitle: Text(l.unlockWithSub),
+                            value: lock.biometric,
+                            onChanged: (on) => lock.setBiometric(on, l),
+                          ),
+                  ),
+                const Divider(),
+                LanguagePicker(store: store),
+              ],
+            ),
+          );
+        },
+      );
+
+  Future<void> _setLock(BuildContext context, bool on) async {
+    final l = context.l;
+    final pin = await PinPage.open(context, lock, create: on);
+    if (pin == null) return;
+    if (!on) {
+      await lock.disable();
+      return;
+    }
+    await lock.setPin(pin);
+    // Fingerabdruck oder Gesicht gleich mit einrichten.
+    if (await lock.availableBiometric() != null) {
+      await lock.setBiometric(true, l);
+    }
+  }
+
+  void _report(BuildContext context, bool ok) {
+    if (ok) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l.remindDenied)));
+  }
+}
+
 class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key, required this.store, required this.sync});
+  const MoreScreen(
+      {super.key,
+      required this.store,
+      required this.sync,
+      required this.reminders,
+      required this.lock});
   final Store store;
   final HomeSync sync;
+  final Reminders reminders;
+  final AppLock lock;
 
   @override
   Widget build(BuildContext context) {
@@ -149,11 +261,11 @@ class MoreScreen extends StatelessWidget {
               ),
               const Divider(),
               SpecialSwitch(store: store),
-              const Divider(),
-              LanguagePicker(store: store),
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        PhoneSettings(store: store, reminders: reminders, lock: lock),
         const SizedBox(height: 12),
         Section(
           title: l.backup,

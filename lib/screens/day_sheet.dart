@@ -178,6 +178,7 @@ class _DaySheetState extends State<DaySheet> {
     final l = context.l;
     final starting = store.periodStartingOn(date);
     final before = store.periodBefore(date);
+    final cycle = store.engine.cycleFor(date);
     final canEnd = before != null && daysBetween(before.start, date) <= 14;
     return Wrap(
       spacing: 8,
@@ -205,6 +206,20 @@ class _DaySheetState extends State<DaySheet> {
             label: Text(l.lastBleedingDay),
             selected: before.end == date,
             onSelected: (on) => store.setPeriodEnd(before, on ? date : null),
+          ),
+        if (cycle != null)
+          FilterChip(
+            avatar: const Icon(Icons.warning_amber_rounded, size: 18),
+            showCheckmark: false,
+            label: Text(l.unusualCycle),
+            selected: cycle.unusual,
+            onSelected: (on) async {
+              if (!on ||
+                  await confirm(context, l.unusualTitle, l.unusualText,
+                      yes: l.unusualMark)) {
+                await store.setUnusual(date, on);
+              }
+            },
           ),
       ],
     );

@@ -789,4 +789,112 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legendFertile => 'am fruchtbarsten (geschätzt)';
+
+  @override
+  String get unusualCycle => 'Ungewöhnlicher Zyklus';
+
+  @override
+  String get unusualTitle => 'Diesen Zyklus als ungewöhnlich markieren?';
+
+  @override
+  String get unusualText =>
+      'Für Krankheit, viel Stress, eine große Reise oder wenn deutlich mehr oder weniger gestillt wird. Der Eisprung kann sich dann verschieben. In diesem Zyklus gibt es Grün nur noch nach bestätigtem Temperaturanstieg.';
+
+  @override
+  String get unusualMark => 'Markieren';
+
+  @override
+  String get reasonUnusual =>
+      'Dieser Zyklus ist als ungewöhnlich markiert. Grün gibt es nur nach bestätigtem Temperaturanstieg.';
+
+  @override
+  String get hintUnusual =>
+      'Dieser Zyklus ist als ungewöhnlich markiert, der Kalender gibt daher kein Grün. Rückgängig machen: im Kalender auf einen Tag dieses Zyklus tippen.';
+
+  @override
+  String get rowUnusual => 'als ungewöhnlich markiert';
+
+  @override
+  String get thisPhone => 'Nur dieses Handy';
+
+  @override
+  String get reminders => 'Erinnerungen';
+
+  @override
+  String get remindPeriod => 'An die Periode erinnern';
+
+  @override
+  String get remindPeriodSub =>
+      'Um 19 Uhr am erwarteten Tag, dann 2 und 5 Tage später, falls nichts eingetragen ist';
+
+  @override
+  String get remindTemperature => 'Ans Messen erinnern';
+
+  @override
+  String get remindTemperatureSub =>
+      'Jeden Morgen zu einer Uhrzeit, die du wählst';
+
+  @override
+  String remindAt(String time) {
+    return 'Jeden Tag um $time';
+  }
+
+  @override
+  String get remindDenied =>
+      'Benachrichtigungen sind nicht erlaubt. In den Handy-Einstellungen für Cycle Tracker einschalten.';
+
+  @override
+  String get notifyPeriod => 'Gibt es etwas einzutragen?';
+
+  @override
+  String get notifyTemperature =>
+      'Guten Morgen! Bitte den Wert von heute eintragen.';
+
+  @override
+  String get lockTitle => 'App-Sperre';
+
+  @override
+  String get lockSub => 'Öffnen nur mit eigener PIN';
+
+  @override
+  String get lockReason => 'Cycle Tracker entsperren';
+
+  @override
+  String get fingerprint => 'Fingerabdruck';
+
+  @override
+  String unlockWith(String method) {
+    return 'Entsperren mit $method';
+  }
+
+  @override
+  String get unlockWithSub => 'Die PIN funktioniert immer zusätzlich';
+
+  @override
+  String get usePin => 'PIN eingeben';
+
+  @override
+  String get pinEnter => 'PIN eingeben';
+
+  @override
+  String get pinNew => 'PIN mit 4 Ziffern wählen';
+
+  @override
+  String get pinRepeat => 'PIN noch einmal eingeben';
+
+  @override
+  String get pinMismatch =>
+      'Die beiden PINs waren verschieden. Bitte noch einmal von vorn.';
+
+  @override
+  String get pinWrong => 'Falsche PIN';
+
+  @override
+  String pinWait(String time) {
+    return 'Zu viele Versuche. Ab $time geht es wieder.';
+  }
+
+  @override
+  String get pinForgot =>
+      'Gut merken. Wenn du die PIN vergisst und auch die Biometrie nicht geht, muss die App neu installiert werden. Die Daten kommen dann nur vom zweiten Handy oder vom Heimserver zurück.';
 }

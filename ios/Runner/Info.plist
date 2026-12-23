@@ -32,6 +32,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>To scan the QR code of the other phone.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>To unlock the app.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To sync with your own server at home.</string>
 	<key>LSRequiresIPhoneOS</key>

@@ -52,11 +52,15 @@ All three can only make days red, never green:
 
 Ovulation pain can come before, during or after ovulation, so it never confirms that ovulation is over.
 
-## 5. What is not part of the calculation
+## 5. Unusual cycles
+
+Illness, a lot of stress, a long journey or a clear change in breastfeeding can move ovulation, and the calendar cannot see that. A cycle marked as unusual gets no green by calendar, not even at the start. Only a confirmed temperature rise makes days green. Its length still counts for later cycles.
+
+## 6. What is not part of the calculation
 
 Length and strength of bleeding, pain, sex and notes say practically nothing about the next ovulation. They are only there for your records.
 
-## 6. Forecast
+## 7. Forecast
 
 A future day is only light green if it would be green for **every** possible start of the next periods.
 
