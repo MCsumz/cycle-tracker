@@ -159,7 +159,7 @@
   "showQr": "Adatok megjelenítése QR-kódként",
   "scanQr": "QR-kód beolvasása",
   "backup": "Biztonsági mentés",
-  "backupText": "A szöveg minden bejegyzést tartalmaz, titkosítás nélkül. Csak magadnak küldd el.",
+  "backupText": "A fájl és a szöveg minden bejegyzést tartalmaz, titkosítás nélkül. Csak magadnak őrizd meg.",
   "shareData": "Megosztás szövegként",
   "shareSubject": "Cycle Tracker adatok",
   "pasteData": "Szöveg beillesztése",
@@ -167,7 +167,7 @@
   "merge": "Összefésülés",
   "replace": "Csere",
   "replaceTitle": "Lecseréled az összes adatot?",
-  "replaceText": "Minden bejegyzés olyan lesz, mint a beillesztett szövegben. Ez az összekapcsolt második telefonra is érvényes.",
+  "replaceText": "Minden bejegyzés olyan lesz, mint a mentésben. Ez az összekapcsolt második telefonra is érvényes.",
   "dataTaken": "Adatok átvéve.",
   "dataSame": "Már minden naprakész volt.",
   "dataInvalid": "Ezek nem Cycle Tracker adatok.",
@@ -247,5 +247,10 @@
   "pinMismatch": "A két PIN-kód eltért. Kezdd újra.",
   "pinWrong": "Hibás PIN-kód",
   "pinWait": "Túl sok próbálkozás. Újra próbálhatod: {time}.",
-  "pinForgot": "Jegyezd meg jól. Ha elfelejted a PIN-kódot, és a biometria sem működik, újra kell telepíteni az alkalmazást. Az adatok ekkor csak a másik telefonról vagy az otthoni szerverről jönnek vissza."
+  "pinForgot": "Jegyezd meg jól. Ha elfelejted a PIN-kódot, és a biometria sem működik, újra kell telepíteni az alkalmazást. Az adatok ekkor csak a másik telefonról vagy az otthoni szerverről jönnek vissza.",
+  "saveFile": "Mentés fájlba",
+  "openFile": "Fájl importálása",
+  "fileSaved": "Fájl elmentve.",
+  "fileNotSaved": "A fájlt nem sikerült menteni. Válassz másik helyet.",
+  "fileContent": "Menstruációk: {periods}\nNapok bejegyzéssel: {days}"
 }

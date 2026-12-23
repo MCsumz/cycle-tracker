@@ -595,7 +595,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupText =>
-      'The text contains all entries, unencrypted. Only send it to yourself.';
+      'The file and the text contain all entries, unencrypted. Keep them private.';
 
   @override
   String get shareData => 'Share as text';
@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replaceText =>
-      'All entries become as in the pasted text. This also applies to a connected second phone.';
+      'All entries will become as they are in the backup. This also applies to a connected second phone.';
 
   @override
   String get dataTaken => 'Data taken over.';
@@ -892,4 +892,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pinForgot =>
       'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.';
+
+  @override
+  String get saveFile => 'Save as file';
+
+  @override
+  String get openFile => 'Import file';
+
+  @override
+  String get fileSaved => 'File saved.';
+
+  @override
+  String get fileNotSaved =>
+      'The file could not be saved. Please choose another place.';
+
+  @override
+  String fileContent(int periods, int days) {
+    return 'Periods: $periods\nDays with entries: $days';
+  }
 }

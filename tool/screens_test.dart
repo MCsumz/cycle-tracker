@@ -190,7 +190,7 @@ void main() {
       await shot(t, s, 'more-phone-$language',
           tab: {'en': 'More', 'de': 'Mehr', 'hu': 'Egyéb'}[language],
           act: () async {
-        await t.drag(find.byType(Scrollable).first, const Offset(0, -520));
+        await t.drag(find.byType(Scrollable).first, const Offset(0, -900));
         await t.pumpAndSettle();
       });
     });

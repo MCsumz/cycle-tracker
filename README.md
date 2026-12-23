@@ -25,6 +25,7 @@ Cycle calendar with red and green days for Android and iOS, in English, German a
 - Bleeding, pain, sex and notes for your records
 - Optional per phone: reminders with neutral wording and an app lock with its own PIN plus fingerprint or Face ID
 - Two phones, Android and iPhone mixed: automatic sync at home or transfer by QR code
+- Backup as a JSON file or as text
 - No account, no cloud, no tracking
 
 How it calculates and how good that is: [docs/METHOD.md](docs/METHOD.md)
@@ -58,7 +59,7 @@ It asks for a passphrase and prints the address. Enter both on the first phone u
 
 ## Privacy
 
-Everything is stored on the phone. The app only connects to the home server you enter. Android's cloud backup is turned off for the app, so keep your own backup with *More > Share as text* or a second phone.
+Everything is stored on the phone. The app only connects to the home server you enter. Android's cloud backup is turned off for the app, so keep your own backup with *More > Save as file* (JSON, not encrypted) or a second phone.
 
 ## Build
 

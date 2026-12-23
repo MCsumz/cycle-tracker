@@ -1057,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupText.
   ///
   /// In en, this message translates to:
-  /// **'The text contains all entries, unencrypted. Only send it to yourself.'**
+  /// **'The file and the text contain all entries, unencrypted. Keep them private.'**
   String get backupText;
 
   /// No description provided for @shareData.
@@ -1105,7 +1105,7 @@ abstract class AppLocalizations {
   /// No description provided for @replaceText.
   ///
   /// In en, this message translates to:
-  /// **'All entries become as in the pasted text. This also applies to a connected second phone.'**
+  /// **'All entries will become as they are in the backup. This also applies to a connected second phone.'**
   String get replaceText;
 
   /// No description provided for @dataTaken.
@@ -1587,6 +1587,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.'**
   String get pinForgot;
+
+  /// No description provided for @saveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file'**
+  String get saveFile;
+
+  /// No description provided for @openFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import file'**
+  String get openFile;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved.'**
+  String get fileSaved;
+
+  /// No description provided for @fileNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved. Please choose another place.'**
+  String get fileNotSaved;
+
+  /// No description provided for @fileContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Periods: {periods}\nDays with entries: {days}'**
+  String fileContent(int periods, int days);
 }
 
 class _AppLocalizationsDelegate

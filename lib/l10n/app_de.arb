@@ -159,7 +159,7 @@
   "showQr": "Daten als QR-Code zeigen",
   "scanQr": "QR-Code scannen",
   "backup": "Sicherung",
-  "backupText": "Der Text enthält alle Einträge, unverschlüsselt. Nur an dich selbst schicken.",
+  "backupText": "Datei und Text enthalten alle Einträge, unverschlüsselt. Nur für dich aufbewahren.",
   "shareData": "Als Text teilen",
   "shareSubject": "Cycle Tracker Daten",
   "pasteData": "Text einfügen",
@@ -167,7 +167,7 @@
   "merge": "Zusammenführen",
   "replace": "Ersetzen",
   "replaceTitle": "Alle Daten ersetzen?",
-  "replaceText": "Alle Einträge werden so wie im eingefügten Text. Das gilt auch für ein verbundenes zweites Handy.",
+  "replaceText": "Alle Einträge werden so wie in der Sicherung. Das gilt auch für ein verbundenes zweites Handy.",
   "dataTaken": "Daten übernommen.",
   "dataSame": "Es war schon alles aktuell.",
   "dataInvalid": "Das sind keine Daten aus dem Cycle Tracker.",
@@ -247,5 +247,10 @@
   "pinMismatch": "Die beiden PINs waren verschieden. Bitte noch einmal von vorn.",
   "pinWrong": "Falsche PIN",
   "pinWait": "Zu viele Versuche. Ab {time} geht es wieder.",
-  "pinForgot": "Gut merken. Wenn du die PIN vergisst und auch die Biometrie nicht geht, muss die App neu installiert werden. Die Daten kommen dann nur vom zweiten Handy oder vom Heimserver zurück."
+  "pinForgot": "Gut merken. Wenn du die PIN vergisst und auch die Biometrie nicht geht, muss die App neu installiert werden. Die Daten kommen dann nur vom zweiten Handy oder vom Heimserver zurück.",
+  "saveFile": "Als Datei speichern",
+  "openFile": "Datei importieren",
+  "fileSaved": "Datei gespeichert.",
+  "fileNotSaved": "Die Datei konnte nicht gespeichert werden. Bitte einen anderen Ort wählen.",
+  "fileContent": "Perioden: {periods}\nTage mit Einträgen: {days}"
 }

@@ -1,9 +1,13 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_lock.dart';
 import '../doc.dart';
+import '../models.dart';
 import '../reminders.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
@@ -11,7 +15,7 @@ import '../ui.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 
-const appVersion = '0.3.0';
+const appVersion = '0.3.1';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});
@@ -274,6 +278,16 @@ class MoreScreen extends StatelessWidget {
             children: [
               Text(l.backupText),
               const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => _saveFile(context),
+                icon: const Icon(Icons.save_alt),
+                label: Text(l.saveFile),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _openFile(context),
+                icon: const Icon(Icons.folder_open),
+                label: Text(l.openFile),
+              ),
               Builder(
                 builder: (context) => OutlinedButton.icon(
                   onPressed: () => _export(context),
@@ -314,6 +328,48 @@ class MoreScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _saveFile(BuildContext context) async {
+    final l = context.l;
+    final messenger = ScaffoldMessenger.of(context);
+    String text;
+    try {
+      final uri = await FilePicker.saveFile(
+        fileName: 'cycle-tracker-${dayKey(store.today)}.json',
+        bytes: utf8.encode(store.doc.encode()),
+        mimeType: 'application/json',
+      );
+      if (uri == null) return; // abgebrochen
+      text = l.fileSaved;
+    } catch (_) {
+      text = l.fileNotSaved;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _openFile(BuildContext context) async {
+    final l = context.l;
+    final messenger = ScaffoldMessenger.of(context);
+    final Doc doc;
+    final String name;
+    try {
+      // Kein Filter auf .json: Manche Apps kennen den Dateityp nicht und
+      // würden die Datei ausgrauen.
+      final file = await FilePicker.pickFile();
+      if (file == null) return;
+      if ((await file.length() ?? 0) > 20 << 20) throw const FormatException();
+      doc = Doc.parse(utf8.decode(await file.readAsBytes()));
+      name = file.name;
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.dataInvalid)));
+      return;
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => ImportDialog(store: store, file: (name: name, doc: doc)),
+    );
+  }
+
   Future<void> _export(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(ShareParams(
@@ -325,9 +381,11 @@ class MoreScreen extends StatelessWidget {
   }
 }
 
+/// Übernimmt Daten aus eingefügtem Text oder aus einer Datei.
 class ImportDialog extends StatefulWidget {
-  const ImportDialog({super.key, required this.store});
+  const ImportDialog({super.key, required this.store, this.file});
   final Store store;
+  final ({String name, Doc doc})? file;
 
   @override
   State<ImportDialog> createState() => _ImportDialogState();
@@ -348,7 +406,7 @@ class _ImportDialogState extends State<ImportDialog> {
     final messenger = ScaffoldMessenger.of(context);
     final Doc doc;
     try {
-      doc = Doc.parse(_text.text);
+      doc = widget.file?.doc ?? Doc.parse(_text.text);
     } on FormatException {
       setState(() => _invalid = true);
       return;
@@ -369,27 +427,31 @@ class _ImportDialogState extends State<ImportDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final data = widget.file?.doc.toData();
     return AlertDialog(
-      title: Text(l.pasteData),
-      content: TextField(
-        controller: _text,
-        minLines: 3,
-        maxLines: 6,
-        onChanged: (_) => setState(() => _invalid = false),
-        decoration: InputDecoration(
-          border: const OutlineInputBorder(),
-          errorText: _invalid ? l.dataInvalid : null,
-          errorMaxLines: 3,
-          suffixIcon: IconButton(
-            tooltip: l.fromClipboard,
-            icon: const Icon(Icons.content_paste),
-            onPressed: () async {
-              final d = await Clipboard.getData(Clipboard.kTextPlain);
-              if (d?.text != null) _text.text = d!.text!;
-            },
-          ),
-        ),
-      ),
+      title: Text(widget.file == null ? l.pasteData : l.openFile),
+      content: data != null
+          ? Text(
+              '${widget.file!.name}\n\n${l.fileContent(data.periods.length, data.logs.length)}')
+          : TextField(
+              controller: _text,
+              minLines: 3,
+              maxLines: 6,
+              onChanged: (_) => setState(() => _invalid = false),
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                errorText: _invalid ? l.dataInvalid : null,
+                errorMaxLines: 3,
+                suffixIcon: IconButton(
+                  tooltip: l.fromClipboard,
+                  icon: const Icon(Icons.content_paste),
+                  onPressed: () async {
+                    final d = await Clipboard.getData(Clipboard.kTextPlain);
+                    if (d?.text != null) _text.text = d!.text!;
+                  },
+                ),
+              ),
+            ),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context), child: Text(l.cancel)),

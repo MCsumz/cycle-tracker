@@ -351,7 +351,7 @@
   "showQr": "Show data as QR code",
   "scanQr": "Scan QR code",
   "backup": "Backup",
-  "backupText": "The text contains all entries, unencrypted. Only send it to yourself.",
+  "backupText": "The file and the text contain all entries, unencrypted. Keep them private.",
   "shareData": "Share as text",
   "shareSubject": "Cycle Tracker data",
   "pasteData": "Paste text",
@@ -359,7 +359,7 @@
   "merge": "Merge",
   "replace": "Replace",
   "replaceTitle": "Replace all data?",
-  "replaceText": "All entries become as in the pasted text. This also applies to a connected second phone.",
+  "replaceText": "All entries will become as they are in the backup. This also applies to a connected second phone.",
   "dataTaken": "Data taken over.",
   "dataSame": "Everything was already up to date.",
   "dataInvalid": "This is not Cycle Tracker data.",
@@ -492,6 +492,21 @@
     "placeholders": {
       "time": {
         "type": "String"
+      }
+    }
+  },
+  "saveFile": "Save as file",
+  "openFile": "Import file",
+  "fileSaved": "File saved.",
+  "fileNotSaved": "The file could not be saved. Please choose another place.",
+  "fileContent": "Periods: {periods}\nDays with entries: {days}",
+  "@fileContent": {
+    "placeholders": {
+      "periods": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
       }
     }
   }

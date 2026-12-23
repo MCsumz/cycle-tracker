@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'dart:convert';
+
+import 'package:cross_file/cross_file.dart';
 import 'package:cycle_tracker/app_lock.dart';
 import 'package:cycle_tracker/doc.dart';
 import 'package:cycle_tracker/main.dart';
@@ -11,6 +14,7 @@ import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:cycle_tracker/sync/qr_transfer.dart';
 import 'package:cycle_tracker/ui.dart';
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +37,67 @@ class FakeNotifier implements Notifier {
 late FakeNotifier notifier;
 late DateTime clock;
 late FakeBiometrics biometrics;
+
+class FakeFiles extends FilePickerPlatform {
+  bool cancel = false;
+  String? name;
+  Uint8List? bytes;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    if (cancel) return null;
+    name = fileName;
+    this.bytes = bytes;
+    return Uri.parse('content://test/1');
+  }
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async =>
+      FakeFile(name!, bytes!);
+}
+
+final class FakeFile extends PlatformFile {
+  FakeFile(this.name, this.data);
+  @override
+  final String name;
+  final Uint8List data;
+  @override
+  Uri get uri => Uri.parse('content://test/1');
+  @override
+  XFile get xFile => XFile.fromData(data);
+  @override
+  int? lengthSync() => data.length;
+  @override
+  Future<int?> length() async => data.length;
+  @override
+  Future<Uint8List> readAsBytes() async => data;
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(data);
+}
 
 class FakeBiometrics implements Biometrics {
   BiometricKind? kind = BiometricKind.fingerprint;
@@ -422,6 +487,55 @@ void main() {
     await t.tap(find.text('Ersetzen').last);
     await t.pumpAndSettle();
     expect(s.data.periods.single.start, addDays(today, -28));
+  });
+
+  testWidgets('Sicherung als Datei speichern und wieder importieren',
+      (t) async {
+    final files = FakeFiles();
+    FilePickerPlatform.instance = files;
+    final s = await open(t);
+    await s.addPeriod(addDays(today, -5));
+    await s.setLog(today, const DayLog(note: 'Grüße ő'));
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    Future<void> tap(String text) async {
+      await t.scrollUntilVisible(find.text(text), 100,
+          scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.text(text));
+      await t.pumpAndSettle();
+      await t.tap(find.text(text));
+      await t.pumpAndSettle();
+    }
+
+    // Abgebrochen: keine Meldung.
+    files.cancel = true;
+    await tap('Als Datei speichern');
+    expect(find.byType(SnackBar), findsNothing);
+    files.cancel = false;
+    await tap('Als Datei speichern');
+    expect(files.name, 'cycle-tracker-2026-12-23.json');
+    expect(jsonDecode(utf8.decode(files.bytes!)), isA<Map>());
+    expect(find.text('Datei gespeichert.'), findsOneWidget);
+
+    await s.deleteAll();
+    await s.addPeriod(addDays(today, -40));
+    await t.pumpAndSettle(const Duration(seconds: 5));
+    await tap('Datei importieren');
+    expect(find.textContaining('Perioden: 1'), findsOneWidget);
+    await t.tap(find.text('Ersetzen'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ersetzen').last);
+    await t.pumpAndSettle();
+    expect(s.data.periods.single.start, addDays(today, -5));
+    expect(s.log(today).note, 'Grüße ő');
+
+    // Falsche Datei ändert nichts.
+    files.bytes = Uint8List.fromList([0xff, 0xfe, 1, 2]);
+    await t.pumpAndSettle(const Duration(seconds: 5));
+    await tap('Datei importieren');
+    expect(find.text('Das sind keine Daten aus dem Cycle Tracker.'),
+        findsOneWidget);
+    expect(s.data.periods, hasLength(1));
   });
 
   testWidgets('Alle Daten per QR-Code übertragen', (t) async {

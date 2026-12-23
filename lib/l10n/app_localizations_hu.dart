@@ -583,7 +583,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get backupText =>
-      'A szöveg minden bejegyzést tartalmaz, titkosítás nélkül. Csak magadnak küldd el.';
+      'A fájl és a szöveg minden bejegyzést tartalmaz, titkosítás nélkül. Csak magadnak őrizd meg.';
 
   @override
   String get shareData => 'Megosztás szövegként';
@@ -608,7 +608,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get replaceText =>
-      'Minden bejegyzés olyan lesz, mint a beillesztett szövegben. Ez az összekapcsolt második telefonra is érvényes.';
+      'Minden bejegyzés olyan lesz, mint a mentésben. Ez az összekapcsolt második telefonra is érvényes.';
 
   @override
   String get dataTaken => 'Adatok átvéve.';
@@ -879,4 +879,22 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get pinForgot =>
       'Jegyezd meg jól. Ha elfelejted a PIN-kódot, és a biometria sem működik, újra kell telepíteni az alkalmazást. Az adatok ekkor csak a másik telefonról vagy az otthoni szerverről jönnek vissza.';
+
+  @override
+  String get saveFile => 'Mentés fájlba';
+
+  @override
+  String get openFile => 'Fájl importálása';
+
+  @override
+  String get fileSaved => 'Fájl elmentve.';
+
+  @override
+  String get fileNotSaved =>
+      'A fájlt nem sikerült menteni. Válassz másik helyet.';
+
+  @override
+  String fileContent(int periods, int days) {
+    return 'Menstruációk: $periods\nNapok bejegyzéssel: $days';
+  }
 }
