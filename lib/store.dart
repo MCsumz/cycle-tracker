@@ -111,26 +111,34 @@ class Store extends ChangeNotifier {
           d
       ];
 
+  /// Verschiedene Einträge für [field] in der Periode [p].
+  Set<Object> _entries(Period p, String field) => {
+        doc.value(Doc.periodLogKey(p.start, field)),
+        for (final d in _daysOf(p)) doc.value(Doc.logKey(d, field)),
+      }.nonNulls.toSet();
+
+  /// Was in [p] für alle Tage ohne eigenen Eintrag gilt. Steht bisher nur an
+  /// einzelnen Tagen etwas (vor 0.3.3) und überall dasselbe, zählt das.
+  Object? _forPeriod(Period p, String field) {
+    final entries = _entries(p, field);
+    return doc.value(Doc.periodLogKey(p.start, field)) ??
+        (entries.length == 1 ? entries.single : null);
+  }
+
   /// Wie [log], in einer Periode ergänzt um das, was für alle ihre Tage gilt.
   DayLog fullLog(DateTime d) {
     final p = periodOn(d);
-    final whole = p == null ? null : data.periodLogs[dayKey(p.start)];
-    if (whole == null) return log(d);
-    final fields = whole.toFields();
+    if (p == null) return log(d);
     return DayLog.fromFields({
       ...log(d).toFields(),
       for (final f in DayLog.periodFields)
-        f: doc.value(Doc.logKey(d, f)) ?? fields[f],
+        f: doc.value(Doc.logKey(d, f)) ?? _forPeriod(p, f),
     });
   }
 
   /// Sind Blutung und Schmerzen in [p] überall gleich eingetragen?
-  bool sameAllPeriod(Period p) => DayLog.periodFields.every((f) =>
-      {
-        doc.value(Doc.periodLogKey(p.start, f)),
-        for (final d in _daysOf(p)) doc.value(Doc.logKey(d, f)),
-      }.where((v) => v != null).length <=
-      1);
+  bool sameAllPeriod(Period p) =>
+      DayLog.periodFields.every((f) => _entries(p, f).length <= 1);
 
   /// Schreibt nur die Felder, die sich gegenüber [before] geändert haben.
   /// Was inzwischen vom anderen Handy kam, bleibt so erhalten. Mit
@@ -152,8 +160,7 @@ class Store extends ChangeNotifier {
           for (final x in _daysOf(p)) {
             values[Doc.logKey(x, f)] = null;
           }
-        } else if (values.containsKey(Doc.logKey(d, f)) &&
-            doc.value(whole) != null) {
+        } else if (values.containsKey(Doc.logKey(d, f))) {
           // „Keine“ muss hier ausdrücklich dastehen, sonst gälte wieder die
           // Angabe für die ganze Periode.
           values[Doc.logKey(d, f)] ??= f == 'pain' ? 0 : Bleeding.none.name;

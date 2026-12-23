@@ -237,8 +237,46 @@ void main() {
     await s.setPeriodEnd(s.data.periods.single, today);
     expect(s.fullLog(addDays(today, 1)).bleeding, Bleeding.none);
     await s.removePeriod(s.data.periods.single);
-    await s.addPeriod(start);
+    expect(s.data.periodLogs, isEmpty);
     expect(s.fullLog(start).bleeding, Bleeding.none);
+  });
+
+  test('Einträge von früher an nur einem Tag gehen nicht verloren', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = await Store.load(today: today);
+    final start = addDays(today, -4);
+    s.doc
+      ..set(Doc.periodKey(start), '', 1)
+      ..set(Doc.logKey(start, 'bleeding'), 'heavy', 1)
+      ..set(Doc.logKey(start, 'pain'), 1, 1);
+    await s.accept();
+    final other = s.fullLog(today);
+    expect(other.bleeding, Bleeding.heavy);
+    expect(other.pain, 1);
+    // Nur dieser Tag ohne Blutung, auch das muss halten.
+    await s.setLog(today, const DayLog(pain: 1));
+    expect(s.fullLog(today).bleeding, Bleeding.none);
+    expect(s.fullLog(start).bleeding, Bleeding.heavy);
+  });
+
+  testWidgets('Anderer Periodentag: Speichern behält den Eintrag von früher',
+      (t) async {
+    final s = await open(t);
+    final start = addDays(today, -4);
+    s.doc
+      ..set(Doc.periodKey(start), '', 1)
+      ..set(Doc.logKey(start, 'bleeding'), 'heavy', 1);
+    await s.accept();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Kalender'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('21'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Speichern'));
+    await t.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      expect(s.fullLog(addDays(start, i)).bleeding, Bleeding.heavy);
+    }
   });
 
   testWidgets('Starke Blutung einmal eintragen gilt für alle Tage', (t) async {
