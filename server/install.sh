@@ -1,24 +1,43 @@
 #!/bin/sh
 # Installs or updates the home server as a systemd service: sudo sh install.sh
-# It gets its own user, folder and port.
+# By default it gets its own user and folder. To keep the data inside the folder
+# of another service, pass the data folder and the user of that service:
+#   sudo sh install.sh /var/lib/other-service/cycle-tracker other-service
 set -eu
 cd "$(dirname "$0")"
 [ "$(id -u)" -eq 0 ] || { echo "Please run with sudo: sudo sh $0"; exit 1; }
 
 NAME=cycle-tracker-sync
-DATA=/var/lib/$NAME
+UNIT=/etc/systemd/system/$NAME.service
+# An update without arguments keeps the folder and user chosen before.
+if [ $# -eq 0 ] && [ -f "$UNIT" ]; then
+  set -- "$(sed -n 's/^ReadWritePaths=//p' "$UNIT")" "$(sed -n 's/^User=//p' "$UNIT")"
+fi
+DATA=${1:-/var/lib/$NAME}
+RUN_AS=${2:-$NAME}
 PORT=47475
-id $NAME >/dev/null 2>&1 ||
-  useradd --system --home "$DATA" --shell /usr/sbin/nologin $NAME
-install -d -o $NAME -g $NAME -m 700 "$DATA"
+if [ $# -eq 0 ]; then
+  id $NAME >/dev/null 2>&1 ||
+    useradd --system --home "$DATA" --shell /usr/sbin/nologin $NAME
+else
+  id "$RUN_AS" >/dev/null 2>&1 || { echo "There is no user $RUN_AS"; exit 1; }
+  if [ -e "$DATA/config.json" ] && ! grep -qs "cycle-tracker" "$DATA/.service"; then
+    echo "$DATA already belongs to another service, please choose a new folder."
+    exit 1
+  fi
+fi
+install -d -o "$RUN_AS" -g "$RUN_AS" -m 700 "$DATA"
+echo cycle-tracker > "$DATA/.service"
 install -D -m 755 cycle_tracker_sync.py /opt/$NAME/cycle_tracker_sync.py
 
 if [ ! -f "$DATA/config.json" ]; then
   echo "Choose a passphrase. Enter the same one in the app."
-  runuser -u $NAME -- python3 /opt/$NAME/cycle_tracker_sync.py init --data "$DATA"
+  runuser -u "$RUN_AS" -- python3 /opt/$NAME/cycle_tracker_sync.py init --data "$DATA"
 fi
 
-install -m 644 $NAME.service /etc/systemd/system/$NAME.service
+sed -e "s|^User=.*|User=$RUN_AS|" -e "s|^Group=.*|Group=$RUN_AS|" \
+  -e "s|/var/lib/$NAME|$DATA|" \
+  $NAME.service > "$UNIT"
 systemctl daemon-reload
 systemctl enable $NAME >/dev/null
 systemctl restart $NAME

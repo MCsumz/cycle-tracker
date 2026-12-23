@@ -48,6 +48,7 @@ sudo sh install.sh
 
 It asks for a passphrase and prints the address. Enter both on the first phone under *More > Automatic at home*. Then tap *Connect the second phone* and scan the code with the other one.
 
+- Already running the ONT+ home server? Keep the data in its folder with `sudo sh install.sh /var/lib/ont-plus-sync/cycle-tracker ont-plus-sync`. The two stay separate.
 - Data is encrypted on the phone (AES-256-GCM). The server stores only ciphertext and never sees the key.
 - It uses port 47475. Do not open it to the internet.
 - Changes are merged per entry, the newer one wins. Both phones need the correct time.
