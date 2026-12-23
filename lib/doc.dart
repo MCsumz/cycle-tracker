@@ -156,7 +156,7 @@ class Doc {
       },
       accepted: accepted,
       specialSituation: (value(specialKey) as bool?) ?? false,
-      strictMode: (value(strictKey) as bool?) ?? true,
+      strictMode: (value(strictKey) as bool?) ?? false,
     );
   }
 

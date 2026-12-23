@@ -138,7 +138,7 @@
   "fact2Title": "A naptár önmagában nem túl biztonságos",
   "fact2Text": "Egy hasonló naptármódszernél (Standard Days) a mindennapi használat első évében 100 nőből kb. 13 lesz terhes. Hibátlan használat mellett is kb. 5.",
   "fact3Title": "A hőmérés számít igazán",
-  "fact3Text": "Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Ezért kezdettől be van kapcsolva a szigorú mód: zöld csak igazolt hőmérséklet-emelkedés után lesz. Hőmérő nélkül minden nap piros marad.",
+  "fact3Text": "Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Hőmérés nélkül 6 ciklus után a naptár alapján lesznek zöld napok. Ha mértek, a peteérés után a hőmérséklet dönt a zöldről. A legbiztonságosabb a szigorú mód az „Egyéb” alatt: ekkor csak a hőmérséklet számít.",
   "fact4Title": "Mikor nem érvényesek a szabályok",
   "fact4Text": "Szoptatás alatt, szülés vagy vetélés után, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél.",
   "fact5Title": "Garancia nélkül",

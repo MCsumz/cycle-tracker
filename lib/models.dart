@@ -122,7 +122,7 @@ class AppData {
     Map<String, DayLog>? logs,
     this.accepted = false,
     this.specialSituation = false,
-    this.strictMode = true,
+    this.strictMode = false,
   })  : periods = periods ?? [],
         logs = logs ?? {};
 

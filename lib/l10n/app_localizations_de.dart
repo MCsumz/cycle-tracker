@@ -527,7 +527,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fact3Text =>
-      'Mit täglicher Basaltemperatur und Zervixschleim, nach festen Regeln gelernt (Sensiplan), sind es im Alltag unter 2 von 100. Deshalb ist von Anfang an der strenge Modus an: Grün gibt es nur nach bestätigtem Temperaturanstieg. Ohne Thermometer bleibt jeder Tag rot.';
+      'Mit täglicher Basaltemperatur und Zervixschleim, nach festen Regeln gelernt (Sensiplan), sind es im Alltag unter 2 von 100. Ohne Temperatur gibt es nach 6 Zyklen grüne Tage nach Kalender. Sobald ihr messt, entscheidet nach dem Eisprung die Temperatur über Grün. Am sichersten ist der strenge Modus unter „Mehr“: Dann zählt nur die Temperatur.';
 
   @override
   String get fact4Title => 'Wann die Regeln nicht gelten';

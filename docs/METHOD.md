@@ -6,13 +6,13 @@ Principle: when in doubt, a day is red. It is only green if one of the rules bel
 
 About six days per cycle are fertile: the five days before ovulation (that is how long sperm can survive) and the day of ovulation. But ovulation moves from cycle to cycle. If you do not measure it, you have to block every day it could fall on.
 
-## 1. Strict mode (default)
+## 1. Strict mode (optional)
 
 Green only after a confirmed temperature rise (section 3), until the next period could start. The calendar never makes a day green, not even at the start of the cycle. Without a thermometer every day stays red.
 
-It can be turned off under “More”. Then the calendar rules in section 2 apply as well.
+It is the safest setting and is turned on under “More”. With it off, which is the default, the calendar rules in section 2 apply as well.
 
-## 2. Calendar (only with strict mode off)
+## 2. Calendar (unless strict mode is on)
 
 Based on cycle lengths, the distances between first days of bleeding (at most the last 12).
 

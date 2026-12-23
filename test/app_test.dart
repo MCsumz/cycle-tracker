@@ -114,6 +114,10 @@ void main() {
     await t.pumpAndSettle();
     await t.scrollUntilVisible(find.text('Strenger Modus'), 200,
         scrollable: find.byType(Scrollable).first);
+    expect(s.data.strictMode, isFalse);
+    await t.tap(find.text('Strenger Modus'));
+    await t.pumpAndSettle();
+    expect(s.data.strictMode, isTrue);
     await t.tap(find.text('Strenger Modus'));
     await t.pumpAndSettle();
     await t.tap(find.text('Abbrechen'));

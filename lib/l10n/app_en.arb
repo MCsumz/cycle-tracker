@@ -330,7 +330,7 @@
   "fact2Title": "The calendar alone is not very safe",
   "fact2Text": "With a comparable calendar method (Standard Days), about 13 of 100 women get pregnant in the first year of typical use. Even with perfect use it is about 5.",
   "fact3Title": "Temperature makes the difference",
-  "fact3Text": "With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. That is why strict mode is on from the start: green only after a confirmed temperature rise. Without a thermometer every day stays red.",
+  "fact3Text": "With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.",
   "fact4Title": "When the rules do not apply",
   "fact4Text": "Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.",
   "fact5Title": "No warranty",

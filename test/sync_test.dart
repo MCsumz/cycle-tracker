@@ -98,7 +98,7 @@ void main() {
       expect(doc.encode(), p.store.doc.encode());
     });
 
-    test('Daten aus 0.1.0 werden übernommen und starten streng', () async {
+    test('Daten aus 0.1.0 werden übernommen', () async {
       final old = jsonEncode({
         'format': 1,
         'accepted': true,
@@ -116,7 +116,7 @@ void main() {
       expect(p.store.data.periods.first.length, 5);
       expect(p.store.data.accepted, isTrue);
       expect(p.store.data.specialSituation, isTrue);
-      expect(p.store.data.strictMode, isTrue);
+      expect(p.store.data.strictMode, isFalse);
       final l = p.store.log(DateTime.utc(2026, 11, 3));
       expect((l.tempCenti, l.disturbed, l.pain), (3650, true, 1));
     });

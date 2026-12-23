@@ -931,7 +931,7 @@ abstract class AppLocalizations {
   /// No description provided for @fact3Text.
   ///
   /// In en, this message translates to:
-  /// **'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. That is why strict mode is on from the start: green only after a confirmed temperature rise. Without a thermometer every day stays red.'**
+  /// **'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.'**
   String get fact3Text;
 
   /// No description provided for @fact4Title.

@@ -513,7 +513,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get fact3Text =>
-      'Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Ezért kezdettől be van kapcsolva a szigorú mód: zöld csak igazolt hőmérséklet-emelkedés után lesz. Hőmérő nélkül minden nap piros marad.';
+      'Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Hőmérés nélkül 6 ciklus után a naptár alapján lesznek zöld napok. Ha mértek, a peteérés után a hőmérséklet dönt a zöldről. A legbiztonságosabb a szigorú mód az „Egyéb” alatt: ekkor csak a hőmérséklet számít.';
 
   @override
   String get fact4Title => 'Mikor nem érvényesek a szabályok';

@@ -133,8 +133,8 @@ void main() {
   });
 
   group('Strenger Modus', () {
-    test('ist von Anfang an aktiv', () {
-      expect(AppData().strictMode, isTrue);
+    test('ist am Anfang aus', () {
+      expect(AppData().strictMode, isFalse);
     });
 
     test('kein Grün vom Kalender, auch nicht in der Prognose', () {
