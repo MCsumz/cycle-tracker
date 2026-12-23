@@ -31,7 +31,10 @@ Future<void> fonts() async {
 }
 
 Future<Store> demo(int cycleDay,
-    {bool temps = false, bool accepted = true, String language = 'en'}) async {
+    {bool temps = false,
+    bool accepted = true,
+    bool history = true,
+    String language = 'en'}) async {
   // ignore: invalid_use_of_visible_for_testing_member
   SharedPreferences.setMockInitialValues(
       {'accepted': accepted, 'language': language});
@@ -39,7 +42,7 @@ Future<Store> demo(int cycleDay,
   var d = addDays(today, 1 - cycleDay);
   final lengths = [28, 29, 27, 28, 30, 28, 27, 29, 28, 28, 27, 29];
   final starts = [d];
-  for (final l in lengths) {
+  for (final l in history ? lengths : <int>[]) {
     d = addDays(d, -l);
     starts.add(d);
   }
@@ -161,4 +164,13 @@ void main() {
       await t.pumpAndSettle();
     });
   });
+  for (final dark in [true, false]) {
+    testWidgets('erster Zyklus dunkel=$dark', (t) async {
+      final s = await demo(20, history: false);
+      await s.setLog(addDays(today, -7), const DayLog(ovulationPain: true));
+      await s.setLog(addDays(today, -6), const DayLog(sex: Sex.protected));
+      await shot(t, s, dark ? 'first-cycle-dark' : 'first-cycle',
+          tab: 'Calendar', dark: dark);
+    });
+  }
 }

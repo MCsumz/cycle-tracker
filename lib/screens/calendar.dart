@@ -129,6 +129,43 @@ class MonthGrid extends StatelessWidget {
   }
 }
 
+/// Symbole im Kalender. Sie stehen immer auf Weiß und haben dadurch auf jeder
+/// Tagesfarbe und in der Legende dieselbe Farbe.
+enum Mark {
+  period(Icons.water_drop, Color(0xFFD8334F)),
+  expected(Icons.water_drop_outlined, Color(0xFFD8334F)),
+  ovulation(Icons.egg, Color(0xFFE09A00)),
+  measured(Icons.verified, Color(0xFF1E8E5C)),
+  sex(Icons.favorite, Color(0xFF7B3FA0)),
+  pain(Icons.bolt, Color(0xFF2B2225)),
+  temperature(Icons.thermostat, Color(0xFF2B6CB0));
+
+  const Mark(this.icon, this.color);
+  final IconData icon;
+  final Color color;
+}
+
+class _Marks extends StatelessWidget {
+  const _Marks(this.marks);
+  final List<Mark> marks;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(9),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final m in marks) Icon(m.icon, size: 14, color: m.color),
+          ],
+        ),
+      );
+}
+
 /// Balken der fruchtbarsten Tage.
 const _gold = Color(0xFFFFC857);
 
@@ -152,21 +189,18 @@ class DayCell extends StatelessWidget {
     final solid = !info.forecast && info.color != DayColor.none;
     final bg = solid ? colors.strong(info.color) : colors.soft(info.color);
     final fg = solid ? Colors.white : scheme.onSurface;
-    // Auf kräftigem Rot braucht es das hellere Gold.
-    final gold = solid ? _gold : colors.egg;
     final fertile = info.isFertileWindow ||
         info.isOvulation && info.color != DayColor.green;
-    final icons = <Widget>[
+    final marks = [
       if (info.isPeriod)
-        Icon(Icons.water_drop, size: 14, color: fg)
+        Mark.period
       else if (info.isPredictedPeriod)
-        Icon(Icons.water_drop_outlined, size: 14, color: colors.redIcon),
-      if (info.isOvulation) Icon(Icons.egg, size: 14, color: gold),
-      if (info.confirmed)
-        const Icon(Icons.verified, size: 13, color: Colors.white),
-      if (log.sex != Sex.none) Icon(Icons.favorite, size: 12, color: fg),
-      if (log.ovulationPain) Icon(Icons.bolt, size: 13, color: fg),
-      if (log.tempCenti != null) Icon(Icons.thermostat, size: 12, color: fg),
+        Mark.expected,
+      if (info.isOvulation) Mark.ovulation,
+      if (info.confirmed) Mark.measured,
+      if (log.sex != Sex.none) Mark.sex,
+      if (log.ovulationPain) Mark.pain,
+      if (log.tempCenti != null) Mark.temperature,
     ];
     return Semantics(
       button: true,
@@ -212,9 +246,8 @@ class DayCell extends StatelessWidget {
                             fontWeight:
                                 today ? FontWeight.w800 : FontWeight.w600)),
                     SizedBox(
-                      height: 16,
-                      child:
-                          Row(mainAxisSize: MainAxisSize.min, children: icons),
+                      height: 18,
+                      child: marks.isEmpty ? null : _Marks(marks),
                     ),
                   ],
                 ),
@@ -247,10 +280,10 @@ class _Legend extends StatelessWidget {
             Flexible(child: Text(t, style: style)),
           ],
         );
-    Widget icon(IconData i, Color color, String t) => Row(
+    Widget mark(Mark m, String t) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(i, size: 15, color: color),
+            _Marks([m]),
             const SizedBox(width: 4),
             Flexible(child: Text(t, style: style)),
           ],
@@ -272,13 +305,14 @@ class _Legend extends StatelessWidget {
             ],
           ),
           box(c.none, l.legendNone),
-          icon(Icons.water_drop, c.redIcon, l.period),
-          icon(Icons.egg, c.egg, l.phaseOvulation),
           box(_gold, l.legendFertile),
-          icon(Icons.verified, c.green, l.legendMeasured),
-          icon(Icons.bolt, Theme.of(context).colorScheme.onSurface,
-              l.ovulationPain),
-          icon(Icons.favorite, Theme.of(context).colorScheme.onSurface, l.sex),
+          mark(Mark.period, l.period),
+          mark(Mark.expected, l.periodExpected),
+          mark(Mark.ovulation, l.phaseOvulation),
+          mark(Mark.measured, l.legendMeasured),
+          mark(Mark.temperature, l.temperature),
+          mark(Mark.pain, l.ovulationPain),
+          mark(Mark.sex, l.sex),
         ],
       ),
     );
