@@ -135,7 +135,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         top: false,
         child: switch (_tab) {
           0 => HomeScreen(store: store, sync: sync),
-          1 => CalendarScreen(store: store),
+          1 => CalendarScreen(store: store, sync: sync),
           2 => CyclesScreen(store: store, sync: sync),
           _ => MoreScreen(
               store: store,

@@ -1617,6 +1617,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Periods: {periods}\nDays with entries: {days}'**
   String fileContent(int periods, int days);
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced.'**
+  String get syncDone;
+
+  /// No description provided for @syncAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced: home server not reachable. Are you on the home Wi-Fi?'**
+  String get syncAway;
 }
 
 class _AppLocalizationsDelegate

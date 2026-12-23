@@ -897,4 +897,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String fileContent(int periods, int days) {
     return 'Menstruációk: $periods\nNapok bejegyzéssel: $days';
   }
+
+  @override
+  String get syncDone => 'Szinkronizálva.';
+
+  @override
+  String get syncAway =>
+      'Nincs szinkronizálva: az otthoni szerver nem érhető el. Az otthoni Wi-Fin vagy?';
 }

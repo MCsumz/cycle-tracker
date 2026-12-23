@@ -910,4 +910,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String fileContent(int periods, int days) {
     return 'Periods: $periods\nDays with entries: $days';
   }
+
+  @override
+  String get syncDone => 'Synced.';
+
+  @override
+  String get syncAway =>
+      'Not synced: home server not reachable. Are you on the home Wi-Fi?';
 }

@@ -252,5 +252,7 @@
   "openFile": "Datei importieren",
   "fileSaved": "Datei gespeichert.",
   "fileNotSaved": "Die Datei konnte nicht gespeichert werden. Bitte einen anderen Ort wählen.",
-  "fileContent": "Perioden: {periods}\nTage mit Einträgen: {days}"
+  "fileContent": "Perioden: {periods}\nTage mit Einträgen: {days}",
+  "syncDone": "Abgeglichen.",
+  "syncAway": "Nicht abgeglichen: Heimserver nicht erreichbar. Bist du im WLAN zu Hause?"
 }

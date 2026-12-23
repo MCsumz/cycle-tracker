@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import '../engine.dart';
 import '../models.dart';
 import '../store.dart';
+import '../sync/home_sync.dart';
 import '../ui.dart';
 import 'day_sheet.dart';
+import 'sync_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, required this.store});
+  const CalendarScreen({super.key, required this.store, required this.sync});
   final Store store;
+  final HomeSync sync;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -35,60 +38,62 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final m = _month(_page);
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              IconButton(
-                  tooltip: context.l.prevMonth,
-                  onPressed: () => _go(_page - 1),
-                  icon: const Icon(Icons.chevron_left)),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => _go(_origin),
-                  child: Text(context.l.month(m),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge),
-                ),
+    return SyncPage(
+        sync: widget.sync,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  IconButton(
+                      tooltip: context.l.prevMonth,
+                      onPressed: () => _go(_page - 1),
+                      icon: const Icon(Icons.chevron_left)),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => _go(_origin),
+                      child: Text(context.l.month(m),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleLarge),
+                    ),
+                  ),
+                  IconButton(
+                      tooltip: context.l.nextMonth,
+                      onPressed: () => _go(_page + 1),
+                      icon: const Icon(Icons.chevron_right)),
+                ],
               ),
-              IconButton(
-                  tooltip: context.l.nextMonth,
-                  onPressed: () => _go(_page + 1),
-                  icon: const Icon(Icons.chevron_right)),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Row(
-            children: [
-              for (final w in context.l.weekdays)
-                Expanded(
-                    child: Text(w,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelMedium)),
-            ],
-          ),
-        ),
-        Expanded(
-          child: PageView.builder(
-            controller: _pages,
-            onPageChanged: (p) => setState(() => _page = p),
-            itemBuilder: (context, p) =>
-                MonthGrid(store: widget.store, month: _month(p)),
-          ),
-        ),
-        // Bei großer Schrift scrollt die Legende, statt den Kalender zu
-        // verdrängen.
-        ConstrainedBox(
-          constraints:
-              BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .2),
-          child: const SingleChildScrollView(child: _Legend()),
-        ),
-      ],
-    );
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Row(
+                children: [
+                  for (final w in context.l.weekdays)
+                    Expanded(
+                        child: Text(w,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelMedium)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: PageView.builder(
+                controller: _pages,
+                onPageChanged: (p) => setState(() => _page = p),
+                itemBuilder: (context, p) =>
+                    MonthGrid(store: widget.store, month: _month(p)),
+              ),
+            ),
+            // Bei großer Schrift scrollt die Legende, statt den Kalender zu
+            // verdrängen.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .2),
+              child: const SingleChildScrollView(child: _Legend()),
+            ),
+          ],
+        ));
   }
 }
 

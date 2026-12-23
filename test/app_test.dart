@@ -11,6 +11,7 @@ import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/screens/more.dart';
 import 'package:cycle_tracker/screens/qr_screens.dart';
 import 'package:cycle_tracker/store.dart';
+import 'package:cycle_tracker/sync/client.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:cycle_tracker/sync/qr_transfer.dart';
 import 'package:cycle_tracker/ui.dart';
@@ -37,6 +38,23 @@ class FakeNotifier implements Notifier {
 late FakeNotifier notifier;
 late DateTime clock;
 late FakeBiometrics biometrics;
+late FakeSync sync;
+
+class FakeSync extends HomeSync {
+  FakeSync(super.store);
+  SyncError? next;
+  int count = 0;
+
+  @override
+  Future<bool> sync() async {
+    count++;
+    error = next;
+    return next == null;
+  }
+
+  @override
+  Future<void> check() async {}
+}
 
 class FakeFiles extends FilePickerPlatform {
   bool cancel = false;
@@ -137,7 +155,7 @@ Future<Store> open(WidgetTester t,
   }
   await t.pumpWidget(CycleTrackerApp(
     store: s,
-    sync: HomeSync(s),
+    sync: sync = FakeSync(s),
     reminders: Reminders(s, notifier: notifier, now: () => clock),
     lock: AppLock(s.prefs, now: () => clock, biometrics: biometrics),
   ));
@@ -536,6 +554,49 @@ void main() {
     expect(find.text('Das sind keine Daten aus dem Cycle Tracker.'),
         findsOneWidget);
     expect(s.data.periods, hasLength(1));
+  });
+
+  testWidgets('Von Hand abgleichen: ziehen und Ergebnis melden', (t) async {
+    final s = await open(t);
+    Future<void> pull(Finder f) async {
+      await t.fling(f, const Offset(0, 400), 1000);
+      await t.pumpAndSettle();
+    }
+
+    await t.tap(find.text('Kalender'));
+    await t.pumpAndSettle();
+    // Ohne Heimserver passiert beim Ziehen nichts.
+    await pull(find.text('15'));
+    expect(sync.count, 0);
+
+    await s.prefs.setString('sync_address', '10.0.0.2');
+    await s.setLanguage('de');
+    sync.notifyListeners();
+    await t.pumpAndSettle();
+    await pull(find.text('15'));
+    expect(sync.count, 1);
+    expect(find.text('Abgeglichen.'), findsOneWidget);
+
+    // Unterwegs. Die alte Meldung verschwindet sofort.
+    sync.next = SyncError.unreachable;
+    await pull(find.text('15'));
+    expect(sync.count, 2);
+    expect(find.text('Abgeglichen.'), findsNothing);
+    expect(find.textContaining('Nicht abgeglichen'), findsOneWidget);
+    await t.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.byType(SnackBar), findsNothing);
+
+    // Wischen zur Seite wechselt weiter den Monat.
+    await t.fling(find.text('15'), const Offset(-300, 0), 1000);
+    await t.pumpAndSettle();
+    expect(find.text('Januar 2027'), findsOneWidget);
+
+    sync.next = null;
+    await t.tap(find.text('Heute'));
+    await t.pumpAndSettle();
+    await pull(find.byType(ListView));
+    expect(sync.count, 3);
+    expect(find.text('Abgeglichen.'), findsOneWidget);
   });
 
   testWidgets('Alle Daten per QR-Code übertragen', (t) async {

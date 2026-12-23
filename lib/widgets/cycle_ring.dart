@@ -61,8 +61,11 @@ class _RingPainter extends CustomPainter {
       return center + Offset(cos(a), sin(a)) * r;
     }
 
+    // Bei sehr langen Zyklen ist nicht für jede Zahl Platz.
+    final every = step * radius >= 16 ? 1 : 5;
     for (var i = 0; i < days.length; i++) {
       final d = days[i];
+      final solid = !d.forecast && d.color != DayColor.none;
       canvas.drawArc(
           rect,
           -pi / 2 + i * step + .012,
@@ -71,6 +74,10 @@ class _RingPainter extends CustomPainter {
           stroke
             ..color =
                 d.forecast ? colors.soft(d.color) : colors.strong(d.color));
+      if (every == 1 || i == 0 || (i + 1) % every == 0) {
+        _number(canvas, i + 1, at(i, radius), 10.5,
+            solid ? Colors.white : theme.colorScheme.onSurface);
+      }
       if (d.isFertileWindow) {
         canvas.drawArc(
             Rect.fromCircle(center: center, radius: radius + 16),
@@ -95,19 +102,23 @@ class _RingPainter extends CustomPainter {
       final p = at(now, radius);
       canvas.drawCircle(p, 16, Paint()..color = theme.colorScheme.surface);
       canvas.drawCircle(p, 12, Paint()..color = theme.colorScheme.onSurface);
-      final t = TextPainter(
-        text: TextSpan(
-          text: '${now + 1}',
-          style: TextStyle(
-              fontFamily: theme.textTheme.labelSmall?.fontFamily,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.surface),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      t.paint(canvas, p - Offset(t.width / 2, t.height / 2));
+      _number(canvas, now + 1, p, 11, theme.colorScheme.surface);
     }
+  }
+
+  void _number(Canvas canvas, int n, Offset p, double size, Color c) {
+    final t = TextPainter(
+      text: TextSpan(
+        text: '$n',
+        style: TextStyle(
+            fontFamily: theme.textTheme.labelSmall?.fontFamily,
+            fontSize: size,
+            fontWeight: FontWeight.bold,
+            color: c),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    t.paint(canvas, p - Offset(t.width / 2, t.height / 2));
   }
 
   void _icon(Canvas canvas, IconData icon, Offset p, double size, Color c) {

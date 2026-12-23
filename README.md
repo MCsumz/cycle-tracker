@@ -41,7 +41,7 @@ From [Releases](../../releases/latest):
 
 **By QR code, no network needed:** on one phone *More > Show data as QR code*, on the other *More > Scan QR code*. Then the other way round. Longer histories are shown as a sequence of codes, just keep the camera on them.
 
-**Automatically at home:** a small server on a computer at home (Linux with systemd, Python 3.8 or later) keeps both phones the same while they are in the home network and the app is open.
+**Automatically at home:** a small server on a computer at home (Linux with systemd, Python 3.8 or later) keeps both phones the same while they are in the home network and the app is open. Pull down on Today, Calendar or Cycles to sync right away.
 
 ```bash
 git clone https://github.com/MCsumz/cycle-tracker.git

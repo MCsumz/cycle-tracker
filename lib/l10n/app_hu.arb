@@ -252,5 +252,7 @@
   "openFile": "Fájl importálása",
   "fileSaved": "Fájl elmentve.",
   "fileNotSaved": "A fájlt nem sikerült menteni. Válassz másik helyet.",
-  "fileContent": "Menstruációk: {periods}\nNapok bejegyzéssel: {days}"
+  "fileContent": "Menstruációk: {periods}\nNapok bejegyzéssel: {days}",
+  "syncDone": "Szinkronizálva.",
+  "syncAway": "Nincs szinkronizálva: az otthoni szerver nem érhető el. Az otthoni Wi-Fin vagy?"
 }

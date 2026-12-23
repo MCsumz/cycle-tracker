@@ -21,6 +21,33 @@ String _statusText(AppLocalizations l, HomeSync s) => s.running
         null => l.syncOk(l.time(s.lastSync!)),
       };
 
+/// Von Hand abgleichen und das Ergebnis kurz melden.
+Future<void> syncNow(BuildContext context, HomeSync sync) async {
+  final l = context.l;
+  final messenger = ScaffoldMessenger.of(context);
+  final ok = await sync.sync();
+  if (!sync.configured) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      duration: Duration(seconds: ok ? 2 : 4),
+      content: Row(
+        children: [
+          Icon(ok ? Icons.check_circle : Icons.cloud_off,
+              color: ok ? const Color(0xFF7BD8A8) : const Color(0xFFFFB4B4)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(ok
+                ? l.syncDone
+                : sync.error == SyncError.unreachable
+                    ? l.syncAway
+                    : _statusText(l, sync)),
+          ),
+        ],
+      ),
+    ));
+}
+
 /// Liste einer Hauptseite: oben der Stand des Abgleichs, nach unten ziehen
 /// gleicht sofort ab.
 class SyncList extends StatelessWidget {
@@ -41,9 +68,42 @@ class SyncList extends StatelessWidget {
             ],
           );
           return sync.configured
-              ? RefreshIndicator(onRefresh: sync.sync, child: list)
+              ? RefreshIndicator(
+                  onRefresh: () => syncNow(context, sync), child: list)
               : list;
         },
+      );
+}
+
+/// Dasselbe für eine Seite, die genau den Bildschirm füllt.
+class SyncPage extends StatelessWidget {
+  const SyncPage({super.key, required this.sync, required this.child});
+  final HomeSync sync;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: sync,
+        builder: (context, _) => LayoutBuilder(
+          builder: (context, size) => RefreshIndicator(
+            onRefresh: () => syncNow(context, sync),
+            notificationPredicate: (n) => sync.configured && n.depth == 0,
+            child: SingleChildScrollView(
+              physics: sync.configured
+                  ? const AlwaysScrollableScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              child: SizedBox(
+                height: size.maxHeight,
+                child: Column(
+                  children: [
+                    if (sync.configured) _StatusLine(sync: sync),
+                    Expanded(child: child),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       );
 }
 
@@ -226,7 +286,7 @@ class _SyncScreenState extends State<SyncScreen> {
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
-          onPressed: sync.running ? null : sync.sync,
+          onPressed: sync.running ? null : () => syncNow(context, sync),
           icon: const Icon(Icons.sync),
           label: Text(l.syncNow),
         ),

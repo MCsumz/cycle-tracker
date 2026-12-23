@@ -509,5 +509,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "syncDone": "Synced.",
+  "syncAway": "Not synced: home server not reachable. Are you on the home Wi-Fi?"
 }

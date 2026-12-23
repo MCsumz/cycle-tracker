@@ -915,4 +915,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String fileContent(int periods, int days) {
     return 'Perioden: $periods\nTage mit Einträgen: $days';
   }
+
+  @override
+  String get syncDone => 'Abgeglichen.';
+
+  @override
+  String get syncAway =>
+      'Nicht abgeglichen: Heimserver nicht erreichbar. Bist du im WLAN zu Hause?';
 }
