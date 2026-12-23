@@ -247,10 +247,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The temperature has been high for 18 days or more. A pregnancy test makes sense.';
 
   @override
-  String get hintOverdue =>
-      'This cycle is longer than all before. If the period has already come, add it. Otherwise a pregnancy test makes sense.';
-
-  @override
   String hintSpread(int n) {
     return 'The cycles vary by $n days. That is a lot for the calendar alone. Measuring temperature is clearly better here.';
   }
@@ -420,8 +416,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sexUnprotected => 'Unprotected';
 
   @override
-  String get morningAfter =>
-      'Unprotected on a red day: the morning-after pill works better the sooner it is taken, up to 3 or 5 days later depending on the active ingredient. A pharmacy can advise.';
+  String morningAfter(String day, String three, String until) {
+    return 'No safe protection on a red day ($day): the morning-after pill is possible until $three or $until, depending on the active ingredient. The sooner, the better, it only works before ovulation. A pharmacy can advise. Tell them if you are breastfeeding.';
+  }
 
   @override
   String get note => 'Note';
@@ -924,4 +921,336 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wholePeriodSub =>
       'Applies to bleeding and pain. Turn off if only this day was different.';
+
+  @override
+  String get usualTitle => 'Usual cycle length';
+
+  @override
+  String get usualUnknown => 'Not entered, the estimate uses 28 days';
+
+  @override
+  String usualValue(int shortest, int longest, int typical) {
+    return '$shortest to $longest, mostly $typical days';
+  }
+
+  @override
+  String get usualText =>
+      'As you know it from before, in days from one first day to the next. It improves the estimate at the start. After 6 logged cycles only your own data is used for it. It never makes a day green.';
+
+  @override
+  String get usualShortest => 'Shortest';
+
+  @override
+  String get usualMostly => 'Mostly';
+
+  @override
+  String get usualLongest => 'Longest';
+
+  @override
+  String less(String what) {
+    return '$what: one day less';
+  }
+
+  @override
+  String moreOf(String what) {
+    return '$what: one day more';
+  }
+
+  @override
+  String get hintShort =>
+      'With short cycles ovulation can already come right after the period or during it. The calendar can hardly give green days then, only temperature can.';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get lengthChart => 'Length of the last cycles in days';
+
+  @override
+  String get testTitle => 'Pregnancy test';
+
+  @override
+  String testText(String day, String test) {
+    return 'Last sex without safe protection in this cycle: $day\nIf your period does not come, a test is reliable from $test.';
+  }
+
+  @override
+  String get regularYes => 'Regular cycles';
+
+  @override
+  String get regularSomewhat => 'Slightly varying cycles';
+
+  @override
+  String get regularNo => 'Strongly varying cycles';
+
+  @override
+  String regularText(int n, int year) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Shortest and longest cycle differ by $n days.',
+      one: 'Shortest and longest cycle differ by 1 day.',
+      zero: 'All cycles were the same length.',
+    );
+    return '$_temp0 That makes about $year periods a year.';
+  }
+
+  @override
+  String get predictionTitle => 'Forecast of the next period';
+
+  @override
+  String predictionText(String days) {
+    return 'Off by $days days on average so far.';
+  }
+
+  @override
+  String bleedingAverage(String days) {
+    return '$days days on average';
+  }
+
+  @override
+  String bleedingUsual(String strength) {
+    return 'Bleeding mostly: $strength';
+  }
+
+  @override
+  String painUsual(String strength) {
+    return 'Pain mostly: $strength';
+  }
+
+  @override
+  String get bleedingLong =>
+      'More than 8 days is long, better have it checked by a doctor.';
+
+  @override
+  String ovulationSame(int day, int count) {
+    return 'Always on cycle day $day ($count measured cycles)';
+  }
+
+  @override
+  String ovulationRange(int first, int last, int count) {
+    return 'Between cycle day $first and $last ($count measured cycles)';
+  }
+
+  @override
+  String lutealText(String days) {
+    return 'From then to the next period: $days days on average';
+  }
+
+  @override
+  String painMatch(int close, int count) {
+    return 'In $close of $count measured cycles at most one day away from ovulation.';
+  }
+
+  @override
+  String get laterTitle => 'Still to come:';
+
+  @override
+  String get laterRegular => 'regularity (from 3 cycles)';
+
+  @override
+  String get laterBleeding => 'duration of bleeding (from 2 completed periods)';
+
+  @override
+  String get laterOvulation => 'ovulation (from 2 cycles with temperature)';
+
+  @override
+  String get didYouKnow => 'Did you know?';
+
+  @override
+  String get nextFact => 'Another one';
+
+  @override
+  String get know1 => 'Only about one cycle in eight is exactly 28 days long.';
+
+  @override
+  String get know2 =>
+      'When a cycle is longer or shorter, it is mostly the time before ovulation that changes. The time after it is steadier.';
+
+  @override
+  String get know3 =>
+      'After ovulation the body temperature rises by about 0.2 to 0.5 °C. That is why measuring shows that ovulation is over.';
+
+  @override
+  String get know4 =>
+      'After a birth ovulation can come before the first period. So pregnancy is possible without having had a period.';
+
+  @override
+  String get know5 =>
+      'In short cycles the fertile days can begin during the period.';
+
+  @override
+  String get know6 =>
+      'Withdrawal alone is not very safe: in everyday use about 20 in 100 couples become pregnant within a year.';
+
+  @override
+  String bleedingLast(String strength) {
+    return 'Bleeding last time: $strength';
+  }
+
+  @override
+  String painLast(String strength) {
+    return 'Pain last time: $strength';
+  }
+
+  @override
+  String get funFacts => 'Fun facts';
+
+  @override
+  String get funSexNone => 'Nothing logged yet';
+
+  @override
+  String funSexMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'On $n days this month',
+      one: 'On 1 day this month',
+      zero: 'Not yet this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String funSexAverage(String n) {
+    return 'On average on $n days a month';
+  }
+
+  @override
+  String funSexWeekday(String day) {
+    return 'Most often on: $day';
+  }
+
+  @override
+  String funPeriodDays(int days, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n cycles',
+      one: '1 cycle',
+    );
+    return '$days days of period in $_temp0 logged';
+  }
+
+  @override
+  String funPeriodWeekday(String day) {
+    return 'It starts most often on: $day';
+  }
+
+  @override
+  String get read => 'Got it';
+
+  @override
+  String get sexWithdrawal => 'Withdrawal';
+
+  @override
+  String hintLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Your period is $n days late (estimated).',
+      one: 'Your period is 1 day late (estimated).',
+    );
+    return '$_temp0 If it has already started, log it.';
+  }
+
+  @override
+  String testFrom(String day) {
+    return 'A pregnancy test is reliable from $day.';
+  }
+
+  @override
+  String get testNow => 'A pregnancy test is reliable now.';
+
+  @override
+  String get testUnknown =>
+      'A pregnancy test is reliable from 3 weeks after the last sex without safe protection.';
+
+  @override
+  String phaseNow(String phase) {
+    return 'Now: $phase';
+  }
+
+  @override
+  String get phaseEstimated => 'Estimated by the calendar, not measured.';
+
+  @override
+  String get infoMenstruation =>
+      'The lining of the uterus is shed, that is the bleeding. Oestrogen and progesterone are low, cramps and tiredness are common. New egg cells are already starting to mature.';
+
+  @override
+  String get infoFollicular =>
+      'An egg cell is maturing and oestrogen rises. The lining of the uterus builds up again. Many people have more energy now.';
+
+  @override
+  String get infoFertile =>
+      'Ovulation is close. Cervical mucus often becomes clear and stretchy, and sperm can survive in it for up to 5 days. Pregnancy is most likely now.';
+
+  @override
+  String get infoOvulation =>
+      'An egg cell leaves the ovary and can be fertilised for about 12 to 24 hours. Some feel a pulling pain in the lower abdomen.';
+
+  @override
+  String get infoLuteal =>
+      'After ovulation progesterone rises and prepares the uterus for a possible pregnancy. It also raises body temperature. Tiredness and tender breasts are possible.';
+
+  @override
+  String get infoLutealEnd =>
+      'The period is coming up. Without a pregnancy, progesterone and oestrogen fall, and that triggers the bleeding. Mood swings, cramps or cravings are common now.';
+
+  @override
+  String get reportButton => 'PDF for the doctor';
+
+  @override
+  String get reportSub =>
+      'Cycles, bleeding, pain and ovulation on one page. Without sex and notes.';
+
+  @override
+  String get reportTitle => 'Cycle overview';
+
+  @override
+  String reportDate(String date) {
+    return 'As of $date';
+  }
+
+  @override
+  String get reportName => 'Name';
+
+  @override
+  String get reportLength => 'Cycle length';
+
+  @override
+  String reportLengthValue(int typical, int shortest, int longest, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cycles',
+      one: '1 cycle',
+    );
+    return 'typically $typical days, $shortest to $longest ($_temp0)';
+  }
+
+  @override
+  String get reportStart => 'Start';
+
+  @override
+  String get reportCycle => 'Cycle';
+
+  @override
+  String get reportStrength => 'Bleeding';
+
+  @override
+  String get reportOvulation => 'Ovulation (measured)';
+
+  @override
+  String reportDay(int n) {
+    return 'Day $n';
+  }
+
+  @override
+  String get reportRemark => 'Remark';
+
+  @override
+  String get reportFooter =>
+      'Self-reported entries from the Cycle Tracker app, no warranty. Bleeding and pain: strongest entry of the period.';
 }

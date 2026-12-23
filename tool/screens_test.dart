@@ -2,9 +2,11 @@
 import 'dart:io';
 
 import 'package:cycle_tracker/app_lock.dart';
+import 'package:cycle_tracker/l10n/app_localizations.dart';
 import 'package:cycle_tracker/main.dart';
 import 'package:cycle_tracker/models.dart';
 import 'package:cycle_tracker/reminders.dart';
+import 'package:cycle_tracker/report.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:flutter/material.dart';
@@ -172,7 +174,7 @@ void main() {
   });
   for (final dark in [true, false]) {
     testWidgets('erster Zyklus dunkel=$dark', (t) async {
-      final s = await demo(20, history: false);
+      final s = await demo(16, history: false);
       await s.setLog(addDays(today, -7), const DayLog(ovulationPain: true));
       await s.setLog(addDays(today, -6), const DayLog(sex: Sex.protected));
       await shot(t, s, dark ? 'first-cycle-dark' : 'first-cycle',
@@ -204,5 +206,118 @@ void main() {
       await t.tap(find.text('23'));
       await t.pumpAndSettle();
     });
+  });
+  testWidgets('Übliche Zykluslänge', (t) async {
+    final s = await demo(16, history: false, language: 'de');
+    await s.setUsualLength(const UsualLength(25, 27, 30));
+    await shot(t, s, 'usual-calendar-de', tab: 'Kalender', dark: true);
+    await shot(t, s, 'usual-today-de', tab: 'Heute', dark: true);
+    await shot(t, s, 'usual-length-de', tab: 'Mehr', act: () async {
+      await t.scrollUntilVisible(find.text('Übliche Zykluslänge'), 100,
+          scrollable: find.byType(Scrollable).first);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Übliche Zykluslänge'));
+      await t.pumpAndSettle();
+    });
+  });
+  Future<void> tap(WidgetTester t) async {
+    await t.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text('Zyklen')));
+    await t.pumpAndSettle();
+    // Von der vorigen Aufnahme kann noch gescrollt sein.
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 9000));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('Statistik', (t) async {
+    final s = await demo(16, history: false, language: 'de');
+    await s.setUsualLength(const UsualLength(25, 27, 30));
+    await s.setLog(addDays(today, -5), const DayLog(sex: Sex.unprotected));
+    await s.setLog(s.data.periods.single.start,
+        const DayLog(bleeding: Bleeding.medium, pain: 2),
+        wholePeriod: true);
+    await shot(t, s, 'stats-start-de', dark: true, act: () => tap(t));
+    final full = await demo(18, temps: true, language: 'de');
+    final p = full.data.periods;
+    for (final x in p.skip(9)) {
+      await full.setLog(
+          x.start, const DayLog(bleeding: Bleeding.medium, pain: 2),
+          wholePeriod: true);
+    }
+    const temps = [3640, 3645, 3642, 3638, 3650, 3644, 3670, 3675, 3680];
+    for (final n in [p.length - 2, p.length - 3]) {
+      for (var i = 0; i < temps.length; i++) {
+        await full.setLog(addDays(p[n].start, 7 + i + n % 2),
+            DayLog(tempCenti: temps[i], ovulationPain: i == 5));
+      }
+    }
+    for (final n in [4, 11, 13, 25, 40, 46, 53, 60, 75, 88]) {
+      final d = addDays(today, -n);
+      final old = full.log(d);
+      await full.setLog(
+          d,
+          DayLog(
+              tempCenti: old.tempCenti,
+              ovulationPain: old.ovulationPain,
+              sex: Sex.protected));
+    }
+    await shot(t, full, 'stats-de', act: () => tap(t));
+    await shot(t, full, 'stats-more-de', act: () async {
+      await tap(t);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -390));
+      await t.pumpAndSettle();
+    });
+    await shot(t, full, 'stats-end-de', act: () async {
+      await tap(t);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -1130));
+      await t.pumpAndSettle();
+    });
+  });
+
+  Future<void> down(WidgetTester t) async {
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -9000));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> up(WidgetTester t) async {
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 9000));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('Phase, Hinweise und PDF', (t) async {
+    for (final (day, name) in [
+      (3, 'period'),
+      (11, 'fertile'),
+      (25, 'luteal')
+    ]) {
+      await shot(t, await demo(day, language: 'de'), 'phase-$name-de',
+          act: () => down(t));
+    }
+    final s = await demo(16, history: false, language: 'de');
+    await s.setLog(addDays(today, -2), const DayLog(sex: Sex.withdrawal));
+    await shot(t, s, 'emergency-de', act: () => up(t));
+    final late = await demo(33, language: 'de');
+    await late.setLog(addDays(today, -19), const DayLog(sex: Sex.unprotected));
+    await shot(t, late, 'late-de', dark: true, act: () => up(t));
+
+    final full = await demo(18, temps: true, language: 'de');
+    for (final (i, x) in full.data.periods.toList().indexed) {
+      await full.setLog(
+          x.start,
+          DayLog(
+              bleeding: i % 3 == 0 ? Bleeding.heavy : Bleeding.medium,
+              pain: i % 4),
+          wholePeriod: true);
+    }
+    await full.setUnusual(addDays(today, -40), true);
+    final out = Platform.environment['REPORT_DIR'];
+    if (out != null) {
+      await t.runAsync(() async {
+        for (final code in ['de', 'hu']) {
+          File('$out/report-$code.pdf').writeAsBytesSync(
+              await cycleReport(full, lookupAppLocalizations(Locale(code))));
+        }
+      });
+    }
   });
 }

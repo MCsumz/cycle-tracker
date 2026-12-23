@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -9,13 +10,14 @@ import '../app_lock.dart';
 import '../doc.dart';
 import '../models.dart';
 import '../reminders.dart';
+import '../save_file.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 
-const appVersion = '0.3.4';
+const appVersion = '0.4.0';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});
@@ -69,6 +71,121 @@ class SpecialSwitch extends StatelessWidget {
         value: store.data.specialSituation,
         onChanged: store.setSpecialSituation,
       );
+}
+
+class UsualLengthTile extends StatelessWidget {
+  const UsualLengthTile({super.key, required this.store});
+  final Store store;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final u = store.data.usualLength;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(l.usualTitle),
+      subtitle: Text(u == null
+          ? l.usualUnknown
+          : l.usualValue(u.shortest, u.longest, u.typical)),
+      trailing: const Icon(Icons.edit_outlined),
+      onTap: () => showDialog<void>(
+        context: context,
+        builder: (_) => UsualLengthDialog(store: store),
+      ),
+    );
+  }
+}
+
+class UsualLengthDialog extends StatefulWidget {
+  const UsualLengthDialog({super.key, required this.store});
+  final Store store;
+
+  @override
+  State<UsualLengthDialog> createState() => _UsualLengthDialogState();
+}
+
+class _UsualLengthDialogState extends State<UsualLengthDialog> {
+  late final _old = widget.store.data.usualLength;
+  late int _shortest = _old?.shortest ?? 26;
+  late int _typical = _old?.typical ?? 28;
+  late int _longest = _old?.longest ?? 30;
+
+  Widget _row(String label, int value, void Function(int) set) {
+    final l = context.l;
+    Widget button(IconData icon, String tooltip, int to) => IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon),
+          onPressed: to < UsualLength.min || to > UsualLength.max
+              ? null
+              : () => setState(() => set(to)),
+        );
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        button(Icons.remove, l.less(label), value - 1),
+        SizedBox(
+          width: 28,
+          child: Text('$value',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium),
+        ),
+        button(Icons.add, l.moreOf(label), value + 1),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l.usualTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.usualText),
+          const SizedBox(height: 12),
+          // Die drei Werte schieben einander mit, damit sie immer passen.
+          _row(l.usualShortest, _shortest, (v) {
+            _shortest = v;
+            _typical = max(_typical, v);
+            _longest = max(_longest, v);
+          }),
+          _row(l.usualMostly, _typical, (v) {
+            _typical = v;
+            _shortest = min(_shortest, v);
+            _longest = max(_longest, v);
+          }),
+          _row(l.usualLongest, _longest, (v) {
+            _longest = v;
+            _typical = min(_typical, v);
+            _shortest = min(_shortest, v);
+          }),
+        ],
+      ),
+      actions: [
+        if (_old != null)
+          TextButton(
+            onPressed: () {
+              widget.store.setUsualLength(null);
+              Navigator.pop(context);
+            },
+            child: Text(l.delete),
+          ),
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          onPressed: () {
+            widget.store
+                .setUsualLength(UsualLength(_shortest, _typical, _longest));
+            Navigator.pop(context);
+          },
+          child: Text(l.save),
+        ),
+      ],
+    );
+  }
 }
 
 class LanguagePicker extends StatelessWidget {
@@ -264,6 +381,8 @@ class MoreScreen extends StatelessWidget {
                 },
               ),
               const Divider(),
+              UsualLengthTile(store: store),
+              const Divider(),
               SpecialSwitch(store: store),
             ],
           ),
@@ -279,7 +398,11 @@ class MoreScreen extends StatelessWidget {
               Text(l.backupText),
               const SizedBox(height: 10),
               OutlinedButton.icon(
-                onPressed: () => _saveFile(context),
+                onPressed: () => saveFile(
+                    context,
+                    'cycle-tracker-${dayKey(store.today)}.json',
+                    'application/json',
+                    () async => utf8.encode(store.doc.encode())),
                 icon: const Icon(Icons.save_alt),
                 label: Text(l.saveFile),
               ),
@@ -326,24 +449,6 @@ class MoreScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall),
       ],
     );
-  }
-
-  Future<void> _saveFile(BuildContext context) async {
-    final l = context.l;
-    final messenger = ScaffoldMessenger.of(context);
-    String text;
-    try {
-      final uri = await FilePicker.saveFile(
-        fileName: 'cycle-tracker-${dayKey(store.today)}.json',
-        bytes: utf8.encode(store.doc.encode()),
-        mimeType: 'application/json',
-      );
-      if (uri == null) return; // abgebrochen
-      text = l.fileSaved;
-    } catch (_) {
-      text = l.fileNotSaved;
-    }
-    messenger.showSnackBar(SnackBar(content: Text(text)));
   }
 
   Future<void> _openFile(BuildContext context) async {

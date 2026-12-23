@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../engine.dart';
+import '../insights.dart';
 import '../store.dart';
 import '../ui.dart';
 
@@ -289,9 +290,9 @@ class _DaySheetState extends State<DaySheet> {
       if (!info.isPeriod) ...bleeding,
       _label(l.sex, null),
       _chips(Sex.values, _sex, l.sexLabel, (v) => _sex = v),
-      if (_sex == Sex.unprotected && info.color != DayColor.green) ...[
+      if (Insights(store).isEmergency(date, _sex)) ...[
         const SizedBox(height: 10),
-        Hint(l.morningAfter),
+        Hint(l.morningAfterText(date)),
       ],
       _label(l.note, null),
       TextField(

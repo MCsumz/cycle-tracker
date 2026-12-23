@@ -245,10 +245,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hőmérséklet legalább 18 napja magas. Érdemes terhességi tesztet csinálni.';
 
   @override
-  String get hintOverdue =>
-      'Ez a ciklus hosszabb minden korábbinál. Ha a menstruáció már megjött, írd be. Ha nem, érdemes terhességi tesztet csinálni.';
-
-  @override
   String hintSpread(int n) {
     return 'A ciklusok $n napot ingadoznak. Ez a naptárhoz önmagában sok. A hőmérés itt egyértelműen jobb.';
   }
@@ -414,8 +410,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sexUnprotected => 'Védekezés nélkül';
 
   @override
-  String get morningAfter =>
-      'Védekezés nélkül piros napon: az esemény utáni tabletta annál hatásosabb, minél előbb veszik be, hatóanyagtól függően 3 vagy 5 napig. A gyógyszertárban vagy orvosnál kérhető tanács.';
+  String morningAfter(String day, String three, String until) {
+    return 'Biztos védekezés nélkül piros napon ($day): az esemény utáni tabletta hatóanyagtól függően eddig lehetséges: $three vagy $until. Minél előbb, annál jobb, csak a peteérés előtt hat. A gyógyszertárban vagy orvosnál kérhető tanács. A szoptatást is említsd meg.';
+  }
 
   @override
   String get note => 'Jegyzet';
@@ -911,4 +908,322 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get wholePeriodSub =>
       'A vérzésre és a fájdalomra vonatkozik. Kapcsold ki, ha csak ez a nap volt más.';
+
+  @override
+  String get usualTitle => 'Szokásos ciklushossz';
+
+  @override
+  String get usualUnknown => 'Nincs megadva, a becslés 28 nappal számol';
+
+  @override
+  String usualValue(int shortest, int longest, int typical) {
+    return '$shortest–$longest, többnyire $typical nap';
+  }
+
+  @override
+  String get usualText =>
+      'Ahogy korábbról ismered, napokban az egyik menstruáció első napjától a következő első napjáig. Kezdetben javítja a becslést. 6 beírt ciklus után ehhez már csak a saját adatokat használja az alkalmazás. Ettől egy nap sem lesz zöld.';
+
+  @override
+  String get usualShortest => 'Legrövidebb';
+
+  @override
+  String get usualMostly => 'Többnyire';
+
+  @override
+  String get usualLongest => 'Leghosszabb';
+
+  @override
+  String less(String what) {
+    return '$what: egy nappal kevesebb';
+  }
+
+  @override
+  String moreOf(String what) {
+    return '$what: egy nappal több';
+  }
+
+  @override
+  String get hintShort =>
+      'Rövid ciklusnál a peteérés már rögtön a menstruáció után vagy akár közben is bekövetkezhet. A naptár ilyenkor alig adhat zöld napot, ez csak hőmérséklettel megy.';
+
+  @override
+  String get statistics => 'Statisztika';
+
+  @override
+  String get lengthChart => 'Az utolsó ciklusok hossza napokban';
+
+  @override
+  String get testTitle => 'Terhességi teszt';
+
+  @override
+  String testText(String day, String test) {
+    return 'Utolsó szex biztos védekezés nélkül ebben a ciklusban: $day\nHa a menstruáció elmarad, a teszt ettől megbízható: $test';
+  }
+
+  @override
+  String get regularYes => 'Szabályos ciklusok';
+
+  @override
+  String get regularSomewhat => 'Enyhén ingadozó ciklusok';
+
+  @override
+  String get regularNo => 'Erősen ingadozó ciklusok';
+
+  @override
+  String regularText(int n, int year) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'A legrövidebb és a leghosszabb ciklus között $n nap a különbség.',
+      zero: 'Minden ciklus egyforma hosszú volt.',
+    );
+    return '$_temp0 Ez évente körülbelül $year menstruáció.';
+  }
+
+  @override
+  String get predictionTitle => 'A következő menstruáció előrejelzése';
+
+  @override
+  String predictionText(String days) {
+    return 'Eddig átlagosan $days nap volt az eltérés.';
+  }
+
+  @override
+  String bleedingAverage(String days) {
+    return 'Átlagosan $days nap';
+  }
+
+  @override
+  String bleedingUsual(String strength) {
+    return 'Vérzés többnyire: $strength';
+  }
+
+  @override
+  String painUsual(String strength) {
+    return 'Fájdalom többnyire: $strength';
+  }
+
+  @override
+  String get bleedingLong =>
+      '8 napnál több hosszúnak számít, érdemes orvossal megnézetni.';
+
+  @override
+  String ovulationSame(int day, int count) {
+    return 'Mindig a ciklus $day. napján ($count mért ciklus)';
+  }
+
+  @override
+  String ovulationRange(int first, int last, int count) {
+    return 'A ciklus $first. és $last. napja között ($count mért ciklus)';
+  }
+
+  @override
+  String lutealText(String days) {
+    return 'Onnan a következő menstruációig: átlagosan $days nap';
+  }
+
+  @override
+  String painMatch(int close, int count) {
+    return '$count mért ciklusból $close esetben legfeljebb egy nap eltérés a peteéréstől.';
+  }
+
+  @override
+  String get laterTitle => 'Később megjelenik:';
+
+  @override
+  String get laterRegular => 'szabályosság (3 ciklustól)';
+
+  @override
+  String get laterBleeding => 'a vérzés hossza (2 befejezett menstruációtól)';
+
+  @override
+  String get laterOvulation => 'peteérés (2 ciklustól hőmérséklettel)';
+
+  @override
+  String get didYouKnow => 'Tudtad?';
+
+  @override
+  String get nextFact => 'Még egyet';
+
+  @override
+  String get know1 =>
+      'Csak körülbelül minden nyolcadik ciklus tart pontosan 28 napig.';
+
+  @override
+  String get know2 =>
+      'Ha egy ciklus hosszabb vagy rövidebb, többnyire a peteérés előtti idő változik. Az utána lévő idő egyenletesebb.';
+
+  @override
+  String get know3 =>
+      'A peteérés után a testhőmérséklet körülbelül 0,2–0,5 °C-kal emelkedik. Ezért mutatja meg a mérés, hogy a peteérés lezajlott.';
+
+  @override
+  String get know4 =>
+      'Szülés után a peteérés már az első menstruáció előtt bekövetkezhet. Tehát menstruáció nélkül is lehetséges a terhesség.';
+
+  @override
+  String get know5 =>
+      'Rövid ciklusnál a termékeny napok már a menstruáció alatt elkezdődhetnek.';
+
+  @override
+  String get know6 =>
+      'A megszakítás önmagában nem túl biztonságos: a mindennapokban 100 párból körülbelül 20-nál egy éven belül terhesség lesz.';
+
+  @override
+  String bleedingLast(String strength) {
+    return 'Vérzés legutóbb: $strength';
+  }
+
+  @override
+  String painLast(String strength) {
+    return 'Fájdalom legutóbb: $strength';
+  }
+
+  @override
+  String get funFacts => 'Érdekességek';
+
+  @override
+  String get funSexNone => 'Még nincs beírva semmi';
+
+  @override
+  String funSexMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ebben a hónapban $n napon',
+      zero: 'Ebben a hónapban még nem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String funSexAverage(String n) {
+    return 'Átlagosan havi $n napon';
+  }
+
+  @override
+  String funSexWeekday(String day) {
+    return 'Leggyakoribb nap: $day';
+  }
+
+  @override
+  String funPeriodDays(int days, int n) {
+    return '$n ciklusban összesen $days nap menstruáció';
+  }
+
+  @override
+  String funPeriodWeekday(String day) {
+    return 'Leggyakrabban ezen a napon kezdődik: $day';
+  }
+
+  @override
+  String get read => 'Elolvastam';
+
+  @override
+  String get sexWithdrawal => 'Megszakítás';
+
+  @override
+  String hintLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'A menstruáció $n napja késik (becslés).',
+    );
+    return '$_temp0 Ha már megjött, írd be.';
+  }
+
+  @override
+  String testFrom(String day) {
+    return 'A terhességi teszt ettől megbízható: $day';
+  }
+
+  @override
+  String get testNow => 'A terhességi teszt most már megbízható.';
+
+  @override
+  String get testUnknown =>
+      'A terhességi teszt 3 héttel az utolsó, biztos védekezés nélküli szex után megbízható.';
+
+  @override
+  String phaseNow(String phase) {
+    return 'Most: $phase';
+  }
+
+  @override
+  String get phaseEstimated => 'A naptár alapján becsülve, nem mérve.';
+
+  @override
+  String get infoMenstruation =>
+      'A méhnyálkahártya leválik, ez a vérzés. Az ösztrogén és a progeszteron szintje alacsony, a görcsök és a fáradtság gyakoriak. Közben már új petesejtek kezdenek érni.';
+
+  @override
+  String get infoFollicular =>
+      'Egy petesejt érik, és emelkedik az ösztrogénszint. A méhnyálkahártya újra felépül. Sokan ilyenkor energikusabbak.';
+
+  @override
+  String get infoFertile =>
+      'Közeleg a peteérés. A nyák gyakran átlátszó és nyúlós lesz, a spermiumok akár 5 napig is életben maradhatnak benne. Most a legvalószínűbb a terhesség.';
+
+  @override
+  String get infoOvulation =>
+      'Egy petesejt elhagyja a petefészket, és körülbelül 12–24 óráig termékenyíthető meg. Van, aki ilyenkor húzó fájdalmat érez az alhasában.';
+
+  @override
+  String get infoLuteal =>
+      'A peteérés után emelkedik a progeszteronszint, és felkészíti a méhet egy lehetséges terhességre. Ettől a testhőmérséklet is emelkedik. Előfordulhat fáradtság és mellérzékenység.';
+
+  @override
+  String get infoLutealEnd =>
+      'Közeleg a menstruáció. Terhesség nélkül csökken a progeszteron és az ösztrogén szintje, ez indítja el a vérzést. Hangulatingadozás, hasi görcsök vagy falánkság ilyenkor gyakori.';
+
+  @override
+  String get reportButton => 'PDF az orvosnak';
+
+  @override
+  String get reportSub =>
+      'Ciklusok, vérzés, fájdalom és peteérés egy oldalon. Szex és jegyzetek nélkül.';
+
+  @override
+  String get reportTitle => 'Ciklusáttekintés';
+
+  @override
+  String reportDate(String date) {
+    return 'Dátum: $date';
+  }
+
+  @override
+  String get reportName => 'Név';
+
+  @override
+  String get reportLength => 'Ciklushossz';
+
+  @override
+  String reportLengthValue(int typical, int shortest, int longest, int count) {
+    return 'jellemzően $typical nap, $shortest–$longest ($count ciklus)';
+  }
+
+  @override
+  String get reportStart => 'Kezdet';
+
+  @override
+  String get reportCycle => 'Ciklus';
+
+  @override
+  String get reportStrength => 'Vérzés';
+
+  @override
+  String get reportOvulation => 'Peteérés (mért)';
+
+  @override
+  String reportDay(int n) {
+    return '$n. nap';
+  }
+
+  @override
+  String get reportRemark => 'Megjegyzés';
+
+  @override
+  String get reportFooter =>
+      'Saját bejegyzések a Cycle Tracker alkalmazásból, garancia nélkül. Vérzés és fájdalom: a menstruáció legerősebb bejegyzése.';
 }

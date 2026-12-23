@@ -19,10 +19,15 @@ Cycle calendar with red and green days for Android and iOS, in English, German a
 
 - Color of the day, cycle ring and calendar with period, ovulation and forecast
 - Learns from your own cycle lengths, green days by calendar after 6 cycles, always red when in doubt
+- Optional start value: your usual cycle length, until your own data takes over
 - Optional strict mode: green only after a confirmed rise in basal temperature
 - Evaluates basal temperature, cervical mucus, LH test strips and ovulation pain
 - Mark a cycle as unusual (illness, stress, travel, change in breastfeeding): green only after a confirmed temperature rise
 - Bleeding, pain, sex and notes for your records
+- Statistics and fun facts from your own data: regularity, forecast accuracy, bleeding, measured ovulation
+- Short explanation of what happens in the current phase
+- After sex without safe protection on a red day (withdrawal counts as unprotected): until when the morning-after pill is possible. When the period is late: from when a pregnancy test is reliable
+- One-page PDF for the doctor: cycles, bleeding, pain, measured ovulation, without sex and notes
 - Optional per phone: reminders with neutral wording and an app lock with its own PIN plus fingerprint or Face ID
 - Two phones, Android and iPhone mixed: automatic sync at home or transfer by QR code
 - Backup as a JSON file or as text

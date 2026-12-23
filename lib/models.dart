@@ -17,7 +17,16 @@ enum Mucus { unknown, dry, creamy, eggwhite }
 
 enum LhTest { none, negative, positive }
 
-enum Sex { none, protected, unprotected }
+enum Sex {
+  none,
+  protected,
+
+  /// Rausziehen: kein verlässlicher Schutz, zählt wie ungeschützt.
+  withdrawal,
+  unprotected;
+
+  bool get risky => this == withdrawal || this == unprotected;
+}
 
 T _byName<T extends Enum>(List<T> values, Object? name, T fallback) {
   for (final v in values) {
@@ -117,12 +126,37 @@ class DayLog {
   }
 }
 
+/// Zykluslänge nach eigener Erfahrung. Dient als Start, bis genug Zyklen
+/// eingetragen sind.
+class UsualLength {
+  const UsualLength(this.shortest, this.typical, this.longest);
+
+  /// Wirft [FormatException] bei unmöglichen Werten.
+  factory UsualLength.fromJson(Object v) {
+    if (v case [final int s, final int t, final int l]
+        when min <= s && s <= t && t <= l && l <= max) {
+      return UsualLength(s, t, l);
+    }
+    throw const FormatException('Zykluslänge');
+  }
+
+  static const min = 15;
+  static const max = 60;
+
+  final int shortest;
+  final int typical;
+  final int longest;
+
+  List<int> toJson() => [shortest, typical, longest];
+}
+
 class AppData {
   AppData({
     List<Period>? periods,
     Map<String, DayLog>? logs,
     Map<String, DayLog>? periodLogs,
     Set<DateTime>? unusualDays,
+    this.usualLength,
     this.accepted = false,
     this.specialSituation = false,
     this.strictMode = false,
@@ -140,6 +174,7 @@ class AppData {
   /// Tage mit Krankheit, Stress, Reise oder geändertem Stillen. Im Zyklus, in
   /// den so ein Tag fällt, gilt der Kalender nicht.
   final Set<DateTime> unusualDays;
+  final UsualLength? usualLength;
 
   /// Hinweise beim ersten Start gelesen und bestätigt.
   bool accepted;

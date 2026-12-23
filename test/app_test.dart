@@ -10,6 +10,7 @@ import 'package:cycle_tracker/models.dart';
 import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/screens/more.dart';
 import 'package:cycle_tracker/screens/qr_screens.dart';
+import 'package:cycle_tracker/screens/day_sheet.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/client.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
@@ -318,6 +319,43 @@ void main() {
     await t.tap(find.text('Speichern'));
     await t.pumpAndSettle();
     expect(s.fullLog(start).bleeding, Bleeding.heavy);
+  });
+
+  testWidgets('Übliche Zykluslänge eintragen und löschen', (t) async {
+    final s = await open(t);
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    Future<void> show() async {
+      await t.scrollUntilVisible(find.text('Übliche Zykluslänge'), 100,
+          scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.text('Übliche Zykluslänge'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Übliche Zykluslänge'));
+      await t.pumpAndSettle();
+    }
+
+    await show();
+    // Der kürzeste Wert folgt, wenn der übliche darunter sinkt.
+    for (var i = 0; i < 4; i++) {
+      await t.tap(find.byTooltip('Meist: ein Tag weniger'));
+      await t.pump();
+    }
+    await t.tap(find.byTooltip('Längste: ein Tag weniger'));
+    await t.pump();
+    await t.tap(find.text('Speichern'));
+    await t.pumpAndSettle();
+    expect(s.data.usualLength!.toJson(), [24, 24, 29]);
+    expect(find.text('24 bis 29, meist 24 Tage'), findsOneWidget);
+    expect(Doc.parse(s.doc.encode()).toData().usualLength!.typical, 24);
+
+    await show();
+    await t.tap(find.text('Löschen'));
+    await t.pumpAndSettle();
+    expect(s.data.usualLength, isNull);
+    for (final bad in ['[24,21,28]', '[1,2,3]', '"x"', '[21,24]']) {
+      expect(() => Doc.parse('{"format":2,"e":{"s/usual":[1,$bad]}}'),
+          throwsFormatException);
+    }
   });
 
   testWidgets('Erinnerungen: einschalten, abgelehnt, erledigt', (t) async {
@@ -632,6 +670,76 @@ void main() {
     await t.tap(find.text('Ersetzen').last);
     await t.pumpAndSettle();
     expect(s.data.periods.single.start, addDays(today, -28));
+  });
+
+  testWidgets('Rausziehen eintragen, Hinweis lesen, neuer Eintrag zeigt ihn',
+      (t) async {
+    final s = await open(t);
+    await s.addPeriod(addDays(today, -15));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Pille danach'), findsNothing);
+    await t.scrollUntilVisible(find.text('Heute eintragen'), 100,
+        scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.text('Heute eintragen'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Heute eintragen'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Rausziehen'), 200,
+        scrollable: find
+            .descendant(
+                of: find.byType(DaySheet), matching: find.byType(Scrollable))
+            .first);
+    await t.ensureVisible(find.text('Rausziehen'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Rausziehen'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('oder Mo., 28. Dez. möglich'), findsWidgets);
+    await t.tap(find.text('Speichern'));
+    await t.pumpAndSettle();
+    expect(s.log(today).sex, Sex.withdrawal);
+
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Gelesen'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Pille danach'), findsNothing);
+    await s.setLog(addDays(today, -1), const DayLog(sex: Sex.unprotected));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Pille danach'), findsOneWidget);
+  });
+
+  testWidgets('Überfällige Periode mit Datum für den Test', (t) async {
+    final s = await open(t);
+    await s.addPeriod(addDays(today, -30));
+    await s.setLog(addDays(today, -15), const DayLog(sex: Sex.unprotected));
+    await t.pumpAndSettle();
+    expect(find.textContaining('seit 2 Tagen überfällig'), findsOneWidget);
+    expect(find.textContaining('ab Di., 29. Dez. verlässlich'), findsOneWidget);
+    expect(find.textContaining('Gerade:'), findsNothing);
+  });
+
+  testWidgets('PDF für den Arztbesuch speichern', (t) async {
+    final files = FakeFiles();
+    FilePickerPlatform.instance = files;
+    final s = await open(t);
+    await s.addPeriod(addDays(today, -5));
+    await t.tap(find.text('Zyklen'));
+    await t.pumpAndSettle();
+    final button = find.text('PDF für den Arztbesuch');
+    await t.scrollUntilVisible(button, 100,
+        scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(button);
+    await t.pumpAndSettle();
+    await t.runAsync(() async {
+      await t.tap(button);
+      for (var i = 0; i < 100 && files.bytes == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await t.pumpAndSettle();
+    expect(files.name, 'cycle-tracker-2026-12-23.pdf');
+    expect(String.fromCharCodes(files.bytes!.take(5)), '%PDF-');
+    expect(find.text('Datei gespeichert.'), findsOneWidget);
   });
 
   testWidgets('Sicherung als Datei speichern und wieder importieren',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../engine.dart';
+import '../insights.dart';
 import '../models.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
@@ -22,10 +23,38 @@ class HomeScreen extends StatelessWidget {
     final c = e.current;
     final text = Theme.of(context).textTheme;
     final l = context.l;
+    final i = Insights(store);
+    final late = i.lateDays;
+    final emergency = i.emergencyDays;
+    final read = store.readEmergencies;
     return SyncList(
       sync: sync,
       children: [
         _StatusCard(info: info),
+        if (emergency.any((d) => !read.contains(dayKey(d)))) ...[
+          const SizedBox(height: 12),
+          Hint(
+            l.morningAfterText(emergency.first),
+            icon: Icons.medication_outlined,
+            action: TextButton(
+              style: TextButton.styleFrom(
+                  foregroundColor:
+                      Theme.of(context).colorScheme.onTertiaryContainer),
+              onPressed: () => store.markEmergenciesRead(emergency),
+              child: Text(l.read),
+            ),
+          ),
+        ],
+        if (e.longHighPhase || late != null) ...[
+          const SizedBox(height: 12),
+          Hint(
+            [
+              if (e.longHighPhase) l.hintLongHigh else l.hintLate(late!),
+              _testText(l, i, store.today),
+            ].join('\n'),
+            icon: Icons.event_busy,
+          ),
+        ],
         const SizedBox(height: 12),
         Section(
           child: Column(
@@ -78,6 +107,24 @@ class HomeScreen extends StatelessWidget {
           icon: const Icon(Icons.edit_note),
           label: Text(l.logToday),
         ),
+        // Ist die Periode überfällig, ist die Phase nur noch geraten.
+        if (c != null && late == null && !store.data.specialSituation) ...[
+          const SizedBox(height: 12),
+          Section(
+            title: l.phaseNow(l.phase(info.phase!)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.phaseInfo(info.phase!,
+                    ending: daysBetween(store.today, next!) <= 5)),
+                if (c.shift == null && info.phase != Phase.menstruation) ...[
+                  const SizedBox(height: 6),
+                  Text(l.phaseEstimated, style: text.bodySmall),
+                ],
+              ],
+            ),
+          ),
+        ],
         for (final h in _hints(e, l)) ...[const SizedBox(height: 12), h],
       ],
     );
@@ -87,6 +134,14 @@ class HomeScreen extends StatelessWidget {
     final d = daysBetween(today, next);
     if (d < 0) return l.periodLate(-d);
     return d == 0 ? l.periodToday : l.periodIn(d, l.day(next));
+  }
+
+  /// Ab wann ein Schwangerschaftstest verlässlich ist.
+  static String _testText(AppLocalizations l, Insights i, DateTime today) {
+    final sex = i.lastUnprotected;
+    if (sex == null) return l.testUnknown;
+    final from = addDays(sex, Insights.testAfterDays);
+    return from.isAfter(today) ? l.testFrom(l.day(from)) : l.testNow;
   }
 
   static List<Widget> _hints(CycleEngine e, AppLocalizations l) {
@@ -100,15 +155,13 @@ class HomeScreen extends StatelessWidget {
         Hint(l.hintStrict, icon: Icons.thermostat)
       else if (unusual)
         Hint(l.hintUnusual, icon: Icons.warning_amber_rounded)
+      else if (calendar && s.short && !(e.current?.tempMode ?? false))
+        Hint(l.hintShort, icon: Icons.thermostat)
       else if (calendar && !s.enough)
         Hint(l.hintTooFew(s.count, minCycles), icon: Icons.school_outlined)
       else if (calendar && s.learning)
         Hint(l.hintLearning(s.count, learnedCycles),
             icon: Icons.school_outlined),
-      if (e.longHighPhase)
-        Hint(l.hintLongHigh)
-      else if (e.overdue)
-        Hint(l.hintOverdue),
       if (calendar && s.enough && s.spread > 7)
         Hint(l.hintSpread(s.spread), icon: Icons.warning_amber_rounded),
       if (s.outside > 0)

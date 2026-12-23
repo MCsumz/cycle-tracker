@@ -20,6 +20,7 @@ class Doc {
 
   static const specialKey = 's/special';
   static const strictKey = 's/strict';
+  static const usualKey = 's/usual';
   static const _compactPrefix = 'CTX1:';
 
   final Map<String, DocEntry> entries;
@@ -169,6 +170,10 @@ class Doc {
         for (final e in periodFields.entries) e.key: DayLog.fromFields(e.value),
       },
       unusualDays: unusual,
+      usualLength: switch (value(usualKey)) {
+        null => null,
+        final v => UsualLength.fromJson(v),
+      },
       accepted: accepted,
       specialSituation: (value(specialKey) as bool?) ?? false,
       strictMode: (value(strictKey) as bool?) ?? false,

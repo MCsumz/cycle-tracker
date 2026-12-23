@@ -146,7 +146,6 @@
     }
   },
   "hintLongHigh": "The temperature has been high for 18 days or more. A pregnancy test makes sense.",
-  "hintOverdue": "This cycle is longer than all before. If the period has already come, add it. Otherwise a pregnancy test makes sense.",
   "hintSpread": "The cycles vary by {n} days. That is a lot for the calendar alone. Measuring temperature is clearly better here.",
   "@hintSpread": {
     "placeholders": {
@@ -242,7 +241,7 @@
   "sexNone": "None",
   "sexProtected": "Protected",
   "sexUnprotected": "Unprotected",
-  "morningAfter": "Unprotected on a red day: the morning-after pill works better the sooner it is taken, up to 3 or 5 days later depending on the active ingredient. A pharmacy can advise.",
+  "morningAfter": "No safe protection on a red day ({day}): the morning-after pill is possible until {three} or {until}, depending on the active ingredient. The sooner, the better, it only works before ovulation. A pharmacy can advise. Tell them if you are breastfeeding.",
   "note": "Note",
   "evaluation": "Evaluation",
   "typical": "Typical",
@@ -513,5 +512,313 @@
   "syncDone": "Synced.",
   "syncAway": "Not synced: home server not reachable. Are you on the home Wi-Fi?",
   "wholePeriod": "For the whole period",
-  "wholePeriodSub": "Applies to bleeding and pain. Turn off if only this day was different."
+  "wholePeriodSub": "Applies to bleeding and pain. Turn off if only this day was different.",
+  "usualTitle": "Usual cycle length",
+  "usualUnknown": "Not entered, the estimate uses 28 days",
+  "usualValue": "{shortest} to {longest}, mostly {typical} days",
+  "usualText": "As you know it from before, in days from one first day to the next. It improves the estimate at the start. After 6 logged cycles only your own data is used for it. It never makes a day green.",
+  "usualShortest": "Shortest",
+  "usualMostly": "Mostly",
+  "usualLongest": "Longest",
+  "less": "{what}: one day less",
+  "moreOf": "{what}: one day more",
+  "hintShort": "With short cycles ovulation can already come right after the period or during it. The calendar can hardly give green days then, only temperature can.",
+  "@usualValue": {
+    "placeholders": {
+      "shortest": {
+        "type": "int"
+      },
+      "longest": {
+        "type": "int"
+      },
+      "typical": {
+        "type": "int"
+      }
+    }
+  },
+  "@less": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "@moreOf": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "statistics": "Statistics",
+  "lengthChart": "Length of the last cycles in days",
+  "testTitle": "Pregnancy test",
+  "testText": "Last sex without safe protection in this cycle: {day}\nIf your period does not come, a test is reliable from {test}.",
+  "regularYes": "Regular cycles",
+  "regularSomewhat": "Slightly varying cycles",
+  "regularNo": "Strongly varying cycles",
+  "regularText": "{n, plural, =0{All cycles were the same length.} =1{Shortest and longest cycle differ by 1 day.} other{Shortest and longest cycle differ by {n} days.}} That makes about {year} periods a year.",
+  "predictionTitle": "Forecast of the next period",
+  "predictionText": "Off by {days} days on average so far.",
+  "bleedingAverage": "{days} days on average",
+  "bleedingUsual": "Bleeding mostly: {strength}",
+  "painUsual": "Pain mostly: {strength}",
+  "bleedingLong": "More than 8 days is long, better have it checked by a doctor.",
+  "ovulationSame": "Always on cycle day {day} ({count} measured cycles)",
+  "ovulationRange": "Between cycle day {first} and {last} ({count} measured cycles)",
+  "lutealText": "From then to the next period: {days} days on average",
+  "painMatch": "In {close} of {count} measured cycles at most one day away from ovulation.",
+  "laterTitle": "Still to come:",
+  "laterRegular": "regularity (from 3 cycles)",
+  "laterBleeding": "duration of bleeding (from 2 completed periods)",
+  "laterOvulation": "ovulation (from 2 cycles with temperature)",
+  "didYouKnow": "Did you know?",
+  "nextFact": "Another one",
+  "know1": "Only about one cycle in eight is exactly 28 days long.",
+  "know2": "When a cycle is longer or shorter, it is mostly the time before ovulation that changes. The time after it is steadier.",
+  "know3": "After ovulation the body temperature rises by about 0.2 to 0.5 °C. That is why measuring shows that ovulation is over.",
+  "know4": "After a birth ovulation can come before the first period. So pregnancy is possible without having had a period.",
+  "know5": "In short cycles the fertile days can begin during the period.",
+  "know6": "Withdrawal alone is not very safe: in everyday use about 20 in 100 couples become pregnant within a year.",
+  "@testText": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "test": {
+        "type": "String"
+      }
+    }
+  },
+  "@regularText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "@predictionText": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@bleedingAverage": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@bleedingUsual": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      }
+    }
+  },
+  "@painUsual": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      }
+    }
+  },
+  "@ovulationSame": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ovulationRange": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lutealText": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@painMatch": {
+    "placeholders": {
+      "close": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bleedingLast": "Bleeding last time: {strength}",
+  "painLast": "Pain last time: {strength}",
+  "funFacts": "Fun facts",
+  "funSexNone": "Nothing logged yet",
+  "funSexMonth": "{n, plural, =0{Not yet this month} =1{On 1 day this month} other{On {n} days this month}}",
+  "funSexAverage": "On average on {n} days a month",
+  "funSexWeekday": "Most often on: {day}",
+  "funPeriodDays": "{days} days of period in {n, plural, =1{1 cycle} other{{n} cycles}} logged",
+  "funPeriodWeekday": "It starts most often on: {day}",
+  "@bleedingLast": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      }
+    }
+  },
+  "@painLast": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      }
+    }
+  },
+  "@funSexMonth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@funSexAverage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@funSexWeekday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@funPeriodDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@funPeriodWeekday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "read": "Got it",
+  "sexWithdrawal": "Withdrawal",
+  "hintLate": "{n, plural, =1{Your period is 1 day late (estimated).} other{Your period is {n} days late (estimated).}} If it has already started, log it.",
+  "testFrom": "A pregnancy test is reliable from {day}.",
+  "testNow": "A pregnancy test is reliable now.",
+  "testUnknown": "A pregnancy test is reliable from 3 weeks after the last sex without safe protection.",
+  "phaseNow": "Now: {phase}",
+  "phaseEstimated": "Estimated by the calendar, not measured.",
+  "infoMenstruation": "The lining of the uterus is shed, that is the bleeding. Oestrogen and progesterone are low, cramps and tiredness are common. New egg cells are already starting to mature.",
+  "infoFollicular": "An egg cell is maturing and oestrogen rises. The lining of the uterus builds up again. Many people have more energy now.",
+  "infoFertile": "Ovulation is close. Cervical mucus often becomes clear and stretchy, and sperm can survive in it for up to 5 days. Pregnancy is most likely now.",
+  "infoOvulation": "An egg cell leaves the ovary and can be fertilised for about 12 to 24 hours. Some feel a pulling pain in the lower abdomen.",
+  "infoLuteal": "After ovulation progesterone rises and prepares the uterus for a possible pregnancy. It also raises body temperature. Tiredness and tender breasts are possible.",
+  "infoLutealEnd": "The period is coming up. Without a pregnancy, progesterone and oestrogen fall, and that triggers the bleeding. Mood swings, cramps or cravings are common now.",
+  "reportButton": "PDF for the doctor",
+  "reportSub": "Cycles, bleeding, pain and ovulation on one page. Without sex and notes.",
+  "reportTitle": "Cycle overview",
+  "reportDate": "As of {date}",
+  "reportName": "Name",
+  "reportLength": "Cycle length",
+  "reportLengthValue": "typically {typical} days, {shortest} to {longest} ({count, plural, =1{1 cycle} other{{count} cycles}})",
+  "reportStart": "Start",
+  "reportCycle": "Cycle",
+  "reportStrength": "Bleeding",
+  "reportOvulation": "Ovulation (measured)",
+  "reportDay": "Day {n}",
+  "reportRemark": "Remark",
+  "reportFooter": "Self-reported entries from the Cycle Tracker app, no warranty. Bleeding and pain: strongest entry of the period.",
+  "@morningAfter": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "three": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "@hintLate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@testFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "@phaseNow": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportLengthValue": {
+    "placeholders": {
+      "typical": {
+        "type": "int"
+      },
+      "shortest": {
+        "type": "int"
+      },
+      "longest": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reportDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import 'app_lock.dart' show BiometricKind;
 import 'engine.dart';
+import 'insights.dart';
 import 'l10n/app_localizations.dart';
 import 'models.dart';
 
@@ -89,6 +90,9 @@ extension Format on AppLocalizations {
   String day(DateTime d) => DateFormat.MMMEd(_locale).format(d);
   String shortDate(DateTime d) => DateFormat.yMd(_locale).format(d);
   String month(DateTime d) => DateFormat.yMMMM(_locale).format(d);
+  String weekdayName(int weekday) =>
+      DateFormat.EEEE(_locale).format(DateTime.utc(2024, 1, weekday));
+  String decimal(double v) => NumberFormat('0.#', _locale).format(v);
   String biometric(BiometricKind k) => switch (k) {
         BiometricKind.fingerprint => fingerprint,
         BiometricKind.faceId => 'Face ID',
@@ -123,6 +127,18 @@ extension Format on AppLocalizations {
         Phase.ovulation => phaseOvulation,
         Phase.luteal => phaseLuteal,
       };
+
+  String phaseInfo(Phase p, {required bool ending}) => switch (p) {
+        Phase.menstruation => infoMenstruation,
+        Phase.follicular => infoFollicular,
+        Phase.fertile => infoFertile,
+        Phase.ovulation => infoOvulation,
+        Phase.luteal => ending ? infoLutealEnd : infoLuteal,
+      };
+
+  /// Hinweis auf die Pille danach nach riskantem Sex am Tag [d].
+  String morningAfterText(DateTime d) => morningAfter(
+      day(d), day(addDays(d, 3)), day(addDays(d, morningAfterDays)));
 
   String reason(Reason r) => switch (r) {
         Reason.noPeriod => reasonNoPeriod,
@@ -173,6 +189,7 @@ extension Format on AppLocalizations {
   String sexLabel(Sex s) => switch (s) {
         Sex.none => sexNone,
         Sex.protected => sexProtected,
+        Sex.withdrawal => sexWithdrawal,
         Sex.unprotected => sexUnprotected,
       };
 }
@@ -216,8 +233,10 @@ class Section extends StatelessWidget {
 }
 
 class Hint extends StatelessWidget {
-  const Hint(this.text, {super.key, this.icon = Icons.info_outline_rounded});
+  const Hint(this.text,
+      {super.key, this.icon = Icons.info_outline_rounded, this.action});
   final String text;
+  final Widget? action;
   final IconData icon;
 
   @override
@@ -235,7 +254,14 @@ class Hint extends StatelessWidget {
           Icon(icon, size: 20, color: s.onTertiaryContainer),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: TextStyle(color: s.onTertiaryContainer)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: TextStyle(color: s.onTertiaryContainer)),
+                if (action != null)
+                  Align(alignment: Alignment.centerRight, child: action),
+              ],
+            ),
           ),
         ],
       ),

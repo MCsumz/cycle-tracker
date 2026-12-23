@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cycle_tracker/engine.dart';
 import 'package:cycle_tracker/models.dart';
 import 'package:cycle_tracker/reminders.dart';
@@ -48,6 +50,84 @@ void temps(AppData a, int firstDay, List<int> centi) {
 const low = [3640, 3645, 3642, 3638, 3650, 3644, 3641, 3647, 3643];
 
 void main() {
+  group('Übliche Zykluslänge', () {
+    AppData usual(List<int> h, int s, int t, int l) {
+      final a = history(h);
+      return AppData(periods: a.periods, usualLength: UsualLength(s, t, l));
+    }
+
+    test('Schätzung rechnet damit, bis sechs Zyklen eingetragen sind', () {
+      // Beginn 2. 12., meist 23 Tage: Eisprung 10. 12., Periode 25. 12.
+      final a = AppData(
+          periods: [Period(DateTime.utc(2026, 12, 2))],
+          usualLength: const UsualLength(22, 23, 27));
+      final e = CycleEngine(a, DateTime.utc(2026, 12, 23));
+      expect(e.nextPeriod, DateTime.utc(2026, 12, 25));
+      bool gold(int d) => e.info(DateTime.utc(2026, 12, d)).isFertileWindow;
+      expect([
+        for (var d = 1; d <= 24; d++)
+          if (gold(d)) d
+      ], [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]);
+      expect(e.info(DateTime.utc(2026, 12, 10)).isOvulation, isTrue);
+      // Der 5. ist noch Periode und trotzdem fruchtbar.
+      expect(e.info(DateTime.utc(2026, 12, 5)).isPeriod, isTrue);
+
+      // Eigene Zyklen lösen die Angabe nach und nach ab, ab sechs ganz.
+      expect([
+        for (var n = 0; n <= 7; n++)
+          at(usual(List.filled(n, 30), 22, 23, 27), 1).stats.typical
+      ], [
+        23,
+        23,
+        23,
+        27,
+        30,
+        30,
+        30,
+        30
+      ]);
+      expect(at(usual([31, 25, 31, 25, 25, 26], 21, 40, 45), 1).stats.typical,
+          at(history([31, 25, 31, 25, 25, 26]), 1).stats.typical);
+    });
+
+    test('kurze Zyklen: am Anfang kein Grün nach Kalender', () {
+      final h = List.filled(6, 25);
+      expect(colors(history(h), 20, 1, 5), contains('G'));
+      expect(colors(usual(h, 22, 23, 27), 20, 1, 20), 'R' * 20);
+      expect(at(usual(h, 22, 23, 27), 1).stats.short, isTrue);
+      // Nach zwölf Zyklen zählen nur noch die eigenen Daten.
+      expect(colors(usual(year, 22, 23, 27), 28, 1, 28),
+          colors(history(year), 28, 1, 28));
+    });
+
+    test('macht nie einen Tag grün, der es sonst nicht wäre', () {
+      final rnd = Random(3);
+      for (var i = 0; i < 400; i++) {
+        final h = List.generate(rnd.nextInt(14), (_) => 22 + rnd.nextInt(14));
+        final v = List.generate(3, (_) => 15 + rnd.nextInt(46))..sort();
+        final a = history(h), b = usual(h, v[0], v[1], v[2]);
+        if (rnd.nextBool()) {
+          for (final x in [a, b]) {
+            temps(x, 8, [...low, 3670, 3675, 3680]);
+          }
+        }
+        final now = 1 + rnd.nextInt(45);
+        final x = colors(a, now, 1, 90), y = colors(b, now, 1, 90);
+        for (var n = 0; n < 90; n++) {
+          if (y[n] == 'G') {
+            expect(x[n], 'G', reason: '$h $v heute $now Tag ${n + 1}');
+          }
+        }
+      }
+    });
+  });
+
   group('Ungewöhnlicher Zyklus', () {
     test('Kalender gibt kein Grün, auch nicht in der Vorschau', () {
       final a = history(year);

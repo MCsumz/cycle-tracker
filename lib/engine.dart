@@ -50,10 +50,13 @@ const minLength = 23;
 const maxLength = 35;
 
 class CycleStats {
-  CycleStats(List<int> all)
+  CycleStats(List<int> all, [this.usual])
       : lengths = all.where((l) => l >= 15 && l <= 60).toList(),
         excluded = all.where((l) => l < 15 || l > 60).length,
         outside = all.where((l) => l < minLength || l > maxLength).length;
+
+  /// Angabe aus Erfahrung für den Anfang.
+  final UsualLength? usual;
 
   /// Verwertbare Zykluslängen, älteste zuerst (höchstens die letzten 12).
   final List<int> lengths;
@@ -72,10 +75,15 @@ class CycleStats {
   int? get longest => lengths.isEmpty ? null : lengths.reduce(max);
   int get spread => lengths.isEmpty ? 0 : longest! - shortest!;
 
-  /// Median der letzten sechs Zyklen, 28 solange nichts bekannt ist.
+  /// Median der letzten sechs Zyklen. Fehlende füllt die eigene Angabe auf,
+  /// ab sechs Zyklen zählen also nur noch die eingetragenen.
   int get typical {
-    if (lengths.isEmpty) return 28;
-    final recent = lengths.sublist(max(0, lengths.length - 6))..sort();
+    final recent = [
+      ...lengths.sublist(max(0, count - minCycles)),
+      if (usual != null)
+        for (var i = count; i < minCycles; i++) usual!.typical,
+    ]..sort();
+    if (recent.isEmpty) return 28;
     final m = recent.length ~/ 2;
     return recent.length.isOdd
         ? recent[m]
@@ -83,9 +91,16 @@ class CycleStats {
   }
 
   /// Kürzeste und längste Länge, mit der gerechnet wird. In der Lernphase
-  /// mindestens die Spanne 26 bis 32 Tage.
-  int get calcShortest => learning ? min(shortest ?? 26, 26) : shortest!;
+  /// mindestens die Spanne 26 bis 32 Tage. Sind früher kürzere Zyklen
+  /// vorgekommen, bleiben die ersten Tage so lange rot, auch wenn die sechs
+  /// eingetragenen länger waren: Die Angabe macht nie einen Tag grün.
+  int get calcShortest => learning
+      ? min(min(shortest ?? 26, 26), usual?.shortest ?? 26)
+      : shortest!;
   int get calcLongest => learning ? max(longest ?? 32, 32) : longest!;
+
+  /// So kurze Zyklen laut Angabe, dass der Kalender am Anfang kein Grün gibt.
+  bool get short => learning && (usual?.shortest ?? minLength) < minLength;
 }
 
 /// Bestätigter Temperaturanstieg nach der 3-über-6-Regel.
@@ -208,6 +223,7 @@ class DayInfo {
     this.isPeriod = false,
     this.isPredictedPeriod = false,
     this.isOvulation = false,
+    this.beforeOvulation = false,
   });
 
   final DateTime date;
@@ -223,8 +239,10 @@ class DayInfo {
   final bool isPredictedPeriod;
   final bool isOvulation;
 
-  /// Einer der fünf Tage vor dem (meist nur geschätzten) Eisprung.
-  bool get isFertileWindow => phase == Phase.fertile && color != DayColor.green;
+  /// Einer der fünf Tage vor dem (meist nur geschätzten) Eisprung. Bei kurzen
+  /// Zyklen kann das noch während der Periode sein.
+  final bool beforeOvulation;
+  bool get isFertileWindow => beforeOvulation && color != DayColor.green;
 }
 
 class CycleEngine {
@@ -235,7 +253,8 @@ class CycleEngine {
     ];
     // Nach einer langen Pause (Schwangerschaft, Hormone) wird neu gelernt.
     final recent = gaps.sublist(gaps.lastIndexWhere((g) => g > 90) + 1);
-    stats = CycleStats(recent.sublist(max(0, recent.length - 12)));
+    stats = CycleStats(
+        recent.sublist(max(0, recent.length - 12)), data.usualLength);
     final ended = [
       for (final x in p)
         if (x.length != null) x.length!
@@ -269,9 +288,11 @@ class CycleEngine {
       !data.specialSituation;
 
   /// Erster roter Tag: kürzester Zyklus minus 21 ist der letzte grüne, nie
-  /// später als Tag 7 (Standard-Days-Methode), in der Lernphase Tag 5.
-  int get calendarFirstRed =>
-      max(0, min(stats.calcShortest - 21, stats.learning ? 5 : 7)) + 1;
+  /// später als Tag 7 (Standard-Days-Methode), in der Lernphase Tag 5. Waren
+  /// die Zyklen laut Angabe schon kürzer als [minLength], ist es Tag 1.
+  int get calendarFirstRed => stats.short
+      ? 1
+      : max(0, min(stats.calcShortest - 21, stats.learning ? 5 : 7)) + 1;
 
   /// Letzter roter Tag: längster Zyklus minus 9, nie vor Tag 19. Damit ist
   /// auch eine kurze zweite Zyklushälfte von 10 Tagen abgedeckt.
@@ -422,6 +443,7 @@ class CycleEngine {
       phase: _phase(n, c.ovulationDay, bleeding),
       isPeriod: bleeding,
       isOvulation: n == c.ovulationDay,
+      beforeOvulation: _before(n, c.ovulationDay),
     );
   }
 
@@ -505,6 +527,7 @@ class CycleEngine {
       phase: known ? _phase(day, ovulation, predicted || running) : null,
       isPredictedPeriod: known && (predicted || running),
       isOvulation: known && day == ovulation,
+      beforeOvulation: known && _before(day, ovulation),
     );
   }
 
@@ -549,11 +572,14 @@ class CycleEngine {
     return (DayColor.green, Reason.forecastGreen);
   }
 
+  static bool _before(int n, int ovulation) =>
+      n < ovulation && n >= ovulation - 5;
+
   Phase _phase(int n, int ovulation, bool bleeding) {
     if (bleeding) return Phase.menstruation;
     if (n == ovulation) return Phase.ovulation;
     if (n > ovulation) return Phase.luteal;
-    if (n >= ovulation - 5) return Phase.fertile;
+    if (_before(n, ovulation)) return Phase.fertile;
     return Phase.follicular;
   }
 }

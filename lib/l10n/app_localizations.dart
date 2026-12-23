@@ -466,12 +466,6 @@ abstract class AppLocalizations {
   /// **'The temperature has been high for 18 days or more. A pregnancy test makes sense.'**
   String get hintLongHigh;
 
-  /// No description provided for @hintOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'This cycle is longer than all before. If the period has already come, add it. Otherwise a pregnancy test makes sense.'**
-  String get hintOverdue;
-
   /// No description provided for @hintSpread.
   ///
   /// In en, this message translates to:
@@ -775,8 +769,8 @@ abstract class AppLocalizations {
   /// No description provided for @morningAfter.
   ///
   /// In en, this message translates to:
-  /// **'Unprotected on a red day: the morning-after pill works better the sooner it is taken, up to 3 or 5 days later depending on the active ingredient. A pharmacy can advise.'**
-  String get morningAfter;
+  /// **'No safe protection on a red day ({day}): the morning-after pill is possible until {three} or {until}, depending on the active ingredient. The sooner, the better, it only works before ovulation. A pharmacy can advise. Tell them if you are breastfeeding.'**
+  String morningAfter(String day, String three, String until);
 
   /// No description provided for @note.
   ///
@@ -1641,6 +1635,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Applies to bleeding and pain. Turn off if only this day was different.'**
   String get wholePeriodSub;
+
+  /// No description provided for @usualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual cycle length'**
+  String get usualTitle;
+
+  /// No description provided for @usualUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not entered, the estimate uses 28 days'**
+  String get usualUnknown;
+
+  /// No description provided for @usualValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{shortest} to {longest}, mostly {typical} days'**
+  String usualValue(int shortest, int longest, int typical);
+
+  /// No description provided for @usualText.
+  ///
+  /// In en, this message translates to:
+  /// **'As you know it from before, in days from one first day to the next. It improves the estimate at the start. After 6 logged cycles only your own data is used for it. It never makes a day green.'**
+  String get usualText;
+
+  /// No description provided for @usualShortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get usualShortest;
+
+  /// No description provided for @usualMostly.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly'**
+  String get usualMostly;
+
+  /// No description provided for @usualLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get usualLongest;
+
+  /// No description provided for @less.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: one day less'**
+  String less(String what);
+
+  /// No description provided for @moreOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{what}: one day more'**
+  String moreOf(String what);
+
+  /// No description provided for @hintShort.
+  ///
+  /// In en, this message translates to:
+  /// **'With short cycles ovulation can already come right after the period or during it. The calendar can hardly give green days then, only temperature can.'**
+  String get hintShort;
+
+  /// No description provided for @statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statistics;
+
+  /// No description provided for @lengthChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of the last cycles in days'**
+  String get lengthChart;
+
+  /// No description provided for @testTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy test'**
+  String get testTitle;
+
+  /// No description provided for @testText.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sex without safe protection in this cycle: {day}\nIf your period does not come, a test is reliable from {test}.'**
+  String testText(String day, String test);
+
+  /// No description provided for @regularYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular cycles'**
+  String get regularYes;
+
+  /// No description provided for @regularSomewhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Slightly varying cycles'**
+  String get regularSomewhat;
+
+  /// No description provided for @regularNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Strongly varying cycles'**
+  String get regularNo;
+
+  /// No description provided for @regularText.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{All cycles were the same length.} =1{Shortest and longest cycle differ by 1 day.} other{Shortest and longest cycle differ by {n} days.}} That makes about {year} periods a year.'**
+  String regularText(int n, int year);
+
+  /// No description provided for @predictionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast of the next period'**
+  String get predictionTitle;
+
+  /// No description provided for @predictionText.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by {days} days on average so far.'**
+  String predictionText(String days);
+
+  /// No description provided for @bleedingAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days on average'**
+  String bleedingAverage(String days);
+
+  /// No description provided for @bleedingUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Bleeding mostly: {strength}'**
+  String bleedingUsual(String strength);
+
+  /// No description provided for @painUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain mostly: {strength}'**
+  String painUsual(String strength);
+
+  /// No description provided for @bleedingLong.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 8 days is long, better have it checked by a doctor.'**
+  String get bleedingLong;
+
+  /// No description provided for @ovulationSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on cycle day {day} ({count} measured cycles)'**
+  String ovulationSame(int day, int count);
+
+  /// No description provided for @ovulationRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between cycle day {first} and {last} ({count} measured cycles)'**
+  String ovulationRange(int first, int last, int count);
+
+  /// No description provided for @lutealText.
+  ///
+  /// In en, this message translates to:
+  /// **'From then to the next period: {days} days on average'**
+  String lutealText(String days);
+
+  /// No description provided for @painMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'In {close} of {count} measured cycles at most one day away from ovulation.'**
+  String painMatch(int close, int count);
+
+  /// No description provided for @laterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to come:'**
+  String get laterTitle;
+
+  /// No description provided for @laterRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'regularity (from 3 cycles)'**
+  String get laterRegular;
+
+  /// No description provided for @laterBleeding.
+  ///
+  /// In en, this message translates to:
+  /// **'duration of bleeding (from 2 completed periods)'**
+  String get laterBleeding;
+
+  /// No description provided for @laterOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'ovulation (from 2 cycles with temperature)'**
+  String get laterOvulation;
+
+  /// No description provided for @didYouKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you know?'**
+  String get didYouKnow;
+
+  /// No description provided for @nextFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Another one'**
+  String get nextFact;
+
+  /// No description provided for @know1.
+  ///
+  /// In en, this message translates to:
+  /// **'Only about one cycle in eight is exactly 28 days long.'**
+  String get know1;
+
+  /// No description provided for @know2.
+  ///
+  /// In en, this message translates to:
+  /// **'When a cycle is longer or shorter, it is mostly the time before ovulation that changes. The time after it is steadier.'**
+  String get know2;
+
+  /// No description provided for @know3.
+  ///
+  /// In en, this message translates to:
+  /// **'After ovulation the body temperature rises by about 0.2 to 0.5 °C. That is why measuring shows that ovulation is over.'**
+  String get know3;
+
+  /// No description provided for @know4.
+  ///
+  /// In en, this message translates to:
+  /// **'After a birth ovulation can come before the first period. So pregnancy is possible without having had a period.'**
+  String get know4;
+
+  /// No description provided for @know5.
+  ///
+  /// In en, this message translates to:
+  /// **'In short cycles the fertile days can begin during the period.'**
+  String get know5;
+
+  /// No description provided for @know6.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal alone is not very safe: in everyday use about 20 in 100 couples become pregnant within a year.'**
+  String get know6;
+
+  /// No description provided for @bleedingLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Bleeding last time: {strength}'**
+  String bleedingLast(String strength);
+
+  /// No description provided for @painLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain last time: {strength}'**
+  String painLast(String strength);
+
+  /// No description provided for @funFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Fun facts'**
+  String get funFacts;
+
+  /// No description provided for @funSexNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged yet'**
+  String get funSexNone;
+
+  /// No description provided for @funSexMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Not yet this month} =1{On 1 day this month} other{On {n} days this month}}'**
+  String funSexMonth(int n);
+
+  /// No description provided for @funSexAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'On average on {n} days a month'**
+  String funSexAverage(String n);
+
+  /// No description provided for @funSexWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Most often on: {day}'**
+  String funSexWeekday(String day);
+
+  /// No description provided for @funPeriodDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days of period in {n, plural, =1{1 cycle} other{{n} cycles}} logged'**
+  String funPeriodDays(int days, int n);
+
+  /// No description provided for @funPeriodWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'It starts most often on: {day}'**
+  String funPeriodWeekday(String day);
+
+  /// No description provided for @read.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get read;
+
+  /// No description provided for @sexWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get sexWithdrawal;
+
+  /// No description provided for @hintLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Your period is 1 day late (estimated).} other{Your period is {n} days late (estimated).}} If it has already started, log it.'**
+  String hintLate(int n);
+
+  /// No description provided for @testFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'A pregnancy test is reliable from {day}.'**
+  String testFrom(String day);
+
+  /// No description provided for @testNow.
+  ///
+  /// In en, this message translates to:
+  /// **'A pregnancy test is reliable now.'**
+  String get testNow;
+
+  /// No description provided for @testUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A pregnancy test is reliable from 3 weeks after the last sex without safe protection.'**
+  String get testUnknown;
+
+  /// No description provided for @phaseNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {phase}'**
+  String phaseNow(String phase);
+
+  /// No description provided for @phaseEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated by the calendar, not measured.'**
+  String get phaseEstimated;
+
+  /// No description provided for @infoMenstruation.
+  ///
+  /// In en, this message translates to:
+  /// **'The lining of the uterus is shed, that is the bleeding. Oestrogen and progesterone are low, cramps and tiredness are common. New egg cells are already starting to mature.'**
+  String get infoMenstruation;
+
+  /// No description provided for @infoFollicular.
+  ///
+  /// In en, this message translates to:
+  /// **'An egg cell is maturing and oestrogen rises. The lining of the uterus builds up again. Many people have more energy now.'**
+  String get infoFollicular;
+
+  /// No description provided for @infoFertile.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation is close. Cervical mucus often becomes clear and stretchy, and sperm can survive in it for up to 5 days. Pregnancy is most likely now.'**
+  String get infoFertile;
+
+  /// No description provided for @infoOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'An egg cell leaves the ovary and can be fertilised for about 12 to 24 hours. Some feel a pulling pain in the lower abdomen.'**
+  String get infoOvulation;
+
+  /// No description provided for @infoLuteal.
+  ///
+  /// In en, this message translates to:
+  /// **'After ovulation progesterone rises and prepares the uterus for a possible pregnancy. It also raises body temperature. Tiredness and tender breasts are possible.'**
+  String get infoLuteal;
+
+  /// No description provided for @infoLutealEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'The period is coming up. Without a pregnancy, progesterone and oestrogen fall, and that triggers the bleeding. Mood swings, cramps or cravings are common now.'**
+  String get infoLutealEnd;
+
+  /// No description provided for @reportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF for the doctor'**
+  String get reportButton;
+
+  /// No description provided for @reportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles, bleeding, pain and ovulation on one page. Without sex and notes.'**
+  String get reportSub;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle overview'**
+  String get reportTitle;
+
+  /// No description provided for @reportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date}'**
+  String reportDate(String date);
+
+  /// No description provided for @reportName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get reportName;
+
+  /// No description provided for @reportLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle length'**
+  String get reportLength;
+
+  /// No description provided for @reportLengthValue.
+  ///
+  /// In en, this message translates to:
+  /// **'typically {typical} days, {shortest} to {longest} ({count, plural, =1{1 cycle} other{{count} cycles}})'**
+  String reportLengthValue(int typical, int shortest, int longest, int count);
+
+  /// No description provided for @reportStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get reportStart;
+
+  /// No description provided for @reportCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle'**
+  String get reportCycle;
+
+  /// No description provided for @reportStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Bleeding'**
+  String get reportStrength;
+
+  /// No description provided for @reportOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation (measured)'**
+  String get reportOvulation;
+
+  /// No description provided for @reportDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n}'**
+  String reportDay(int n);
+
+  /// No description provided for @reportRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get reportRemark;
+
+  /// No description provided for @reportFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-reported entries from the Cycle Tracker app, no warranty. Bleeding and pain: strongest entry of the period.'**
+  String get reportFooter;
 }
 
 class _AppLocalizationsDelegate

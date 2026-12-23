@@ -15,6 +15,7 @@ class Store extends ChangeNotifier {
   static const _brokenKey = 'data_broken';
   static const _acceptedKey = 'accepted';
   static const _languageKey = 'language';
+  static const _emergencyKey = 'emergency_read';
 
   static Future<Store> load({DateTime? today, int Function()? now}) async {
     final prefs = await SharedPreferences.getInstance();
@@ -92,7 +93,19 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Tage, deren Hinweis auf die Pille danach auf diesem Handy gelesen ist.
+  List<String> get readEmergencies =>
+      prefs.getStringList(_emergencyKey) ?? const [];
+
+  Future<void> markEmergenciesRead(List<DateTime> days) async {
+    await prefs.setStringList(_emergencyKey, [for (final d in days) dayKey(d)]);
+    notifyListeners();
+  }
+
   Future<void> setSpecialSituation(bool v) => _set({Doc.specialKey: v});
+
+  Future<void> setUsualLength(UsualLength? v) =>
+      _set({Doc.usualKey: v?.toJson()});
 
   Future<void> setStrictMode(bool v) => _set({Doc.strictKey: v});
 

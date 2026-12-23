@@ -248,10 +248,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Temperatur ist seit 18 Tagen oder länger hoch. Ein Schwangerschaftstest ist sinnvoll.';
 
   @override
-  String get hintOverdue =>
-      'Der Zyklus ist länger als alle bisherigen. Falls die Periode schon da war, trag sie nach. Sonst ist ein Schwangerschaftstest sinnvoll.';
-
-  @override
   String hintSpread(int n) {
     return 'Die Zyklen schwanken um $n Tage. Für den Kalender allein ist das viel. Die Temperaturmessung ist hier klar besser.';
   }
@@ -422,8 +418,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sexUnprotected => 'Ungeschützt';
 
   @override
-  String get morningAfter =>
-      'Ungeschützt an einem roten Tag: Die „Pille danach“ wirkt umso besser, je früher sie genommen wird, je nach Wirkstoff bis 3 oder 5 Tage danach. Die Apotheke berät.';
+  String morningAfter(String day, String three, String until) {
+    return 'Ohne sicheren Schutz an einem roten Tag ($day): Die „Pille danach“ ist je nach Wirkstoff bis $three oder $until möglich. Je früher, desto besser, sie wirkt nur vor dem Eisprung. Die Apotheke berät. Stillen bitte dazusagen.';
+  }
 
   @override
   String get note => 'Notiz';
@@ -929,4 +926,336 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get wholePeriodSub =>
       'Gilt für Blutung und Schmerzen. Ausschalten, wenn nur dieser Tag anders war.';
+
+  @override
+  String get usualTitle => 'Übliche Zykluslänge';
+
+  @override
+  String get usualUnknown => 'Nicht angegeben, geschätzt wird mit 28 Tagen';
+
+  @override
+  String usualValue(int shortest, int longest, int typical) {
+    return '$shortest bis $longest, meist $typical Tage';
+  }
+
+  @override
+  String get usualText =>
+      'Wie du es von früher kennst, in Tagen vom ersten Tag einer Periode bis zum ersten Tag der nächsten. Verbessert am Anfang die Schätzung. Nach 6 eingetragenen Zyklen nimmt die App dafür nur noch die eigenen Daten. Grün wird dadurch nie ein Tag.';
+
+  @override
+  String get usualShortest => 'Kürzeste';
+
+  @override
+  String get usualMostly => 'Meist';
+
+  @override
+  String get usualLongest => 'Längste';
+
+  @override
+  String less(String what) {
+    return '$what: ein Tag weniger';
+  }
+
+  @override
+  String moreOf(String what) {
+    return '$what: ein Tag mehr';
+  }
+
+  @override
+  String get hintShort =>
+      'Bei kurzen Zyklen kann der Eisprung schon gleich nach oder sogar während der Periode kommen. Der Kalender kann dann kaum grüne Tage geben, das geht nur mit Temperatur.';
+
+  @override
+  String get statistics => 'Statistik';
+
+  @override
+  String get lengthChart => 'Länge der letzten Zyklen in Tagen';
+
+  @override
+  String get testTitle => 'Schwangerschaftstest';
+
+  @override
+  String testText(String day, String test) {
+    return 'Letzter Sex ohne sicheren Schutz in diesem Zyklus: $day\nBleibt die Periode aus, ist ein Test ab $test verlässlich.';
+  }
+
+  @override
+  String get regularYes => 'Regelmäßige Zyklen';
+
+  @override
+  String get regularSomewhat => 'Leicht schwankende Zyklen';
+
+  @override
+  String get regularNo => 'Stark schwankende Zyklen';
+
+  @override
+  String regularText(int n, int year) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Kürzester und längster Zyklus liegen $n Tage auseinander.',
+      one: 'Kürzester und längster Zyklus liegen 1 Tag auseinander.',
+      zero: 'Alle Zyklen waren gleich lang.',
+    );
+    return '$_temp0 Das sind etwa $year Perioden im Jahr.';
+  }
+
+  @override
+  String get predictionTitle => 'Vorhersage der nächsten Periode';
+
+  @override
+  String predictionText(String days) {
+    return 'Lag bisher im Schnitt $days Tage daneben.';
+  }
+
+  @override
+  String bleedingAverage(String days) {
+    return 'Im Schnitt $days Tage';
+  }
+
+  @override
+  String bleedingUsual(String strength) {
+    return 'Blutung meist: $strength';
+  }
+
+  @override
+  String painUsual(String strength) {
+    return 'Schmerzen meist: $strength';
+  }
+
+  @override
+  String get bleedingLong =>
+      'Mehr als 8 Tage sind lang, besser ärztlich abklären lassen.';
+
+  @override
+  String ovulationSame(int day, int count) {
+    return 'Immer an Zyklustag $day ($count gemessene Zyklen)';
+  }
+
+  @override
+  String ovulationRange(int first, int last, int count) {
+    return 'Zwischen Zyklustag $first und $last ($count gemessene Zyklen)';
+  }
+
+  @override
+  String lutealText(String days) {
+    return 'Von dort bis zur nächsten Periode: im Schnitt $days Tage';
+  }
+
+  @override
+  String painMatch(int close, int count) {
+    return 'In $close von $count gemessenen Zyklen höchstens einen Tag neben dem Eisprung.';
+  }
+
+  @override
+  String get laterTitle => 'Kommt noch dazu:';
+
+  @override
+  String get laterRegular => 'Regelmäßigkeit (ab 3 Zyklen)';
+
+  @override
+  String get laterBleeding => 'Dauer der Blutung (ab 2 beendeten Perioden)';
+
+  @override
+  String get laterOvulation => 'Eisprung (ab 2 Zyklen mit Temperatur)';
+
+  @override
+  String get didYouKnow => 'Wusstest du?';
+
+  @override
+  String get nextFact => 'Noch etwas';
+
+  @override
+  String get know1 => 'Nur etwa jeder achte Zyklus dauert genau 28 Tage.';
+
+  @override
+  String get know2 =>
+      'Ist ein Zyklus länger oder kürzer, liegt das meist an der Zeit vor dem Eisprung. Die Zeit danach ist gleichmäßiger.';
+
+  @override
+  String get know3 =>
+      'Nach dem Eisprung steigt die Körpertemperatur um etwa 0,2 bis 0,5 °C. Deshalb zeigt Messen, dass der Eisprung vorbei ist.';
+
+  @override
+  String get know4 =>
+      'Nach einer Geburt kann der Eisprung schon vor der ersten Periode kommen. Eine Schwangerschaft ist also auch ohne Periode möglich.';
+
+  @override
+  String get know5 =>
+      'Bei kurzen Zyklen können die fruchtbaren Tage schon während der Periode beginnen.';
+
+  @override
+  String get know6 =>
+      'Rausziehen allein ist nicht sehr sicher: Im Alltag werden damit etwa 20 von 100 Paaren innerhalb eines Jahres schwanger.';
+
+  @override
+  String bleedingLast(String strength) {
+    return 'Blutung zuletzt: $strength';
+  }
+
+  @override
+  String painLast(String strength) {
+    return 'Schmerzen zuletzt: $strength';
+  }
+
+  @override
+  String get funFacts => 'Fun Facts';
+
+  @override
+  String get funSexNone => 'Noch nichts eingetragen';
+
+  @override
+  String funSexMonth(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Diesen Monat an $n Tagen',
+      one: 'Diesen Monat an 1 Tag',
+      zero: 'Diesen Monat noch nicht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String funSexAverage(String n) {
+    return 'Im Schnitt an $n Tagen im Monat';
+  }
+
+  @override
+  String funSexWeekday(String day) {
+    return 'Am häufigsten am $day';
+  }
+
+  @override
+  String funPeriodDays(int days, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Zyklen',
+      one: '1 Zyklus',
+    );
+    return '$days Tage Periode in $_temp0 eingetragen';
+  }
+
+  @override
+  String funPeriodWeekday(String day) {
+    return 'Beginnt am häufigsten am $day';
+  }
+
+  @override
+  String get read => 'Gelesen';
+
+  @override
+  String get sexWithdrawal => 'Rausziehen';
+
+  @override
+  String hintLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Die Periode ist seit $n Tagen überfällig (geschätzt).',
+      one: 'Die Periode ist seit 1 Tag überfällig (geschätzt).',
+    );
+    return '$_temp0 War sie schon da, trag sie nach.';
+  }
+
+  @override
+  String testFrom(String day) {
+    return 'Ein Schwangerschaftstest ist ab $day verlässlich.';
+  }
+
+  @override
+  String get testNow => 'Ein Schwangerschaftstest ist jetzt verlässlich.';
+
+  @override
+  String get testUnknown =>
+      'Ein Schwangerschaftstest ist ab 3 Wochen nach dem letzten Sex ohne sicheren Schutz verlässlich.';
+
+  @override
+  String phaseNow(String phase) {
+    return 'Gerade: $phase';
+  }
+
+  @override
+  String get phaseEstimated => 'Nach dem Kalender geschätzt, nicht gemessen.';
+
+  @override
+  String get infoMenstruation =>
+      'Die Gebärmutterschleimhaut wird abgestoßen, das ist die Blutung. Östrogen und Progesteron sind niedrig, Krämpfe und Müdigkeit sind häufig. Gleichzeitig reifen schon neue Eizellen heran.';
+
+  @override
+  String get infoFollicular =>
+      'Eine Eizelle reift heran und das Östrogen steigt. Die Gebärmutterschleimhaut baut sich wieder auf. Viele haben jetzt mehr Energie.';
+
+  @override
+  String get infoFertile =>
+      'Der Eisprung steht bevor. Der Schleim wird oft klar und dehnbar, Spermien können darin bis zu 5 Tage überleben. Jetzt ist eine Schwangerschaft am wahrscheinlichsten.';
+
+  @override
+  String get infoOvulation =>
+      'Eine Eizelle verlässt den Eierstock und ist etwa 12 bis 24 Stunden befruchtbar. Manche spüren dabei ein Ziehen im Unterbauch.';
+
+  @override
+  String get infoLuteal =>
+      'Nach dem Eisprung steigt das Progesteron und bereitet die Gebärmutter auf eine mögliche Schwangerschaft vor. Dadurch steigt auch die Körpertemperatur. Müdigkeit und empfindliche Brüste sind möglich.';
+
+  @override
+  String get infoLutealEnd =>
+      'Die Periode rückt näher. Ohne Schwangerschaft sinken Progesteron und Östrogen, das löst die Blutung aus. Stimmungsschwankungen, Ziehen im Bauch oder Heißhunger sind jetzt häufig.';
+
+  @override
+  String get reportButton => 'PDF für den Arztbesuch';
+
+  @override
+  String get reportSub =>
+      'Zyklen, Blutung, Schmerzen und Eisprung auf einer Seite. Ohne Sex und Notizen.';
+
+  @override
+  String get reportTitle => 'Zyklusübersicht';
+
+  @override
+  String reportDate(String date) {
+    return 'Stand $date';
+  }
+
+  @override
+  String get reportName => 'Name';
+
+  @override
+  String get reportLength => 'Zykluslänge';
+
+  @override
+  String reportLengthValue(int typical, int shortest, int longest, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zyklen',
+      one: '1 Zyklus',
+    );
+    return 'typisch $typical Tage, $shortest bis $longest ($_temp0)';
+  }
+
+  @override
+  String get reportStart => 'Beginn';
+
+  @override
+  String get reportCycle => 'Zyklus';
+
+  @override
+  String get reportStrength => 'Blutung';
+
+  @override
+  String get reportOvulation => 'Eisprung (gemessen)';
+
+  @override
+  String reportDay(int n) {
+    return 'Tag $n';
+  }
+
+  @override
+  String get reportRemark => 'Anmerkung';
+
+  @override
+  String get reportFooter =>
+      'Eigene Einträge aus der App Cycle Tracker, ohne Gewähr. Blutung und Schmerzen: stärkster Eintrag der Periode.';
 }

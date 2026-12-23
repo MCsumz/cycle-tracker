@@ -28,6 +28,10 @@ Based on cycle lengths, the distances between first days of bleeding (at most th
 | Cycle longer than all before | red until the period is recorded |
 | Bleeding less than 21 days after the last | no green days at the start (possibly bleeding between periods) |
 
+You can enter the cycle length you know from before (shortest, mostly, longest). Ovulation, the next period and the most fertile days are then estimated with it instead of 28 days. Logged cycles replace it step by step, from the 6th on only they count. One exception, for safety: if you entered a shorter cycle than those logged, it keeps the first days of the cycle red until 12 cycles are logged. Below 23 days there is no green at the start at all during that time. The value never makes a day green.
+
+With cycles under 23 days ovulation can come during or right after the period, so the calendar can hardly give green days. Temperature is needed then.
+
 This is stricter than the classic calendar rule (shortest − 18, longest − 11) and never more generous than the Standard Days Method (days 8 to 19 red). The 23 to 35 day limit is the one the Persona monitor used.
 
 ## 3. Temperature
