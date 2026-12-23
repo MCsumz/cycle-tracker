@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../engine.dart';
 import '../models.dart';
 import '../store.dart';
+import '../sync/home_sync.dart';
 import '../ui.dart';
 import 'day_sheet.dart';
 import 'more.dart';
+import 'qr_screens.dart';
 
 class Onboarding extends StatefulWidget {
-  const Onboarding({super.key, required this.store});
+  const Onboarding({super.key, required this.store, required this.sync});
   final Store store;
+  final HomeSync sync;
 
   @override
   State<Onboarding> createState() => _OnboardingState();
@@ -28,7 +30,7 @@ class _OnboardingState extends State<Onboarding> {
         : addDays(store.data.periods.first.start, -28);
     final picked = await showDatePicker(
       context: context,
-      helpText: 'Erster Tag einer Periode',
+      helpText: context.l.firstDayOfPeriod,
       initialDate: DateTime(before.year, before.month, before.day),
       firstDate: DateTime(t.year - 3),
       lastDate: DateTime(t.year, t.month, t.day),
@@ -58,10 +60,10 @@ class _OnboardingState extends State<Onboarding> {
                       ? (_read ? () => setState(() => _step = 1) : null)
                       : store.accept,
                   child: Text(_step == 0
-                      ? 'Weiter'
+                      ? context.l.next
                       : store.data.periods.isEmpty
-                          ? 'Später eintragen'
-                          : 'Los geht’s'),
+                          ? context.l.enterLater
+                          : context.l.letsGo),
                 ),
               ),
             ],
@@ -70,6 +72,8 @@ class _OnboardingState extends State<Onboarding> {
       );
 
   List<Widget> _intro(BuildContext context) => [
+        LanguagePicker(store: store),
+        const SizedBox(height: 12),
         Center(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
@@ -81,8 +85,8 @@ class _OnboardingState extends State<Onboarding> {
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
-        const Text(
-          'Grün heißt unfruchtbar, Rot heißt: Eine Schwangerschaft ist möglich.',
+        Text(
+          context.l.introText,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 12),
@@ -92,32 +96,26 @@ class _OnboardingState extends State<Onboarding> {
           controlAffinity: ListTileControlAffinity.leading,
           value: _read,
           onChanged: (v) => setState(() => _read = v ?? false),
-          title: const Text(
-              'Gelesen. Mir ist klar, dass die App keine sichere Verhütung '
-              'garantiert.'),
+          title: Text(context.l.introCheck),
         ),
       ];
 
   List<Widget> _dates(BuildContext context) {
     final starts = store.data.periods.reversed.toList();
-    final cycles = store.engine.stats.count;
+    final l = context.l;
     return [
-      Text('Bisherige Perioden',
-          style: Theme.of(context).textTheme.headlineSmall),
+      Text(l.pastPeriods, style: Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height: 8),
-      const Text('Trag den ersten Blutungstag der letzten Perioden ein, so '
-          'viele du sicher weißt. Mit 7 Einträgen (6 vollen Zyklen) gibt es '
-          'sofort grüne Tage, mit 13 ist die Lernphase vorbei. Bitte nicht '
-          'raten: Falsche Daten sind schlechter als keine.'),
+      Text(l.pastPeriodsText),
       const SizedBox(height: 12),
       for (final p in starts)
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.water_drop, color: AppColors.of(context).red),
-          title: Text(fmtDay(p.start)),
+          title: Text(l.day(p.start)),
           subtitle: Text('${p.start.year}'),
           trailing: IconButton(
-            tooltip: 'Entfernen',
+            tooltip: l.remove,
             icon: const Icon(Icons.close),
             onPressed: () => store.removePeriod(p),
           ),
@@ -125,12 +123,13 @@ class _OnboardingState extends State<Onboarding> {
       OutlinedButton.icon(
         onPressed: _pick,
         icon: const Icon(Icons.add),
-        label: Text(starts.isEmpty
-            ? 'Letzte Periode eintragen'
-            : 'Frühere Periode eintragen'),
+        label: Text(starts.isEmpty ? l.addLastPeriod : l.addEarlierPeriod),
       ),
-      const SizedBox(height: 8),
-      Text('$cycles von $minCycles nötigen Zyklen'),
+      OutlinedButton.icon(
+        onPressed: () => scanQr(context, store, widget.sync),
+        icon: const Icon(Icons.qr_code_scanner),
+        label: Text(l.fromOtherPhone),
+      ),
       const Divider(height: 32),
       SpecialSwitch(store: store),
     ];

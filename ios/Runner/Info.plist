@@ -16,7 +16,9 @@
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>en</string>
 		<string>de</string>
+		<string>hu</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>Cycle Tracker</string>
@@ -28,6 +30,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>To scan the QR code of the other phone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>To sync with your own server at home.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

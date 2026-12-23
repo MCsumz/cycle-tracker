@@ -21,12 +21,9 @@ Future<void> addPeriodChecked(
   if (gap != null && gap < 21) {
     final ok = await confirm(
       context,
-      'Wirklich eine neue Periode?',
-      'Der nächste eingetragene Beginn ist nur ${fmtDays(gap)} entfernt. Das '
-          'ist eher eine Zwischenblutung, etwa rund um den Eisprung, also mitten '
-          'in der fruchtbaren Zeit. Schmierblutungen lieber nur als Blutung am '
-          'jeweiligen Tag eintragen.',
-      yes: 'Trotzdem eintragen',
+      context.l.reallyNewTitle,
+      context.l.reallyNewText(gap),
+      yes: context.l.enterAnyway,
     );
     if (!ok) return;
   }
@@ -51,7 +48,9 @@ class _DaySheetState extends State<DaySheet> {
   late LhTest _lh = _initial.lh;
   late Sex _sex = _initial.sex;
   late final _temp = TextEditingController(
-      text: _initial.tempCenti == null ? '' : fmtTemp(_initial.tempCenti!));
+      text: _initial.tempCenti == null
+          ? ''
+          : context.l.temp(_initial.tempCenti!));
   late final _note = TextEditingController(text: _initial.note);
 
   Store get store => widget.store;
@@ -82,6 +81,7 @@ class _DaySheetState extends State<DaySheet> {
         sex: _sex,
         note: _note.text.trim(),
       ),
+      before: _initial,
     );
     if (mounted) Navigator.pop(context);
   }
@@ -104,7 +104,7 @@ class _DaySheetState extends State<DaySheet> {
                   shrinkWrap: true,
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   children: [
-                    Text(fmtDay(date),
+                    Text(context.l.day(date),
                         style: Theme.of(context).textTheme.headlineSmall),
                     const SizedBox(height: 8),
                     _header(context, info),
@@ -124,7 +124,7 @@ class _DaySheetState extends State<DaySheet> {
                     style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52)),
                     onPressed: _tempInvalid ? null : _save,
-                    child: const Text('Speichern'),
+                    child: Text(context.l.save),
                   ),
                 ),
             ],
@@ -135,6 +135,7 @@ class _DaySheetState extends State<DaySheet> {
   }
 
   Widget _header(BuildContext context, DayInfo info) {
+    final l = context.l;
     final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
@@ -155,14 +156,14 @@ class _DaySheetState extends State<DaySheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${colorTitle(info.color)}${info.forecast ? ' (Prognose)' : ''}',
+                  info.forecast
+                      ? l.forecastTitle(l.colorTitle(info.color))
+                      : l.colorTitle(info.color),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                Text(info.reason.isEmpty
-                    ? 'Vor der ersten eingetragenen Periode.'
-                    : info.reason),
+                Text(l.reason(info.reason)),
                 if (info.cycleDay != null)
-                  Text('Zyklustag ${info.cycleDay} · ${info.phase!.label}'),
+                  Text(l.cycleDayPhase(info.cycleDay!, l.phase(info.phase!))),
               ],
             ),
           ),
@@ -172,6 +173,7 @@ class _DaySheetState extends State<DaySheet> {
   }
 
   Widget _periodControls(BuildContext context) {
+    final l = context.l;
     final starting = store.periodStartingOn(date);
     final before = store.periodBefore(date);
     final canEnd = before != null && daysBetween(before.start, date) <= 14;
@@ -182,14 +184,14 @@ class _DaySheetState extends State<DaySheet> {
         FilterChip(
           avatar: const Icon(Icons.water_drop, size: 18),
           showCheckmark: false,
-          label: const Text('Periode beginnt'),
+          label: Text(l.periodStarts),
           selected: starting != null,
           onSelected: (on) async {
             if (on) {
               await addPeriodChecked(context, store, date);
-            } else if (await confirm(context, 'Periode löschen?',
-                'Der Eintrag vom ${fmtShort(date)} wird entfernt.',
-                yes: 'Löschen')) {
+            } else if (await confirm(context, l.deletePeriodTitle,
+                l.deletePeriodText(l.shortDate(date)),
+                yes: l.delete)) {
               await store.removePeriod(starting!);
             }
           },
@@ -198,7 +200,7 @@ class _DaySheetState extends State<DaySheet> {
           FilterChip(
             avatar: const Icon(Icons.water_drop_outlined, size: 18),
             showCheckmark: false,
-            label: const Text('Letzter Blutungstag'),
+            label: Text(l.lastBleedingDay),
             selected: before.end == date,
             onSelected: (on) => store.setPeriodEnd(before, on ? date : null),
           ),
@@ -206,56 +208,52 @@ class _DaySheetState extends State<DaySheet> {
     );
   }
 
-  List<Widget> _fields(BuildContext context, DayInfo info) => [
-        _label(
-            'Basaltemperatur',
-            'Morgens vor dem Aufstehen, macht die '
-                'Vorhersage am meisten besser'),
-        TextField(
-          controller: _temp,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hintText: 'z. B. 36,52',
-            suffixText: '°C',
-            errorText: _tempInvalid ? 'Wert zwischen 34 und 42 °C' : null,
-          ),
+  List<Widget> _fields(BuildContext context, DayInfo info) {
+    final l = context.l;
+    return [
+      _label(l.temperature, l.temperatureSub),
+      TextField(
+        controller: _temp,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          hintText: l.temperatureHint(l.temp(3652)),
+          suffixText: '°C',
+          errorText: _tempInvalid ? l.temperatureInvalid : null,
         ),
-        if (_temp.text.trim().isNotEmpty)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Messung gestört'),
-            subtitle: const Text(
-                'Krank, Alkohol, kurz oder schlecht geschlafen, andere Uhrzeit'),
-            value: _disturbed,
-            onChanged: (v) => setState(() => _disturbed = v),
-          ),
-        _label('Zervixschleim', 'Glasig und dehnbar heißt: Eisprung ist nah'),
-        _chips(Mucus.values, _mucus, (v) => v.label, (v) => _mucus = v),
-        _label('Ovulationstest (LH)', 'Teststreifen mit Urin'),
-        _chips(LhTest.values, _lh, (v) => v.label, (v) => _lh = v),
-        _label('Blutung', null),
-        _chips(
-            Bleeding.values, _bleeding, (v) => v.label, (v) => _bleeding = v),
-        _label('Schmerzen', null),
-        _chips(const [0, 1, 2, 3], _pain, painLabel, (v) => _pain = v),
-        _label('Sex', null),
-        _chips(Sex.values, _sex, (v) => v.label, (v) => _sex = v),
-        if (_sex == Sex.unprotected && info.color != DayColor.green) ...[
-          const SizedBox(height: 10),
-          const Hint('Ungeschützt an einem roten Tag: Die „Pille danach“ wirkt '
-              'umso besser, je früher sie genommen wird, je nach Wirkstoff bis '
-              '3 oder 5 Tage danach. Die Apotheke berät.'),
-        ],
-        _label('Notiz', null),
-        TextField(
-          controller: _note,
-          minLines: 1,
-          maxLines: 4,
-          decoration: const InputDecoration(border: OutlineInputBorder()),
+      ),
+      if (_temp.text.trim().isNotEmpty)
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.disturbed),
+          subtitle: Text(l.disturbedSub),
+          value: _disturbed,
+          onChanged: (v) => setState(() => _disturbed = v),
         ),
-      ];
+      _label(l.mucus, l.mucusSub),
+      _chips(Mucus.values, _mucus, l.mucusLabel, (v) => _mucus = v),
+      _label(l.lh, l.lhSub),
+      _chips(LhTest.values, _lh, l.lhLabel, (v) => _lh = v),
+      _label(l.bleeding, null),
+      _chips(Bleeding.values, _bleeding, l.bleedingLabel, (v) => _bleeding = v),
+      _label(l.pain, null),
+      _chips(const [0, 1, 2, 3], _pain, l.painLabel, (v) => _pain = v),
+      _label(l.sex, null),
+      _chips(Sex.values, _sex, l.sexLabel, (v) => _sex = v),
+      if (_sex == Sex.unprotected && info.color != DayColor.green) ...[
+        const SizedBox(height: 10),
+        Hint(l.morningAfter),
+      ],
+      _label(l.note, null),
+      TextField(
+        controller: _note,
+        minLines: 1,
+        maxLines: 4,
+        decoration: const InputDecoration(border: OutlineInputBorder()),
+      ),
+    ];
+  }
 
   Widget _label(String title, String? sub) => Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 6),

@@ -1,0 +1,2 @@
+NSCameraUsageDescription = "A másik telefon QR-kódjának beolvasásához.";
+NSLocalNetworkUsageDescription = "Az otthoni saját szervereddel való szinkronizáláshoz.";

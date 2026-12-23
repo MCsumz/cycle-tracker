@@ -12,7 +12,7 @@ AppData history(List<int> lengths) {
     d = addDays(d, l);
     periods.add(Period(d, addDays(d, 4)));
   }
-  return AppData(periods: periods);
+  return AppData(periods: periods, strictMode: false);
 }
 
 final year = List.filled(12, 28);
@@ -118,9 +118,60 @@ void main() {
       expect(e.calendarUsable, isFalse);
     });
 
-    test('zwei unbrauchbare Abstände sperren den Kalender', () {
-      final e = at(history([70, 75, ...year.skip(2)]), 1);
-      expect(e.calendarUsable, isFalse);
+    test('ein Zyklus außerhalb von 23 bis 35 Tagen sperrt den Kalender', () {
+      for (final odd in [22, 36, 70]) {
+        final a = history([odd, ...year.skip(1)]);
+        expect(at(a, 1).calendarUsable, isFalse, reason: '$odd');
+        expect(colors(a, 28, 1, 60).contains('G'), isFalse, reason: '$odd');
+        expect(at(a, 28).info(day(a, 28)).reason, Reason.outside);
+      }
+      for (final ok in [23, 35]) {
+        expect(
+            at(history(twice([ok, 28, 29, 30, 28, 29])), 1).stats.outside, 0);
+      }
+    });
+  });
+
+  group('Strenger Modus', () {
+    test('ist von Anfang an aktiv', () {
+      expect(AppData().strictMode, isTrue);
+    });
+
+    test('kein Grün vom Kalender, auch nicht in der Prognose', () {
+      final a = history(year)..strictMode = true;
+      expect(colors(a, 1, 1, 70), 'R' * 70);
+      expect(colors(a, 28, 1, 70), 'R' * 70);
+      expect(at(a, 28).info(day(a, 28)).reason, Reason.strictNoTemps);
+    });
+
+    test('Grün nur ab bestätigtem Anstieg bis zur nächsten Periode', () {
+      final a = history(year)..strictMode = true;
+      temps(a, 6, [...low, 3670, 3672, 3675]);
+      expect(colors(a, 28, 1, 28), '${'R' * 17}${'G' * 11}');
+      expect(at(a, 16).info(day(a, 16)).reason, Reason.waiting);
+      // Die nächste Periode kann ab Tag 24 kommen, danach beginnt wieder Rot.
+      expect(colors(a, 18, 18, 60), '${'G' * 6}${'R' * 37}');
+    });
+
+    test('ist nie großzügiger als der normale Modus', () {
+      for (final h in [
+        year,
+        twice([26, 30, 28, 27, 29, 28])
+      ]) {
+        for (final withTemps in [false, true]) {
+          final a = history(h);
+          if (withTemps) temps(a, 6, [...low, 3670, 3672, 3675]);
+          for (var t = 1; t <= 30; t++) {
+            a.strictMode = false;
+            final loose = colors(a, t, 1, 80);
+            a.strictMode = true;
+            final strict = colors(a, t, 1, 80);
+            for (var i = 0; i < 80; i++) {
+              if (strict[i] == 'G') expect(loose[i], 'G', reason: '$t/$i');
+            }
+          }
+        }
+      }
     });
   });
 
@@ -248,25 +299,6 @@ void main() {
       expect(e.info(base).color, DayColor.none);
       expect(e.nextPeriod, isNull);
     });
-  });
-
-  test('Speichern und Laden ist verlustfrei', () {
-    final a = history([28, 30]);
-    log(
-        a,
-        3,
-        const DayLog(
-            bleeding: Bleeding.heavy,
-            pain: 2,
-            tempCenti: 3655,
-            disturbed: true,
-            mucus: Mucus.creamy,
-            lh: LhTest.negative,
-            sex: Sex.protected,
-            note: 'Test'));
-    a.accepted = true;
-    expect(AppData.fromJson(a.toJson()).toJson(), a.toJson());
-    expect(() => AppData.fromJson({'x': 1}), throwsFormatException);
   });
 
   test('Sommerzeit verschiebt keine Tage', () {

@@ -4,32 +4,36 @@ import 'package:flutter/material.dart';
 
 import '../engine.dart';
 import '../store.dart';
+import '../sync/home_sync.dart';
 import '../ui.dart';
 import 'day_sheet.dart';
+import 'sync_screen.dart';
 
 class CyclesScreen extends StatelessWidget {
-  const CyclesScreen({super.key, required this.store});
+  const CyclesScreen({super.key, required this.store, required this.sync});
   final Store store;
+  final HomeSync sync;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final e = store.engine;
     final s = e.stats;
     final list = e.cycles.reversed.toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    return SyncList(
+      sync: sync,
       children: [
         Section(
-          title: 'Auswertung',
+          title: l.evaluation,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  _Stat('Typisch', s.count == 0 ? '–' : '${s.typical}'),
-                  _Stat('Kürzester', '${s.shortest ?? '–'}'),
-                  _Stat('Längster', '${s.longest ?? '–'}'),
-                  _Stat('Zyklen', '${s.count}'),
+                  _Stat(l.typical, s.count == 0 ? '–' : '${s.typical}'),
+                  _Stat(l.shortest, '${s.shortest ?? '–'}'),
+                  _Stat(l.longest, '${s.longest ?? '–'}'),
+                  _Stat(l.tabCycles, '${s.count}'),
                 ],
               ),
               const SizedBox(height: 14),
@@ -41,22 +45,21 @@ class CyclesScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 !s.learning
-                    ? 'Angelernt. Gerechnet wird mit den letzten ${s.count} Zyklen (höchstens 12).'
-                    : 'Lernphase: ${s.count} von $learnedCycles Zyklen.',
+                    ? l.learned(s.count)
+                    : l.learning(s.count, learnedCycles),
               ),
               if (e.calendarUsable)
-                Text('Rot nach Kalender: Zyklustag ${e.calendarFirstRed} bis '
-                    '${e.calendarLastRed}.'),
+                Text(l.calendarRed(e.calendarFirstRed, e.calendarLastRed)),
+              if (store.data.strictMode) Text(l.strictActive),
             ],
           ),
         ),
         if (e.current != null) ...[
           const SizedBox(height: 12),
           Section(
-            title: 'Temperatur in diesem Zyklus',
+            title: l.chartTitle,
             child: e.current!.readings.length < 2
-                ? const Text('Noch keine Kurve. Mit einem Basalthermometer '
-                    '(zwei Nachkommastellen) jeden Morgen messen und eintragen.')
+                ? Text(l.chartEmpty)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -64,17 +67,17 @@ class CyclesScreen extends StatelessWidget {
                           height: 180, child: TempChart(cycle: e.current!)),
                       const SizedBox(height: 8),
                       Text(e.current!.shift != null
-                          ? 'Anstieg bestätigt an Zyklustag ${e.current!.shift!.confirmedDay}.'
-                          : 'Noch kein bestätigter Anstieg.'),
+                          ? l.riseConfirmed(e.current!.shift!.confirmedDay)
+                          : l.riseMissing),
                     ],
                   ),
           ),
         ],
         const SizedBox(height: 12),
         Section(
-          title: 'Verlauf',
+          title: l.history,
           child: list.isEmpty
-              ? const Text('Noch keine Periode eingetragen.')
+              ? Text(l.historyEmpty)
               : Column(children: [
                   for (final c in list)
                     _CycleRow(
@@ -113,8 +116,9 @@ class _CycleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final l = context.l;
     final len = cycle.length;
-    final odd = len != null && (len < 21 || len > 45);
+    final odd = len != null && (len < minLength || len > maxLength);
     final days = len ?? engine.today.difference(cycle.start).inDays + 1;
     final bleed = cycle.period.length;
     return InkWell(
@@ -126,8 +130,8 @@ class _CycleRow extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('ab ${fmtShort(cycle.start)}')),
-                Text(len == null ? 'läuft, Tag $days' : fmtDays(len),
+                Expanded(child: Text(l.since(l.shortDate(cycle.start)))),
+                Text(len == null ? l.running(days) : l.days(len),
                     style: const TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
@@ -154,10 +158,9 @@ class _CycleRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               [
-                if (bleed != null) 'Blutung ${fmtDays(bleed)}',
-                if (cycle.shift != null)
-                  'Eisprung gemessen um Tag ${cycle.ovulationDay}',
-                if (odd) 'ungewöhnliche Länge, fehlt ein Eintrag?',
+                if (bleed != null) l.rowBleeding(bleed),
+                if (cycle.shift != null) l.rowOvulation(cycle.ovulationDay),
+                if (odd) l.rowOdd,
               ].join(' · '),
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -175,15 +178,17 @@ class TempChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size.infinite,
-        painter: _TempPainter(cycle, AppColors.of(context), Theme.of(context)),
+        painter: _TempPainter(
+            cycle, AppColors.of(context), Theme.of(context), context.l),
       );
 }
 
 class _TempPainter extends CustomPainter {
-  _TempPainter(this.cycle, this.colors, this.theme);
+  _TempPainter(this.cycle, this.colors, this.theme, this.l);
   final Cycle cycle;
   final AppColors colors;
   final ThemeData theme;
+  final AppLocalizations l;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -208,7 +213,7 @@ class _TempPainter extends CustomPainter {
     final stepY = hi - lo > 60 ? 20 : 10;
     for (var v = lo; v <= hi; v += stepY) {
       canvas.drawLine(at(1, v), at(lastDay, v), grid);
-      label(fmtTemp(v), Offset(0, at(1, v).dy - 7));
+      label(l.temp(v), Offset(0, at(1, v).dy - 7));
     }
     for (var d = 1; d <= lastDay; d += 7) {
       label('$d', Offset(at(d, lo).dx, size.height - 14), center: true);

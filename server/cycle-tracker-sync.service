@@ -1,0 +1,28 @@
+[Unit]
+Description=Cycle Tracker home server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cycle-tracker-sync
+Group=cycle-tracker-sync
+ExecStart=/usr/bin/python3 /opt/cycle-tracker-sync/cycle_tracker_sync.py serve --data /var/lib/cycle-tracker-sync
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/cycle-tracker-sync
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

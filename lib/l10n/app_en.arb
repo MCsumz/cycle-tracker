@@ -1,0 +1,435 @@
+{
+  "@@locale": "en",
+  "tabToday": "Today",
+  "tabCalendar": "Calendar",
+  "tabCycles": "Cycles",
+  "tabMore": "More",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "next": "Continue",
+  "days": "{n, plural, =1{1 day} other{{n} days}}",
+  "@days": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "greenDay": "Green day",
+  "redDay": "Red day",
+  "noStatement": "No statement",
+  "meaningConfirmed": "Infertile, confirmed by temperature",
+  "meaningCalendar": "Infertile according to the calendar",
+  "meaningRed": "Possibly fertile – only with protection",
+  "meaningNone": "Treat it like a red day",
+  "phaseMenstruation": "Menstruation",
+  "phaseFollicular": "Follicular phase",
+  "phaseFertile": "Fertile window",
+  "phaseOvulation": "Ovulation",
+  "phaseLuteal": "Luteal phase",
+  "reasonNoPeriod": "Before the first recorded period.",
+  "reasonSpecial": "Special situation is on (breastfeeding, after birth or hormones): no green days.",
+  "reasonTempConfirmed": "The temperature rise is confirmed, ovulation is over.",
+  "reasonLongerThanAll": "This cycle is longer than all before. Ovulation may have shifted.",
+  "reasonCalendarAfter": "By the calendar, ovulation is over. It was not measured.",
+  "reasonCalendarBefore": "Early cycle day, by the calendar still before the fertile window.",
+  "reasonStrictNoTemps": "Strict mode: green only after the temperature rise following ovulation is confirmed.",
+  "reasonWaiting": "The confirmed temperature rise is still missing. Until then it stays red.",
+  "reasonTooFew": "Not enough data yet: green days start after {n} complete cycles or with temperature readings.",
+  "@reasonTooFew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonOutside": "A cycle was shorter than {min} or longer than {max} days, so the calendar is not reliable.",
+  "@reasonOutside": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonVariable": "The cycles vary too much for the calendar. Green only with temperature readings.",
+  "reasonLateSign": "LH test or cervical mucus point to a later ovulation.",
+  "reasonEarlySign": "Cervical mucus or LH test show that the fertile time has already started.",
+  "reasonMaybeSpotting": "The last bleeding was less than 21 days ago. This may be bleeding between periods.",
+  "reasonPossible": "Pregnancy is possible during this time.",
+  "reasonTooFar": "Too far in the future for a statement.",
+  "reasonForecastVariable": "Forecast: depending on when the next period starts, this day may be fertile.",
+  "reasonForecastOverdue": "The period is overdue. The forecast returns once it is recorded.",
+  "reasonForecastGreen": "Forecast. Only valid if the next period comes as expected.",
+  "enterFirst": "Enter the first day of the last period.",
+  "cycleDay": "Cycle day",
+  "cycleDayPhase": "Cycle day {n} · {phase}",
+  "@cycleDayPhase": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPeriod": "Next period",
+  "ovulationMeasured": "Ovulation (measured)",
+  "ovulationEstimated": "Ovulation (estimated)",
+  "around": "around {date}",
+  "@around": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "periodLate": "{n, plural, =1{expected since yesterday} other{expected for {n} days}}",
+  "@periodLate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "periodToday": "expected today",
+  "periodIn": "{n, plural, =1{tomorrow} other{in {n} days}}, around {date}",
+  "@periodIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "todayDate": "Today, {date}",
+  "@todayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logToday": "Log today",
+  "periodStarted": "Period has started",
+  "periodEnded": "Period is over",
+  "firstBleedingDay": "First day of bleeding",
+  "lastBleedingDay": "Last day of bleeding",
+  "hintSpecial": "Special situation is on: there are no green days. Change it under “More”.",
+  "hintStrict": "Strict mode: green days need a basal thermometer. Measure every morning before getting up and log it here.",
+  "hintTooFew": "Learning: {n} of {total} cycles. Until then there are green days only with a confirmed temperature rise. Tip: add earlier period starts in the calendar.",
+  "@hintTooFew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hintLearning": "Learning: {n} of {total} cycles. Until then more days are red to be safe.",
+  "@hintLearning": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hintLongHigh": "The temperature has been high for 18 days or more. A pregnancy test makes sense.",
+  "hintOverdue": "This cycle is longer than all before. If the period has already come, add it. Otherwise a pregnancy test makes sense.",
+  "hintSpread": "The cycles vary by {n} days. That is a lot for the calendar alone. Measuring temperature is clearly better here.",
+  "@hintSpread": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hintOutside": "A recorded cycle is shorter than {min} or longer than {max} days. Is a period missing? Then add it in the calendar.",
+  "@hintOutside": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "period": "Period",
+  "periodExpected": "Period expected",
+  "legendGreen": "infertile",
+  "legendRed": "possibly fertile",
+  "legendForecast": "light = forecast",
+  "legendNone": "no statement",
+  "legendMeasured": "measured",
+  "sex": "Sex",
+  "reallyNewTitle": "Really a new period?",
+  "reallyNewText": "{n, plural, =1{The nearest recorded start is only 1 day away.} other{The nearest recorded start is only {n} days away.}} This is more likely bleeding between periods, for example around ovulation, right in the fertile time. Better log spotting only as bleeding on that day.",
+  "@reallyNewText": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "enterAnyway": "Enter anyway",
+  "forecastTitle": "{title} (forecast)",
+  "@forecastTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "periodStarts": "Period starts",
+  "deletePeriodTitle": "Delete period?",
+  "deletePeriodText": "The entry of {date} will be removed.",
+  "@deletePeriodText": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "temperature": "Basal temperature",
+  "temperatureSub": "In the morning before getting up, improves the result the most",
+  "temperatureHint": "e.g. {value}",
+  "@temperatureHint": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "temperatureInvalid": "Value between 34 and 42 °C",
+  "disturbed": "Reading disturbed",
+  "disturbedSub": "Ill, alcohol, short or bad sleep, different time",
+  "mucus": "Cervical mucus",
+  "mucusSub": "Clear and stretchy means ovulation is near",
+  "mucusUnknown": "Not observed",
+  "mucusDry": "Dry / nothing",
+  "mucusCreamy": "Moist / creamy",
+  "mucusEggwhite": "Clear / stretchy / watery",
+  "lh": "Ovulation test (LH)",
+  "lhSub": "Urine test strip",
+  "lhNone": "No test",
+  "lhNegative": "Negative",
+  "lhPositive": "Positive",
+  "bleeding": "Bleeding",
+  "bleedingNone": "None",
+  "bleedingSpotting": "Spotting",
+  "bleedingLight": "Light",
+  "bleedingMedium": "Medium",
+  "bleedingHeavy": "Heavy",
+  "pain": "Pain",
+  "painNone": "None",
+  "painLight": "Mild",
+  "painMedium": "Medium",
+  "painStrong": "Strong",
+  "sexNone": "None",
+  "sexProtected": "Protected",
+  "sexUnprotected": "Unprotected",
+  "morningAfter": "Unprotected on a red day: the morning-after pill works better the sooner it is taken, up to 3 or 5 days later depending on the active ingredient. A pharmacy can advise.",
+  "note": "Note",
+  "evaluation": "Evaluation",
+  "typical": "Typical",
+  "shortest": "Shortest",
+  "longest": "Longest",
+  "learned": "Learning complete. Based on the last {n} cycles (at most 12).",
+  "@learned": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learning": "Learning: {n} of {total} cycles.",
+  "@learning": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarRed": "Red by calendar: cycle day {from} to {to}.",
+  "@calendarRed": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "strictActive": "Strict mode: green only by temperature.",
+  "chartTitle": "Temperature in this cycle",
+  "chartEmpty": "No curve yet. Measure every morning with a basal thermometer (two decimals) and log it.",
+  "riseConfirmed": "Rise confirmed on cycle day {n}.",
+  "@riseConfirmed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "riseMissing": "No confirmed rise yet.",
+  "history": "History",
+  "historyEmpty": "No period recorded yet.",
+  "since": "from {date}",
+  "@since": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "running": "running, day {n}",
+  "@running": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rowBleeding": "{n, plural, =1{bleeding 1 day} other{bleeding {n} days}}",
+  "@rowBleeding": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rowOvulation": "ovulation measured around day {n}",
+  "@rowOvulation": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rowOdd": "unusual length, is an entry missing?",
+  "fact1Title": "More days are red than you might think",
+  "fact1Text": "About 6 days per cycle are fertile: sperm survive up to 5 days, the egg about half a day to a day. Nobody knows the exact day in advance, so there has to be a margin before and after it.",
+  "fact2Title": "The calendar alone is not very safe",
+  "fact2Text": "With a comparable calendar method (Standard Days), about 13 of 100 women get pregnant in the first year of typical use. Even with perfect use it is about 5.",
+  "fact3Title": "Temperature makes the difference",
+  "fact3Text": "With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. That is why strict mode is on from the start: green only after a confirmed temperature rise. Without a thermometer every day stays red.",
+  "fact4Title": "When the rules do not apply",
+  "fact4Text": "Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.",
+  "fact5Title": "No warranty",
+  "fact5Text": "This app is a private tool, not a tested medical device. It does not guarantee contraception and does not protect against infections. On red days and when in doubt, use protection.",
+  "language": "Language",
+  "languageSystem": "As on the phone",
+  "goodToKnow": "Good to know",
+  "strictTitle": "Strict mode",
+  "strictSub": "Green only after a confirmed temperature rise, never by the calendar alone.",
+  "strictOffTitle": "Turn off strict mode?",
+  "strictOffText": "Days will then also turn green by the calendar alone. That is clearly less safe: with comparable calendar methods about 13 of 100 women get pregnant per year.",
+  "turnOff": "Turn off",
+  "specialTitle": "Special situation",
+  "specialSub": "Breastfeeding, recently pregnant, hormonal contraception now or recently stopped, menopause. Everything stays red until cycles are regular again.",
+  "twoPhones": "Two phones",
+  "twoPhonesText": "Entries from both phones are merged. If the same thing was changed on both, the newer change wins.",
+  "homeSync": "Automatic at home",
+  "showQr": "Show data as QR code",
+  "scanQr": "Scan QR code",
+  "backup": "Backup",
+  "backupText": "The text contains all entries, unencrypted. Only send it to yourself.",
+  "shareData": "Share as text",
+  "shareSubject": "Cycle Tracker data",
+  "pasteData": "Paste text",
+  "fromClipboard": "From clipboard",
+  "merge": "Merge",
+  "replace": "Replace",
+  "replaceTitle": "Replace all data?",
+  "replaceText": "All entries become as in the pasted text. This also applies to a connected second phone.",
+  "dataTaken": "Data taken over.",
+  "dataSame": "Everything was already up to date.",
+  "dataInvalid": "This is not Cycle Tracker data.",
+  "deleteAll": "Delete all data",
+  "deleteAllTitle": "Delete all data?",
+  "deleteAllText": "All entries on this phone are deleted for good and the connection to the home server is removed. The other phone and the server keep their data.",
+  "qrHint": "On the other phone: More > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.",
+  "qrPart": "Code {i} of {n}",
+  "@qrPart": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scanHint": "Point the camera at the code on the other phone.",
+  "scanProgress": "{done} of {n} parts",
+  "@scanProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scanFailed": "That did not work. Please scan again.",
+  "cameraFailed": "No access to the camera. Allow it for Cycle Tracker in the phone settings.",
+  "connected": "Connected to the home server.",
+  "syncIntro": "Both phones stay the same automatically as long as they are in the home Wi-Fi. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, the server cannot read it.",
+  "syncScan": "Scan connection code of the other phone",
+  "syncOrEnter": "Or enter it for the first phone:",
+  "syncAddress": "Server address",
+  "syncAddressInvalid": "This is not a valid address",
+  "syncPassphrase": "Passphrase",
+  "syncPassphraseShort": "At least 8 characters",
+  "syncConnect": "Connect",
+  "syncNow": "Sync now",
+  "syncShowCode": "Connect the second phone",
+  "syncCodeHint": "On the other phone: More > Scan QR code. The code contains the key to all data, do not send it to anyone.",
+  "syncDisconnect": "Disconnect",
+  "syncDisconnectText": "This phone then keeps its data but no longer syncs.",
+  "syncRunning": "Syncing …",
+  "syncOk": "Synced at {time}",
+  "@syncOk": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNever": "Not synced yet",
+  "syncUnreachable": "Home server not reachable",
+  "syncWrongPassphrase": "The server rejects the passphrase",
+  "syncUnreadable": "The data on the server cannot be read",
+  "syncProtocol": "There is no Cycle Tracker server at this address",
+  "syncConflict": "The other phone is syncing right now, trying again",
+  "introText": "Green means infertile, red means: pregnancy is possible.",
+  "introCheck": "I have read this. I understand that the app does not guarantee safe contraception.",
+  "pastPeriods": "Past periods",
+  "pastPeriodsText": "Enter the first day of bleeding of the last periods, as many as you know for sure. The more, the better the forecast. Please do not guess: wrong data is worse than none.",
+  "fromOtherPhone": "Take over from the other phone",
+  "remove": "Remove",
+  "firstDayOfPeriod": "First day of a period",
+  "addLastPeriod": "Add last period",
+  "addEarlierPeriod": "Add earlier period",
+  "enterLater": "Enter later",
+  "letsGo": "Let’s go"
+}

@@ -2,37 +2,62 @@
 
 # Cycle Tracker
 
-Zykluskalender mit roten und grünen Tagen für Android und iOS.<br clear="left">
+Cycle calendar with red and green days for Android and iOS, in English, German and Hungarian.<br clear="left">
 
-**Rot** heißt: Eine Schwangerschaft ist möglich, nur geschützt. **Grün** heißt: nach den Regeln unfruchtbar.
+**Red** means pregnancy is possible, only with protection. **Green** means infertile according to the rules.
 
 <p>
-<img src="docs/screens/heute-gruen.png" width="200" alt="Heute">
-<img src="docs/screens/kalender.png" width="200" alt="Kalender">
-<img src="docs/screens/zyklen.png" width="200" alt="Zyklen">
-<img src="docs/screens/tag.png" width="200" alt="Tag eintragen">
+<img src="docs/screens/today-green.png" width="200" alt="Today">
+<img src="docs/screens/calendar.png" width="200" alt="Calendar">
+<img src="docs/screens/cycles.png" width="200" alt="Cycles">
+<img src="docs/screens/day.png" width="200" alt="Log a day">
 </p>
 
-> **Ohne Gewähr.** Privates Hilfsmittel, kein Medizinprodukt, keine Garantie gegen eine Schwangerschaft. Nicht geeignet in der Stillzeit, nach einer Geburt, nach dem Absetzen von Hormonen und in den Wechseljahren.
+> **No warranty.** A private tool, not a medical device, no guarantee against pregnancy. Not suitable while breastfeeding, after a birth, after stopping hormones or during menopause.
 
-## Was sie kann
+## Features
 
-- Tagesfarbe, Zyklusring und Kalender mit Periode, Eisprung und Prognose
-- Lernt aus den eigenen Zykluslängen, im Zweifel immer rot
-- Wertet Basaltemperatur, Zervixschleim und LH-Teststreifen aus
-- Blutung, Schmerzen, Sex und Notizen zum Mitschreiben
-- Kein Konto, kein Server, keine Internet-Berechtigung. Übertragung aufs zweite Handy über „Daten teilen“
+- Color of the day, cycle ring and calendar with period, ovulation and forecast
+- Strict mode, on by default: green only after a confirmed rise in basal temperature
+- Learns from your own cycle lengths, always red when in doubt
+- Evaluates basal temperature, cervical mucus and LH test strips
+- Bleeding, pain, sex and notes for your records
+- Two phones, Android and iPhone mixed: automatic sync at home or transfer by QR code
+- No account, no cloud, no tracking
 
-Wie gerechnet wird und wie gut das ist: [docs/METHODE.md](docs/METHODE.md)
+How it calculates and how good that is: [docs/METHOD.md](docs/METHOD.md)
 
-## Installieren
+## Install
 
-Unter [Releases](../../releases/latest):
+From [Releases](../../releases/latest):
 
-- **Android:** APK herunterladen und öffnen, „Installation aus unbekannter Quelle“ erlauben.
-- **iOS:** Die IPA ist unsigniert und muss mit AltStore, Sideloadly o. Ä. über eine eigene Apple-ID installiert werden.
+- **Android:** download and open the APK, allow installation from unknown sources.
+- **iOS:** the IPA is unsigned and has to be installed with your own Apple ID, for example with AltStore or Sideloadly.
 
-## Bauen
+## Two phones
+
+**By QR code, no network needed:** on one phone *More > Show data as QR code*, on the other *More > Scan QR code*. Then the other way round. Longer histories are shown as a sequence of codes, just keep the camera on them.
+
+**Automatically at home:** a small server on a computer at home (Linux with systemd, Python 3.8 or later) keeps both phones the same while they are in the home network and the app is open.
+
+```bash
+git clone https://github.com/MCsumz/cycle-tracker.git
+cd cycle-tracker/server
+sudo sh install.sh
+```
+
+It asks for a passphrase and prints the address. Enter both on the first phone under *More > Automatic at home*. Then tap *Connect the second phone* and scan the code with the other one.
+
+- Data is encrypted on the phone (AES-256-GCM). The server stores only ciphertext and never sees the key.
+- It uses port 47475. Do not open it to the internet.
+- Changes are merged per entry, the newer one wins. Both phones need the correct time.
+- Forgot the passphrase? Delete everything in `/var/lib/cycle-tracker-sync` on the server, run `install.sh` again and reconnect both phones. The data is still on the phones.
+
+## Privacy
+
+Everything is stored on the phone. The app only connects to the home server you enter. Android's cloud backup is turned off for the app, so keep your own backup with *More > Share as text* or a second phone.
+
+## Build
 
 ```bash
 source tool/env.sh
@@ -41,6 +66,6 @@ flutter build apk --release --target-platform android-arm,android-arm64
 flutter build ios --release --no-codesign
 ```
 
-`android/key.properties` und der Schlüssel liegen nicht im Repository. Updates lassen sich nur mit demselben Schlüssel über die alte Version installieren. Vor jedem Release die Nummer hinter dem `+` in `pubspec.yaml` erhöhen.
+The sync tests start the real server and need `python3`. `android/key.properties` and the signing key are not in the repository. Updates only install over the old version if signed with the same key. Raise the number after the `+` in `pubspec.yaml` before each release.
 
-Bildschirmfotos neu erzeugen: `flutter test --update-goldens tool/screens_test.dart`
+Texts are in `lib/l10n/*.arb`. Recreate the screenshots with `flutter test --update-goldens tool/screens_test.dart`.

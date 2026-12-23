@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import '../engine.dart';
 import '../models.dart';
 import '../store.dart';
+import '../sync/home_sync.dart';
 import '../ui.dart';
 import '../widgets/cycle_ring.dart';
 import 'day_sheet.dart';
+import 'sync_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.store});
+  const HomeScreen({super.key, required this.store, required this.sync});
   final Store store;
+  final HomeSync sync;
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +21,9 @@ class HomeScreen extends StatelessWidget {
     final next = e.nextPeriod;
     final c = e.current;
     final text = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    final l = context.l;
+    return SyncList(
+      sync: sync,
       children: [
         _StatusCard(info: info),
         const SizedBox(height: 12),
@@ -31,15 +35,13 @@ class HomeScreen extends StatelessWidget {
                 child: CycleRing(
                   engine: e,
                   child: c == null
-                      ? const Text(
-                          'Trag den ersten Tag der letzten Periode ein.',
-                          textAlign: TextAlign.center)
+                      ? Text(l.enterFirst, textAlign: TextAlign.center)
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('Zyklustag', style: text.labelLarge),
+                            Text(l.cycleDay, style: text.labelLarge),
                             Text('${info.cycleDay}', style: text.displayMedium),
-                            Text(info.phase!.label,
+                            Text(l.phase(info.phase!),
                                 style: text.titleMedium,
                                 textAlign: TextAlign.center),
                           ],
@@ -51,16 +53,16 @@ class HomeScreen extends StatelessWidget {
                 _Fact(
                   icon: Icons.water_drop,
                   color: AppColors.of(context).red,
-                  label: 'Nächste Periode',
-                  value: _nextText(e, next!, store.today),
+                  label: l.nextPeriod,
+                  value: _nextText(l, next!, store.today),
                 ),
                 _Fact(
                   icon: Icons.egg,
                   color: AppColors.of(context).egg,
                   label: c.shift != null
-                      ? 'Eisprung (gemessen)'
-                      : 'Eisprung (geschätzt)',
-                  value: 'um ${fmtDay(addDays(c.start, c.ovulationDay - 1))}',
+                      ? l.ovulationMeasured
+                      : l.ovulationEstimated,
+                  value: l.around(l.day(addDays(c.start, c.ovulationDay - 1))),
                 ),
               ],
             ],
@@ -74,58 +76,41 @@ class HomeScreen extends StatelessWidget {
               OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
           onPressed: () => showDaySheet(context, store, store.today),
           icon: const Icon(Icons.edit_note),
-          label: const Text('Heute eintragen'),
+          label: Text(l.logToday),
         ),
-        for (final h in _hints(e)) ...[const SizedBox(height: 12), h],
+        for (final h in _hints(e, l)) ...[const SizedBox(height: 12), h],
       ],
     );
   }
 
-  static String _nextText(CycleEngine e, DateTime next, DateTime today) {
+  static String _nextText(AppLocalizations l, DateTime next, DateTime today) {
     final d = daysBetween(today, next);
-    if (d < 0) return 'seit ${d == -1 ? '1 Tag' : '${-d} Tagen'} erwartet';
-    if (d == 0) return 'heute erwartet';
-    return 'in ${d == 1 ? '1 Tag' : '$d Tagen'}, um ${fmtDay(next)}';
+    if (d < 0) return l.periodLate(-d);
+    return d == 0 ? l.periodToday : l.periodIn(d, l.day(next));
   }
 
-  static List<Widget> _hints(CycleEngine e) {
+  static List<Widget> _hints(CycleEngine e, AppLocalizations l) {
     final s = e.stats;
+    final calendar = !e.data.strictMode && !e.data.specialSituation;
     return [
       if (e.data.specialSituation)
-        const Hint('Besondere Situation ist aktiv: Es gibt keine grünen Tage. '
-            'Ändern unter „Mehr“.')
-      else if (!s.enough)
-        Hint(
-          'Lernphase: ${s.count} von $minCycles Zyklen. Vorher gibt es grüne '
-          'Tage nur mit bestätigtem Temperaturanstieg. Tipp: Frühere '
-          'Periodenbeginne im Kalender nachtragen.',
-          icon: Icons.school_outlined,
-        )
-      else if (s.learning)
-        Hint(
-          'Lernphase: ${s.count} von $learnedCycles Zyklen. Bis dahin sind '
-          'zur Sicherheit mehr Tage rot.',
-          icon: Icons.school_outlined,
-        ),
+        Hint(l.hintSpecial)
+      else if (e.data.strictMode && !(e.current?.tempMode ?? false))
+        Hint(l.hintStrict, icon: Icons.thermostat)
+      else if (calendar && !s.enough)
+        Hint(l.hintTooFew(s.count, minCycles), icon: Icons.school_outlined)
+      else if (calendar && s.learning)
+        Hint(l.hintLearning(s.count, learnedCycles),
+            icon: Icons.school_outlined),
       if (e.longHighPhase)
-        const Hint('Die Temperatur ist seit 18 Tagen oder länger hoch. '
-            'Ein Schwangerschaftstest ist sinnvoll.')
+        Hint(l.hintLongHigh)
       else if (e.overdue)
-        const Hint('Der Zyklus ist länger als alle bisherigen. Falls die '
-            'Periode schon da war, trag sie nach. Sonst ist ein '
-            'Schwangerschaftstest sinnvoll.'),
-      if (!e.data.specialSituation && s.enough && s.spread > 7)
-        Hint(
-          'Die Zyklen schwanken um ${s.spread} Tage. Für den Kalender allein '
-          'ist das viel. Die Temperaturmessung ist hier klar besser.',
-          icon: Icons.warning_amber_rounded,
-        ),
-      if (!e.data.specialSituation && s.excluded >= 2)
-        const Hint(
-          'Mehrere Abstände sind ungewöhnlich lang oder kurz. Fehlt eine '
-          'Periode? Dann im Kalender nachtragen.',
-          icon: Icons.warning_amber_rounded,
-        ),
+        Hint(l.hintOverdue),
+      if (calendar && s.enough && s.spread > 7)
+        Hint(l.hintSpread(s.spread), icon: Icons.warning_amber_rounded),
+      if (s.outside > 0)
+        Hint(l.hintOutside(minLength, maxLength),
+            icon: Icons.warning_amber_rounded),
     ];
   }
 }
@@ -136,6 +121,7 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final colors = AppColors.of(context);
     final none = info.color == DayColor.none;
     final bg = none
@@ -157,17 +143,16 @@ class _StatusCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Heute, ${fmtDay(info.date)}',
+                Text(l.todayDate(l.day(info.date)),
                     style: text.labelLarge?.copyWith(color: fg)),
-                Text(colorTitle(info.color),
+                Text(l.colorTitle(info.color),
                     style: text.headlineMedium
                         ?.copyWith(color: fg, fontWeight: FontWeight.w700)),
-                Text(colorMeaning(info),
+                Text(l.colorMeaning(info),
                     style: text.titleSmall?.copyWith(color: fg)),
-                if (info.reason.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(info.reason, style: text.bodySmall?.copyWith(color: fg)),
-                ],
+                const SizedBox(height: 6),
+                Text(l.reason(info.reason),
+                    style: text.bodySmall?.copyWith(color: fg)),
               ],
             ),
           ),
@@ -224,14 +209,14 @@ class _PeriodButton extends StatelessWidget {
         style: style,
         onPressed: () => endPeriod(context, store, p),
         icon: const Icon(Icons.water_drop_outlined),
-        label: const Text('Periode ist zu Ende'),
+        label: Text(context.l.periodEnded),
       );
     }
     return FilledButton.icon(
       style: style,
       onPressed: () => startPeriod(context, store),
       icon: const Icon(Icons.water_drop),
-      label: const Text('Periode hat begonnen'),
+      label: Text(context.l.periodStarted),
     );
   }
 }
@@ -240,7 +225,7 @@ class _PeriodButton extends StatelessWidget {
 Future<void> startPeriod(BuildContext context, Store store) async {
   final picked = await showDatePicker(
     context: context,
-    helpText: 'Erster Blutungstag',
+    helpText: context.l.firstBleedingDay,
     initialDate: DateTime(store.today.year, store.today.month, store.today.day),
     firstDate: DateTime(store.today.year - 2),
     lastDate: DateTime(store.today.year, store.today.month, store.today.day),
@@ -252,7 +237,7 @@ Future<void> startPeriod(BuildContext context, Store store) async {
 Future<void> endPeriod(BuildContext context, Store store, Period p) async {
   final picked = await showDatePicker(
     context: context,
-    helpText: 'Letzter Blutungstag',
+    helpText: context.l.lastBleedingDay,
     initialDate: DateTime(store.today.year, store.today.month, store.today.day),
     firstDate: DateTime(p.start.year, p.start.month, p.start.day),
     lastDate: DateTime(store.today.year, store.today.month, store.today.day),

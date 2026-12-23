@@ -2,79 +2,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../doc.dart';
 import '../store.dart';
+import '../sync/home_sync.dart';
 import '../ui.dart';
+import 'qr_screens.dart';
+import 'sync_screen.dart';
 
-const facts = [
-  (
-    Icons.calendar_month,
-    'Rot sind mehr Tage, als man denkt',
-    'Fruchtbar sind rund 6 Tage pro Zyklus: Spermien überleben bis zu 5 Tage, '
-        'die Eizelle etwa einen halben bis einen Tag. Weil der Kalender den Eisprung nur '
-        'schätzt, braucht es davor und danach Reserve. Ohne Messung sind '
-        'deshalb etwa 12 bis 18 Tage rot.'
-  ),
-  (
-    Icons.percent,
-    'Der Kalender allein ist nicht sehr sicher',
-    'Bei einer vergleichbaren Kalendermethode (Standard Days) werden im '
-        'Alltag etwa 13 von 100 Frauen im ersten Jahr schwanger. Auch bei '
-        'fehlerfreier Anwendung sind es rund 5.'
-  ),
-  (
-    Icons.thermostat,
-    'Temperatur macht den Unterschied',
-    'Mit täglicher Basaltemperatur und Zervixschleim, nach festen Regeln '
-        'gelernt (Sensiplan), sind es im Alltag unter 2 von 100. Mit '
-        'bestätigtem Temperaturanstieg gibt die App früher frei und muss den '
-        'Eisprung nicht schätzen.'
-  ),
-  (
-    Icons.block,
-    'Wann die Regeln nicht gelten',
-    'Stillzeit, nach einer Geburt oder Fehlgeburt, nach Absetzen von Pille '
-        'oder Hormonspirale, Wechseljahre, stark schwankende Zyklen, manche '
-        'Medikamente und Erkrankungen.'
-  ),
-  (
-    Icons.health_and_safety_outlined,
-    'Ohne Gewähr',
-    'Diese App ist ein privates Hilfsmittel und kein geprüftes '
-        'Medizinprodukt. Sie garantiert keine Verhütung und schützt nicht vor '
-        'Infektionen. An roten Tagen und im Zweifel verhüten.'
-  ),
-];
+const appVersion = '0.2.0';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          for (final (icon, title, text) in facts)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, color: Theme.of(context).colorScheme.primary),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w700)),
-                        Text(text),
-                      ],
-                    ),
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(
+      children: [
+        for (final (icon, title, text) in [
+          (Icons.calendar_month, l.fact1Title, l.fact1Text),
+          (Icons.percent, l.fact2Title, l.fact2Text),
+          (Icons.thermostat, l.fact3Title, l.fact3Text),
+          (Icons.block, l.fact4Title, l.fact4Text),
+          (Icons.health_and_safety_outlined, l.fact5Title, l.fact5Text),
+        ])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(text),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-        ],
-      );
+          ),
+      ],
+    );
+  }
 }
 
 class SpecialSwitch extends StatelessWidget {
@@ -84,112 +58,172 @@ class SpecialSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Besondere Situation'),
-        subtitle: const Text(
-            'Stillzeit, kürzlich schwanger, hormonelle Verhütung aktuell oder '
-            'vor Kurzem abgesetzt, Wechseljahre. Dann bleibt alles rot, bis '
-            'wieder regelmäßige Zyklen da sind.'),
+        title: Text(context.l.specialTitle),
+        subtitle: Text(context.l.specialSub),
         value: store.data.specialSituation,
         onChanged: store.setSpecialSituation,
       );
 }
 
-class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key, required this.store});
+class LanguagePicker extends StatelessWidget {
+  const LanguagePicker({super.key, required this.store});
   final Store store;
 
   @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+  Widget build(BuildContext context) => Row(
         children: [
-          Section(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: SpecialSwitch(store: store)),
-          const SizedBox(height: 12),
-          Section(
-            title: 'Daten',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                    'Die App schickt nichts ins Internet: kein Konto, kein '
-                    'Server. Für das zweite Handy: hier teilen, dort den '
-                    'Text einfügen. Der Text enthält alle Einträge.'),
-                const SizedBox(height: 10),
-                FilledButton.tonalIcon(
-                  onPressed: () => _export(context),
-                  icon: const Icon(Icons.ios_share),
-                  label: const Text('Daten teilen / sichern'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => _import(context),
-                  icon: const Icon(Icons.download),
-                  label: const Text('Daten einfügen'),
-                ),
-                TextButton.icon(
-                  onPressed: () async {
-                    if (await confirm(context, 'Alle Daten löschen?',
-                        'Alle Perioden und Einträge werden endgültig gelöscht.',
-                        yes: 'Löschen')) {
-                      await store.deleteAll();
-                    }
-                  },
-                  icon: const Icon(Icons.delete_outline),
-                  label: const Text('Alle Daten löschen'),
-                ),
-              ],
-            ),
+          const Icon(Icons.language),
+          const SizedBox(width: 14),
+          Expanded(child: Text(context.l.language)),
+          DropdownButton<String>(
+            value: store.language ?? '',
+            underline: const SizedBox.shrink(),
+            onChanged: (v) => store.setLanguage(v!.isEmpty ? null : v),
+            items: [
+              DropdownMenuItem(
+                  value: '', child: Text(context.l.languageSystem)),
+              const DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+              const DropdownMenuItem(value: 'en', child: Text('English')),
+              const DropdownMenuItem(value: 'hu', child: Text('Magyar')),
+            ],
           ),
-          const SizedBox(height: 12),
-          const Section(title: 'Gut zu wissen', child: FactList()),
-          const SizedBox(height: 16),
-          Text('Cycle Tracker 0.1.0',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall),
         ],
       );
+}
+
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key, required this.store, required this.sync});
+  final Store store;
+  final HomeSync sync;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    void open(Widget screen) => Navigator.push(
+        context, MaterialPageRoute<void>(builder: (_) => screen));
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        Section(
+          title: l.twoPhones,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.twoPhonesText),
+              const SizedBox(height: 10),
+              FilledButton.tonalIcon(
+                onPressed: () => open(SyncScreen(store: store, sync: sync)),
+                icon: const Icon(Icons.sync),
+                label: Text(l.homeSync),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => open(ShowQrScreen(store: store)),
+                icon: const Icon(Icons.qr_code),
+                label: Text(l.showQr),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => scanQr(context, store, sync),
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(l.scanQr),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Section(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.strictTitle),
+                subtitle: Text(l.strictSub),
+                value: store.data.strictMode,
+                onChanged: (on) async {
+                  if (on ||
+                      await confirm(context, l.strictOffTitle, l.strictOffText,
+                          yes: l.turnOff)) {
+                    await store.setStrictMode(on);
+                  }
+                },
+              ),
+              const Divider(),
+              SpecialSwitch(store: store),
+              const Divider(),
+              LanguagePicker(store: store),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Section(
+          title: l.backup,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.backupText),
+              const SizedBox(height: 10),
+              Builder(
+                builder: (context) => OutlinedButton.icon(
+                  onPressed: () => _export(context),
+                  icon: const Icon(Icons.ios_share),
+                  label: Text(l.shareData),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => ImportDialog(store: store),
+                ),
+                icon: const Icon(Icons.content_paste),
+                label: Text(l.pasteData),
+              ),
+              TextButton.icon(
+                onPressed: () async {
+                  if (await confirm(context, l.deleteAllTitle, l.deleteAllText,
+                      yes: l.delete)) {
+                    // Erst trennen, sonst holt der Abgleich alles zurück.
+                    await sync.disconnect();
+                    await store.deleteAll();
+                  }
+                },
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l.deleteAll),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Section(title: l.goodToKnow, child: const FactList()),
+        const SizedBox(height: 16),
+        Text('Cycle Tracker $appVersion',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
 
   Future<void> _export(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(ShareParams(
-      text: store.export(),
-      subject: 'Cycle Tracker Daten',
+      text: store.doc.encodeCompact(),
+      subject: context.l.shareSubject,
       sharePositionOrigin:
           box == null ? null : box.localToGlobal(Offset.zero) & box.size,
     ));
   }
-
-  Future<void> _import(BuildContext context) async {
-    final text = await showDialog<String>(
-        context: context, builder: (_) => const _ImportDialog());
-    if (text == null || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    if (store.data.periods.isNotEmpty || store.data.logs.isNotEmpty) {
-      final ok = await confirm(context, 'Daten ersetzen?',
-          'Die Einträge auf diesem Gerät werden durch die eingefügten ersetzt.',
-          yes: 'Ersetzen');
-      if (!ok) return;
-    }
-    try {
-      await store.import(text);
-      messenger
-          .showSnackBar(const SnackBar(content: Text('Daten übernommen.')));
-    } on FormatException {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Das sind keine Daten aus dem Cycle Tracker.')));
-    }
-  }
 }
 
-class _ImportDialog extends StatefulWidget {
-  const _ImportDialog();
+class ImportDialog extends StatefulWidget {
+  const ImportDialog({super.key, required this.store});
+  final Store store;
 
   @override
-  State<_ImportDialog> createState() => _ImportDialogState();
+  State<ImportDialog> createState() => _ImportDialogState();
 }
 
-class _ImportDialogState extends State<_ImportDialog> {
+class _ImportDialogState extends State<ImportDialog> {
   final _text = TextEditingController();
+  bool _invalid = false;
 
   @override
   void dispose() {
@@ -197,32 +231,61 @@ class _ImportDialogState extends State<_ImportDialog> {
     super.dispose();
   }
 
+  Future<void> _apply({required bool replace}) async {
+    final l = context.l;
+    final messenger = ScaffoldMessenger.of(context);
+    final Doc doc;
+    try {
+      doc = Doc.parse(_text.text);
+    } on FormatException {
+      setState(() => _invalid = true);
+      return;
+    }
+    if (replace) {
+      if (!await confirm(context, l.replaceTitle, l.replaceText,
+          yes: l.replace)) {
+        return;
+      }
+      await widget.store.restore(doc);
+    } else {
+      await widget.store.mergeIn(doc);
+    }
+    if (mounted) Navigator.pop(context);
+    messenger.showSnackBar(SnackBar(content: Text(l.dataTaken)));
+  }
+
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Daten einfügen'),
-        content: TextField(
-          controller: _text,
-          minLines: 3,
-          maxLines: 6,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
-              tooltip: 'Aus Zwischenablage',
-              icon: const Icon(Icons.content_paste),
-              onPressed: () async {
-                final d = await Clipboard.getData(Clipboard.kTextPlain);
-                if (d?.text != null) _text.text = d!.text!;
-              },
-            ),
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      title: Text(l.pasteData),
+      content: TextField(
+        controller: _text,
+        minLines: 3,
+        maxLines: 6,
+        onChanged: (_) => setState(() => _invalid = false),
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          errorText: _invalid ? l.dataInvalid : null,
+          errorMaxLines: 3,
+          suffixIcon: IconButton(
+            tooltip: l.fromClipboard,
+            icon: const Icon(Icons.content_paste),
+            onPressed: () async {
+              final d = await Clipboard.getData(Clipboard.kTextPlain);
+              if (d?.text != null) _text.text = d!.text!;
+            },
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Abbrechen')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, _text.text),
-              child: const Text('Übernehmen')),
-        ],
-      );
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        TextButton(
+            onPressed: () => _apply(replace: true), child: Text(l.replace)),
+        FilledButton(
+            onPressed: () => _apply(replace: false), child: Text(l.merge)),
+      ],
+    );
+  }
 }

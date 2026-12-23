@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cycle_tracker/main.dart';
 import 'package:cycle_tracker/models.dart';
 import 'package:cycle_tracker/store.dart';
+import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,11 +30,12 @@ Future<void> fonts() async {
   }
 }
 
-Future<Store> demo(int cycleDay, {bool temps = false}) async {
+Future<Store> demo(int cycleDay,
+    {bool temps = false, bool accepted = true, String language = 'en'}) async {
   // ignore: invalid_use_of_visible_for_testing_member
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(
+      {'accepted': accepted, 'language': language});
   final s = await Store.load(today: today);
-  s.data.accepted = true;
   var d = addDays(today, 1 - cycleDay);
   final lengths = [28, 29, 27, 28, 30, 28, 27, 29, 28, 28, 27, 29];
   final starts = [d];
@@ -74,7 +76,10 @@ void main() {
   setUpAll(fonts);
 
   Future<void> shot(WidgetTester t, Store s, String name,
-      {String? tab, bool dark = false, Future<void> Function()? act}) async {
+      {String? tab,
+      bool dark = false,
+      Future<void> Function()? act,
+      bool settle = true}) async {
     t.view.physicalSize = const Size(390 * 2, 844 * 2);
     t.view.devicePixelRatio = 2;
     t.platformDispatcher.platformBrightnessTestValue =
@@ -82,7 +87,7 @@ void main() {
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
     debugDisableShadows = false;
-    await t.pumpWidget(CycleTrackerApp(store: s));
+    await t.pumpWidget(CycleTrackerApp(store: s, sync: HomeSync(s)));
     await t.pumpAndSettle();
     if (tab != null) {
       await t.tap(find.text(tab));
@@ -94,38 +99,63 @@ void main() {
         await precacheImage((e.widget as Image).image, e);
       }
     });
-    await t.pumpAndSettle();
+    if (settle) await t.pumpAndSettle();
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('../docs/screens/$name.png'));
     debugDisableShadows = true;
   }
 
-  testWidgets('home rot', (t) async => shot(t, await demo(12), 'heute-rot'));
+  testWidgets('home rot', (t) async => shot(t, await demo(12), 'today-red'));
   testWidgets('home gruen',
-      (t) async => shot(t, await demo(18, temps: true), 'heute-gruen'));
+      (t) async => shot(t, await demo(18, temps: true), 'today-green'));
   testWidgets(
-      'kalender',
+      'calendar',
       (t) async =>
-          shot(t, await demo(18, temps: true), 'kalender', tab: 'Kalender'));
+          shot(t, await demo(18, temps: true), 'calendar', tab: 'Calendar'));
   testWidgets(
       'kalender dunkel',
-      (t) async => shot(t, await demo(12), 'kalender-dunkel',
-          tab: 'Kalender', dark: true));
+      (t) async => shot(t, await demo(12), 'calendar-dark',
+          tab: 'Calendar', dark: true));
   testWidgets(
-      'zyklen',
+      'cycles',
       (t) async =>
-          shot(t, await demo(18, temps: true), 'zyklen', tab: 'Zyklen'));
+          shot(t, await demo(18, temps: true), 'cycles', tab: 'Cycles'));
   testWidgets(
-      'mehr', (t) async => shot(t, await demo(12), 'mehr', tab: 'Mehr'));
+      'more', (t) async => shot(t, await demo(12), 'more', tab: 'More'));
   testWidgets('start', (t) async {
-    final s = await demo(12);
-    s.data.accepted = false;
+    final s = await demo(12, accepted: false);
     await shot(t, s, 'start');
   });
-  testWidgets('tag', (t) async {
+  testWidgets('day', (t) async {
     final s = await demo(12);
-    await shot(t, s, 'tag', tab: 'Kalender', act: () async {
+    await shot(t, s, 'day', tab: 'Calendar', act: () async {
       await t.tap(find.text('23'));
+      await t.pumpAndSettle();
+    });
+  });
+  for (final language in ['de', 'hu']) {
+    testWidgets('home $language', (t) async {
+      final s = await demo(18, temps: true, language: language);
+      await shot(t, s, 'today-green-$language');
+    });
+    testWidgets('kalender $language', (t) async {
+      final s = await demo(18, temps: true, language: language);
+      await shot(t, s, 'calendar-$language',
+          tab: language == 'de' ? 'Kalender' : 'Naptár');
+    });
+  }
+  testWidgets('qr', (t) async {
+    final s = await demo(18, temps: true);
+    await shot(t, s, 'qr', tab: 'More', act: () async {
+      await t.tap(find.text('Show data as QR code'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+    }, settle: false);
+  });
+  testWidgets('sync', (t) async {
+    final s = await demo(18, temps: true);
+    await shot(t, s, 'sync', tab: 'More', act: () async {
+      await t.tap(find.text('Automatic at home'));
       await t.pumpAndSettle();
     });
   });

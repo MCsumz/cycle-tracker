@@ -2,9 +2,13 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'engine.dart';
+import 'l10n/app_localizations.dart';
 import 'models.dart';
+
+export 'l10n/app_localizations.dart';
 
 const rose = Color(0xFFD92B5E);
 
@@ -56,18 +60,99 @@ ThemeData buildTheme(Brightness b) {
   );
 }
 
-const months = [
-  'Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', //
-  'September', 'Oktober', 'November', 'Dezember',
-];
-const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+extension ContextL10n on BuildContext {
+  AppLocalizations get l => AppLocalizations.of(this);
+}
 
-String fmtDay(DateTime d) =>
-    '${weekdays[d.weekday - 1]}, ${d.day}. ${months[d.month - 1]}';
-String fmtShort(DateTime d) => '${d.day}.${d.month}.${d.year}';
-String fmtTemp(int centi) =>
-    '${centi ~/ 100},${(centi % 100).toString().padLeft(2, '0')}';
-String fmtDays(int n) => n == 1 ? '1 Tag' : '$n Tage';
+/// Datum, Zahlen und Bezeichnungen in der gewählten Sprache.
+extension Format on AppLocalizations {
+  String get _locale =>
+      const {'de': 'de_AT', 'en': 'en_GB'}[localeName] ?? localeName;
+
+  String day(DateTime d) => DateFormat.MMMEd(_locale).format(d);
+  String shortDate(DateTime d) => DateFormat.yMd(_locale).format(d);
+  String month(DateTime d) => DateFormat.yMMMM(_locale).format(d);
+  String time(DateTime d) => DateFormat.Hm(_locale).format(d);
+
+  /// Montag bis Sonntag, abgekürzt.
+  List<String> get weekdays => [
+        for (var i = 0; i < 7; i++)
+          DateFormat('ccc', _locale).format(DateTime.utc(2024, 1, 1 + i)),
+      ];
+
+  String temp(int centi) => NumberFormat('0.00', _locale).format(centi / 100);
+
+  String colorTitle(DayColor c) => switch (c) {
+        DayColor.green => greenDay,
+        DayColor.red => redDay,
+        DayColor.none => noStatement,
+      };
+
+  String colorMeaning(DayInfo i) => switch (i.color) {
+        DayColor.green => i.confirmed ? meaningConfirmed : meaningCalendar,
+        DayColor.red => meaningRed,
+        DayColor.none => meaningNone,
+      };
+
+  String phase(Phase p) => switch (p) {
+        Phase.menstruation => phaseMenstruation,
+        Phase.follicular => phaseFollicular,
+        Phase.fertile => phaseFertile,
+        Phase.ovulation => phaseOvulation,
+        Phase.luteal => phaseLuteal,
+      };
+
+  String reason(Reason r) => switch (r) {
+        Reason.noPeriod => reasonNoPeriod,
+        Reason.special => reasonSpecial,
+        Reason.tempConfirmed => reasonTempConfirmed,
+        Reason.longerThanAll => reasonLongerThanAll,
+        Reason.calendarAfter => reasonCalendarAfter,
+        Reason.calendarBefore => reasonCalendarBefore,
+        Reason.strictNoTemps => reasonStrictNoTemps,
+        Reason.waiting => reasonWaiting,
+        Reason.tooFew => reasonTooFew(minCycles),
+        Reason.outside => reasonOutside(minLength, maxLength),
+        Reason.variable => reasonVariable,
+        Reason.lateSign => reasonLateSign,
+        Reason.earlySign => reasonEarlySign,
+        Reason.maybeSpotting => reasonMaybeSpotting,
+        Reason.possible => reasonPossible,
+        Reason.tooFar => reasonTooFar,
+        Reason.forecastVariable => reasonForecastVariable,
+        Reason.forecastOverdue => reasonForecastOverdue,
+        Reason.forecastGreen => reasonForecastGreen,
+      };
+
+  String bleedingLabel(Bleeding b) => switch (b) {
+        Bleeding.none => bleedingNone,
+        Bleeding.spotting => bleedingSpotting,
+        Bleeding.light => bleedingLight,
+        Bleeding.medium => bleedingMedium,
+        Bleeding.heavy => bleedingHeavy,
+      };
+
+  String painLabel(int p) => [painNone, painLight, painMedium, painStrong][p];
+
+  String mucusLabel(Mucus m) => switch (m) {
+        Mucus.unknown => mucusUnknown,
+        Mucus.dry => mucusDry,
+        Mucus.creamy => mucusCreamy,
+        Mucus.eggwhite => mucusEggwhite,
+      };
+
+  String lhLabel(LhTest t) => switch (t) {
+        LhTest.none => lhNone,
+        LhTest.negative => lhNegative,
+        LhTest.positive => lhPositive,
+      };
+
+  String sexLabel(Sex s) => switch (s) {
+        Sex.none => sexNone,
+        Sex.protected => sexProtected,
+        Sex.unprotected => sexUnprotected,
+      };
+}
 
 /// "36,52", "36.5" oder "36" als Hundertstel, null wenn unplausibel.
 int? parseTemp(String s) {
@@ -76,20 +161,6 @@ int? parseTemp(String s) {
   final centi = (v * 100).round();
   return centi >= 3400 && centi <= 4200 ? centi : null;
 }
-
-String colorTitle(DayColor c) => switch (c) {
-      DayColor.green => 'Grüner Tag',
-      DayColor.red => 'Roter Tag',
-      DayColor.none => 'Keine Aussage',
-    };
-
-String colorMeaning(DayInfo i) => switch (i.color) {
-      DayColor.green => i.confirmed
-          ? 'Unfruchtbar, per Temperatur bestätigt'
-          : 'Laut Kalender unfruchtbar',
-      DayColor.red => 'Fruchtbar möglich – nur geschützt',
-      DayColor.none => 'Wie einen roten Tag behandeln',
-    };
 
 IconData colorIcon(DayColor c) => switch (c) {
       DayColor.green => Icons.check_circle_rounded,
@@ -150,7 +221,7 @@ class Hint extends StatelessWidget {
 }
 
 Future<bool> confirm(BuildContext context, String title, String text,
-    {String yes = 'Ja', String no = 'Abbrechen'}) async {
+    {required String yes}) async {
   return await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
@@ -158,7 +229,8 @@ Future<bool> confirm(BuildContext context, String title, String text,
           content: Text(text),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(c, false), child: Text(no)),
+                onPressed: () => Navigator.pop(c, false),
+                child: Text(c.l.cancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(c, true), child: Text(yes)),
           ],
@@ -167,6 +239,4 @@ Future<bool> confirm(BuildContext context, String title, String text,
       false;
 }
 
-String painLabel(int p) => const ['Keine', 'Leicht', 'Mittel', 'Stark'][p];
 DateTime firstOfMonth(DateTime d) => DateTime.utc(d.year, d.month);
-DateTime dateFromPicker(DateTime d) => dayOf(d);

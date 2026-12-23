@@ -1,0 +1,762 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Hungarian (`hu`).
+class AppLocalizationsHu extends AppLocalizations {
+  AppLocalizationsHu([String locale = 'hu']) : super(locale);
+
+  @override
+  String get tabToday => 'Ma';
+
+  @override
+  String get tabCalendar => 'Naptár';
+
+  @override
+  String get tabCycles => 'Ciklusok';
+
+  @override
+  String get tabMore => 'Egyéb';
+
+  @override
+  String get cancel => 'Mégse';
+
+  @override
+  String get save => 'Mentés';
+
+  @override
+  String get delete => 'Törlés';
+
+  @override
+  String get next => 'Tovább';
+
+  @override
+  String days(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get greenDay => 'Zöld nap';
+
+  @override
+  String get redDay => 'Piros nap';
+
+  @override
+  String get noStatement => 'Nincs adat';
+
+  @override
+  String get meaningConfirmed => 'Nem termékeny, hőméréssel igazolva';
+
+  @override
+  String get meaningCalendar => 'A naptár szerint nem termékeny';
+
+  @override
+  String get meaningRed => 'Termékeny lehet – csak védekezéssel';
+
+  @override
+  String get meaningNone => 'Kezeld piros napként';
+
+  @override
+  String get phaseMenstruation => 'Menstruáció';
+
+  @override
+  String get phaseFollicular => 'Follikuláris fázis';
+
+  @override
+  String get phaseFertile => 'Termékeny időszak';
+
+  @override
+  String get phaseOvulation => 'Peteérés';
+
+  @override
+  String get phaseLuteal => 'Luteális fázis';
+
+  @override
+  String get reasonNoPeriod => 'Az első beírt menstruáció előtt.';
+
+  @override
+  String get reasonSpecial =>
+      'Különleges helyzet bekapcsolva (szoptatás, szülés vagy hormonok után): nincsenek zöld napok.';
+
+  @override
+  String get reasonTempConfirmed =>
+      'A hőmérséklet-emelkedés igazolt, a peteérés lezajlott.';
+
+  @override
+  String get reasonLongerThanAll =>
+      'Ez a ciklus hosszabb minden korábbinál. A peteérés eltolódhatott.';
+
+  @override
+  String get reasonCalendarAfter =>
+      'A naptár szerint a peteérés lezajlott. Méréssel nincs igazolva.';
+
+  @override
+  String get reasonCalendarBefore =>
+      'Korai ciklusnap, a naptár szerint még a termékeny időszak előtt.';
+
+  @override
+  String get reasonStrictNoTemps =>
+      'Szigorú mód: zöld csak akkor lesz, ha a peteérés utáni hőmérséklet-emelkedés igazolt.';
+
+  @override
+  String get reasonWaiting =>
+      'Még hiányzik az igazolt hőmérséklet-emelkedés. Addig piros marad.';
+
+  @override
+  String reasonTooFew(int n) {
+    return 'Még kevés az adat: zöld napok $n teljes ciklus után vagy hőméréssel lesznek.';
+  }
+
+  @override
+  String reasonOutside(int min, int max) {
+    return 'Egy ciklus $min napnál rövidebb vagy $max napnál hosszabb volt, ezért a naptár nem megbízható.';
+  }
+
+  @override
+  String get reasonVariable =>
+      'A ciklusok túlságosan ingadoznak a naptárhoz. Zöld csak hőméréssel lehet.';
+
+  @override
+  String get reasonLateSign =>
+      'Az LH-teszt vagy a méhnyaknyák későbbi peteérésre utal.';
+
+  @override
+  String get reasonEarlySign =>
+      'A méhnyaknyák vagy az LH-teszt szerint a termékeny idő már elkezdődött.';
+
+  @override
+  String get reasonMaybeSpotting =>
+      'Az előző vérzés óta 21 napnál kevesebb telt el. Ez köztes vérzés is lehet.';
+
+  @override
+  String get reasonPossible => 'Ebben az időszakban terhesség lehetséges.';
+
+  @override
+  String get reasonTooFar => 'Túl távoli nap, nem lehet megmondani.';
+
+  @override
+  String get reasonForecastVariable =>
+      'Előrejelzés: a következő menstruáció kezdetétől függően ez a nap termékeny lehet.';
+
+  @override
+  String get reasonForecastOverdue =>
+      'A menstruáció késik. Előrejelzés csak a beírása után lesz újra.';
+
+  @override
+  String get reasonForecastGreen =>
+      'Előrejelzés. Csak akkor érvényes, ha a következő menstruáció a várt időben jön.';
+
+  @override
+  String get enterFirst => 'Írd be az utolsó menstruáció első napját.';
+
+  @override
+  String get cycleDay => 'Ciklusnap';
+
+  @override
+  String cycleDayPhase(int n, String phase) {
+    return '$n. ciklusnap · $phase';
+  }
+
+  @override
+  String get nextPeriod => 'Következő menstruáció';
+
+  @override
+  String get ovulationMeasured => 'Peteérés (mért)';
+
+  @override
+  String get ovulationEstimated => 'Peteérés (becsült)';
+
+  @override
+  String around(String date) {
+    return 'kb. $date';
+  }
+
+  @override
+  String periodLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n napja esedékes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodToday => 'ma várható';
+
+  @override
+  String periodIn(int n, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n nap múlva',
+      one: 'holnap',
+    );
+    return '$_temp0, kb. $date';
+  }
+
+  @override
+  String todayDate(String date) {
+    return 'Ma, $date';
+  }
+
+  @override
+  String get logToday => 'Mai nap beírása';
+
+  @override
+  String get periodStarted => 'Megjött a menstruáció';
+
+  @override
+  String get periodEnded => 'Vége a menstruációnak';
+
+  @override
+  String get firstBleedingDay => 'A vérzés első napja';
+
+  @override
+  String get lastBleedingDay => 'A vérzés utolsó napja';
+
+  @override
+  String get hintSpecial =>
+      'Különleges helyzet bekapcsolva: nincsenek zöld napok. Az „Egyéb” alatt módosítható.';
+
+  @override
+  String get hintStrict =>
+      'Szigorú mód: a zöld napokhoz bazálhőmérő kell. Mérj minden reggel felkelés előtt, és írd be ide.';
+
+  @override
+  String hintTooFew(int n, int total) {
+    return 'Tanulás: $n/$total ciklus. Addig zöld nap csak igazolt hőmérséklet-emelkedéssel lehet. Tipp: írd be a naptárba a korábbi menstruációk kezdetét.';
+  }
+
+  @override
+  String hintLearning(int n, int total) {
+    return 'Tanulás: $n/$total ciklus. Addig a biztonság kedvéért több nap piros.';
+  }
+
+  @override
+  String get hintLongHigh =>
+      'A hőmérséklet legalább 18 napja magas. Érdemes terhességi tesztet csinálni.';
+
+  @override
+  String get hintOverdue =>
+      'Ez a ciklus hosszabb minden korábbinál. Ha a menstruáció már megjött, írd be. Ha nem, érdemes terhességi tesztet csinálni.';
+
+  @override
+  String hintSpread(int n) {
+    return 'A ciklusok $n napot ingadoznak. Ez a naptárhoz önmagában sok. A hőmérés itt egyértelműen jobb.';
+  }
+
+  @override
+  String hintOutside(int min, int max) {
+    return 'Egy beírt ciklus $min napnál rövidebb vagy $max napnál hosszabb. Hiányzik egy menstruáció? Akkor pótold a naptárban.';
+  }
+
+  @override
+  String get prevMonth => 'Előző hónap';
+
+  @override
+  String get nextMonth => 'Következő hónap';
+
+  @override
+  String get period => 'Menstruáció';
+
+  @override
+  String get periodExpected => 'Menstruáció várható';
+
+  @override
+  String get legendGreen => 'nem termékeny';
+
+  @override
+  String get legendRed => 'termékeny lehet';
+
+  @override
+  String get legendForecast => 'halvány = előrejelzés';
+
+  @override
+  String get legendNone => 'nincs adat';
+
+  @override
+  String get legendMeasured => 'mért';
+
+  @override
+  String get sex => 'Szex';
+
+  @override
+  String get reallyNewTitle => 'Tényleg új menstruáció?';
+
+  @override
+  String reallyNewText(int n) {
+    return 'A legközelebbi beírt kezdet csak $n napra van. Ez inkább köztes vérzés, például a peteérés körül, vagyis épp a termékeny időben. A pecsételő vérzést inkább csak vérzésként írd be az adott napra.';
+  }
+
+  @override
+  String get enterAnyway => 'Beírom mégis';
+
+  @override
+  String forecastTitle(String title) {
+    return '$title (előrejelzés)';
+  }
+
+  @override
+  String get periodStarts => 'Menstruáció kezdete';
+
+  @override
+  String get deletePeriodTitle => 'Törlöd a menstruációt?';
+
+  @override
+  String deletePeriodText(String date) {
+    return 'A bejegyzés törlődik: $date';
+  }
+
+  @override
+  String get temperature => 'Ébredési hőmérséklet';
+
+  @override
+  String get temperatureSub =>
+      'Reggel, felkelés előtt; ez javít a legtöbbet az eredményen';
+
+  @override
+  String temperatureHint(String value) {
+    return 'pl. $value';
+  }
+
+  @override
+  String get temperatureInvalid => '34 és 42 °C közötti érték';
+
+  @override
+  String get disturbed => 'Zavart mérés';
+
+  @override
+  String get disturbedSub =>
+      'Betegség, alkohol, kevés vagy rossz alvás, más időpont';
+
+  @override
+  String get mucus => 'Méhnyaknyák';
+
+  @override
+  String get mucusSub =>
+      'Az átlátszó, nyúlós nyák azt jelenti: közel a peteérés';
+
+  @override
+  String get mucusUnknown => 'Nem figyeltem';
+
+  @override
+  String get mucusDry => 'Száraz / semmi';
+
+  @override
+  String get mucusCreamy => 'Nedves / krémes';
+
+  @override
+  String get mucusEggwhite => 'Átlátszó / nyúlós / folyékony';
+
+  @override
+  String get lh => 'Ovulációs teszt (LH)';
+
+  @override
+  String get lhSub => 'Vizelet-tesztcsík';
+
+  @override
+  String get lhNone => 'Nincs teszt';
+
+  @override
+  String get lhNegative => 'Negatív';
+
+  @override
+  String get lhPositive => 'Pozitív';
+
+  @override
+  String get bleeding => 'Vérzés';
+
+  @override
+  String get bleedingNone => 'Nincs';
+
+  @override
+  String get bleedingSpotting => 'Pecsételő';
+
+  @override
+  String get bleedingLight => 'Enyhe';
+
+  @override
+  String get bleedingMedium => 'Közepes';
+
+  @override
+  String get bleedingHeavy => 'Erős';
+
+  @override
+  String get pain => 'Fájdalom';
+
+  @override
+  String get painNone => 'Nincs';
+
+  @override
+  String get painLight => 'Enyhe';
+
+  @override
+  String get painMedium => 'Közepes';
+
+  @override
+  String get painStrong => 'Erős';
+
+  @override
+  String get sexNone => 'Nem volt';
+
+  @override
+  String get sexProtected => 'Védekezéssel';
+
+  @override
+  String get sexUnprotected => 'Védekezés nélkül';
+
+  @override
+  String get morningAfter =>
+      'Védekezés nélkül piros napon: az esemény utáni tabletta annál hatásosabb, minél előbb veszik be, hatóanyagtól függően 3 vagy 5 napig. A gyógyszertárban vagy orvosnál kérhető tanács.';
+
+  @override
+  String get note => 'Jegyzet';
+
+  @override
+  String get evaluation => 'Kiértékelés';
+
+  @override
+  String get typical => 'Jellemző';
+
+  @override
+  String get shortest => 'Legrövidebb';
+
+  @override
+  String get longest => 'Leghosszabb';
+
+  @override
+  String learned(int n) {
+    return 'A tanulás kész. A számítás alapja az utolsó $n ciklus (legfeljebb 12).';
+  }
+
+  @override
+  String learning(int n, int total) {
+    return 'Tanulás: $n/$total ciklus.';
+  }
+
+  @override
+  String calendarRed(int from, int to) {
+    return 'A naptár szerint piros: $from–$to. ciklusnap.';
+  }
+
+  @override
+  String get strictActive => 'Szigorú mód: zöld csak hőmérés alapján.';
+
+  @override
+  String get chartTitle => 'Hőmérséklet ebben a ciklusban';
+
+  @override
+  String get chartEmpty =>
+      'Még nincs görbe. Mérj minden reggel bazálhőmérővel (két tizedesjegy), és írd be.';
+
+  @override
+  String riseConfirmed(int n) {
+    return 'Emelkedés igazolva a(z) $n. ciklusnapon.';
+  }
+
+  @override
+  String get riseMissing => 'Még nincs igazolt emelkedés.';
+
+  @override
+  String get history => 'Előzmények';
+
+  @override
+  String get historyEmpty => 'Még nincs beírt menstruáció.';
+
+  @override
+  String since(String date) {
+    return '$date';
+  }
+
+  @override
+  String running(int n) {
+    return 'folyamatban, $n. nap';
+  }
+
+  @override
+  String rowBleeding(int n) {
+    return 'vérzés: $n nap';
+  }
+
+  @override
+  String rowOvulation(int n) {
+    return 'mért peteérés: kb. $n. nap';
+  }
+
+  @override
+  String get rowOdd => 'szokatlan hossz, hiányzik egy bejegyzés?';
+
+  @override
+  String get fact1Title => 'Több a piros nap, mint gondolnád';
+
+  @override
+  String get fact1Text =>
+      'Ciklusonként kb. 6 nap termékeny: a spermiumok akár 5 napig, a petesejt fél–egy napig él. A pontos napot előre senki sem tudja, ezért előtte és utána is kell tartalék.';
+
+  @override
+  String get fact2Title => 'A naptár önmagában nem túl biztonságos';
+
+  @override
+  String get fact2Text =>
+      'Egy hasonló naptármódszernél (Standard Days) a mindennapi használat első évében 100 nőből kb. 13 lesz terhes. Hibátlan használat mellett is kb. 5.';
+
+  @override
+  String get fact3Title => 'A hőmérés számít igazán';
+
+  @override
+  String get fact3Text =>
+      'Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Ezért kezdettől be van kapcsolva a szigorú mód: zöld csak igazolt hőmérséklet-emelkedés után lesz. Hőmérő nélkül minden nap piros marad.';
+
+  @override
+  String get fact4Title => 'Mikor nem érvényesek a szabályok';
+
+  @override
+  String get fact4Text =>
+      'Szoptatás alatt, szülés vagy vetélés után, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél.';
+
+  @override
+  String get fact5Title => 'Garancia nélkül';
+
+  @override
+  String get fact5Text =>
+      'Ez az app magáncélú segédeszköz, nem bevizsgált orvostechnikai eszköz. Nem garantál fogamzásgátlást, és nem véd a fertőzésektől. Piros napokon és kétség esetén védekezz.';
+
+  @override
+  String get language => 'Nyelv';
+
+  @override
+  String get languageSystem => 'Mint a telefonon';
+
+  @override
+  String get goodToKnow => 'Jó tudni';
+
+  @override
+  String get strictTitle => 'Szigorú mód';
+
+  @override
+  String get strictSub =>
+      'Zöld csak igazolt hőmérséklet-emelkedés után, soha nem csak a naptár alapján.';
+
+  @override
+  String get strictOffTitle => 'Kikapcsolod a szigorú módot?';
+
+  @override
+  String get strictOffText =>
+      'Ekkor a napok csak a naptár alapján is zöldek lehetnek. Ez jóval kevésbé biztonságos: hasonló naptármódszereknél évente 100 nőből kb. 13 lesz terhes.';
+
+  @override
+  String get turnOff => 'Kikapcsolás';
+
+  @override
+  String get specialTitle => 'Különleges helyzet';
+
+  @override
+  String get specialSub =>
+      'Szoptatás, nemrég volt terhesség, jelenlegi vagy nemrég abbahagyott hormonális fogamzásgátlás, változókor. Ilyenkor minden piros, amíg a ciklusok újra szabályosak nem lesznek.';
+
+  @override
+  String get twoPhones => 'Két telefon';
+
+  @override
+  String get twoPhonesText =>
+      'A két telefon bejegyzései összefésülődnek. Ha ugyanaz mindkettőn változott, az újabb módosítás érvényes.';
+
+  @override
+  String get homeSync => 'Automatikusan az otthoni hálózaton';
+
+  @override
+  String get showQr => 'Adatok megjelenítése QR-kódként';
+
+  @override
+  String get scanQr => 'QR-kód beolvasása';
+
+  @override
+  String get backup => 'Biztonsági mentés';
+
+  @override
+  String get backupText =>
+      'A szöveg minden bejegyzést tartalmaz, titkosítás nélkül. Csak magadnak küldd el.';
+
+  @override
+  String get shareData => 'Megosztás szövegként';
+
+  @override
+  String get shareSubject => 'Cycle Tracker adatok';
+
+  @override
+  String get pasteData => 'Szöveg beillesztése';
+
+  @override
+  String get fromClipboard => 'Vágólapról';
+
+  @override
+  String get merge => 'Összefésülés';
+
+  @override
+  String get replace => 'Csere';
+
+  @override
+  String get replaceTitle => 'Lecseréled az összes adatot?';
+
+  @override
+  String get replaceText =>
+      'Minden bejegyzés olyan lesz, mint a beillesztett szövegben. Ez az összekapcsolt második telefonra is érvényes.';
+
+  @override
+  String get dataTaken => 'Adatok átvéve.';
+
+  @override
+  String get dataSame => 'Már minden naprakész volt.';
+
+  @override
+  String get dataInvalid => 'Ezek nem Cycle Tracker adatok.';
+
+  @override
+  String get deleteAll => 'Minden adat törlése';
+
+  @override
+  String get deleteAllTitle => 'Törlöd az összes adatot?';
+
+  @override
+  String get deleteAllText =>
+      'A telefonon minden bejegyzés végleg törlődik, és megszűnik a kapcsolat az otthoni szerverrel. A másik telefon és a szerver megtartja az adatait.';
+
+  @override
+  String get qrHint =>
+      'A másik telefonon: Egyéb > QR-kód beolvasása. Tartsd a kód fölé, amíg minden átmegy. Utána cseréljetek, így mindkettőn minden meglesz.';
+
+  @override
+  String qrPart(int i, int n) {
+    return '$i/$n. kód';
+  }
+
+  @override
+  String get scanHint => 'Irányítsd a kamerát a másik telefonon lévő kódra.';
+
+  @override
+  String scanProgress(int done, int n) {
+    return '$done/$n rész';
+  }
+
+  @override
+  String get scanFailed => 'Nem sikerült. Kérlek, olvasd be újra.';
+
+  @override
+  String get cameraFailed =>
+      'Nincs hozzáférés a kamerához. Engedélyezd a Cycle Trackernek a telefon beállításaiban.';
+
+  @override
+  String get connected => 'Kapcsolódva az otthoni szerverhez.';
+
+  @override
+  String get syncIntro =>
+      'A két telefon automatikusan egyforma marad, amíg az otthoni Wi-Fi-n vannak. Ehhez a GitHubon a „server” mappában lévő kis szerverprogramnak kell futnia egy otthoni gépen. Minden titkosított, a szerver semmit sem tud elolvasni.';
+
+  @override
+  String get syncScan => 'A másik telefon kapcsolati kódjának beolvasása';
+
+  @override
+  String get syncOrEnter => 'Vagy az első telefonon add meg:';
+
+  @override
+  String get syncAddress => 'A szerver címe';
+
+  @override
+  String get syncAddressInvalid => 'Ez nem érvényes cím';
+
+  @override
+  String get syncPassphrase => 'Jelmondat';
+
+  @override
+  String get syncPassphraseShort => 'Legalább 8 karakter';
+
+  @override
+  String get syncConnect => 'Kapcsolódás';
+
+  @override
+  String get syncNow => 'Szinkronizálás most';
+
+  @override
+  String get syncShowCode => 'Második telefon csatlakoztatása';
+
+  @override
+  String get syncCodeHint =>
+      'A másik telefonon: Egyéb > QR-kód beolvasása. A kód az összes adat kulcsát tartalmazza, ne küldd el senkinek.';
+
+  @override
+  String get syncDisconnect => 'Kapcsolat bontása';
+
+  @override
+  String get syncDisconnectText =>
+      'Ez a telefon megtartja az adatait, de többé nem szinkronizál.';
+
+  @override
+  String get syncRunning => 'Szinkronizálás …';
+
+  @override
+  String syncOk(String time) {
+    return 'Szinkronizálva: $time';
+  }
+
+  @override
+  String get syncNever => 'Még nincs szinkronizálva';
+
+  @override
+  String get syncUnreachable => 'Az otthoni szerver nem érhető el';
+
+  @override
+  String get syncWrongPassphrase => 'A szerver elutasítja a jelmondatot';
+
+  @override
+  String get syncUnreadable => 'A szerveren lévő adatok nem olvashatók';
+
+  @override
+  String get syncProtocol => 'Ezen a címen nem fut Cycle Tracker szerver';
+
+  @override
+  String get syncConflict => 'A másik telefon épp szinkronizál, mindjárt újra';
+
+  @override
+  String get introText =>
+      'A zöld azt jelenti: nem termékeny, a piros azt: terhesség lehetséges.';
+
+  @override
+  String get introCheck =>
+      'Elolvastam. Értem, hogy az app nem garantál biztos fogamzásgátlást.';
+
+  @override
+  String get pastPeriods => 'Korábbi menstruációk';
+
+  @override
+  String get pastPeriodsText =>
+      'Írd be az utolsó menstruációk első napját, annyit, amennyit biztosan tudsz. Minél több, annál jobb az előrejelzés. Ne tippelj: a rossz adat rosszabb, mint a semmi.';
+
+  @override
+  String get fromOtherPhone => 'Átvétel a másik telefonról';
+
+  @override
+  String get remove => 'Eltávolítás';
+
+  @override
+  String get firstDayOfPeriod => 'Egy menstruáció első napja';
+
+  @override
+  String get addLastPeriod => 'Utolsó menstruáció beírása';
+
+  @override
+  String get addEarlierPeriod => 'Korábbi menstruáció beírása';
+
+  @override
+  String get enterLater => 'Később írom be';
+
+  @override
+  String get letsGo => 'Kezdjük';
+}

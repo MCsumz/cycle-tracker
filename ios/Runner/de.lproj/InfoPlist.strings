@@ -1,0 +1,2 @@
+NSCameraUsageDescription = "Zum Scannen des QR-Codes vom anderen Handy.";
+NSLocalNetworkUsageDescription = "Zum Abgleich mit deinem eigenen Server zu Hause.";

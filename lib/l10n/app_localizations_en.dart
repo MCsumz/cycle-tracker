@@ -1,0 +1,775 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get tabToday => 'Today';
+
+  @override
+  String get tabCalendar => 'Calendar';
+
+  @override
+  String get tabCycles => 'Cycles';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get next => 'Continue';
+
+  @override
+  String days(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get greenDay => 'Green day';
+
+  @override
+  String get redDay => 'Red day';
+
+  @override
+  String get noStatement => 'No statement';
+
+  @override
+  String get meaningConfirmed => 'Infertile, confirmed by temperature';
+
+  @override
+  String get meaningCalendar => 'Infertile according to the calendar';
+
+  @override
+  String get meaningRed => 'Possibly fertile – only with protection';
+
+  @override
+  String get meaningNone => 'Treat it like a red day';
+
+  @override
+  String get phaseMenstruation => 'Menstruation';
+
+  @override
+  String get phaseFollicular => 'Follicular phase';
+
+  @override
+  String get phaseFertile => 'Fertile window';
+
+  @override
+  String get phaseOvulation => 'Ovulation';
+
+  @override
+  String get phaseLuteal => 'Luteal phase';
+
+  @override
+  String get reasonNoPeriod => 'Before the first recorded period.';
+
+  @override
+  String get reasonSpecial =>
+      'Special situation is on (breastfeeding, after birth or hormones): no green days.';
+
+  @override
+  String get reasonTempConfirmed =>
+      'The temperature rise is confirmed, ovulation is over.';
+
+  @override
+  String get reasonLongerThanAll =>
+      'This cycle is longer than all before. Ovulation may have shifted.';
+
+  @override
+  String get reasonCalendarAfter =>
+      'By the calendar, ovulation is over. It was not measured.';
+
+  @override
+  String get reasonCalendarBefore =>
+      'Early cycle day, by the calendar still before the fertile window.';
+
+  @override
+  String get reasonStrictNoTemps =>
+      'Strict mode: green only after the temperature rise following ovulation is confirmed.';
+
+  @override
+  String get reasonWaiting =>
+      'The confirmed temperature rise is still missing. Until then it stays red.';
+
+  @override
+  String reasonTooFew(int n) {
+    return 'Not enough data yet: green days start after $n complete cycles or with temperature readings.';
+  }
+
+  @override
+  String reasonOutside(int min, int max) {
+    return 'A cycle was shorter than $min or longer than $max days, so the calendar is not reliable.';
+  }
+
+  @override
+  String get reasonVariable =>
+      'The cycles vary too much for the calendar. Green only with temperature readings.';
+
+  @override
+  String get reasonLateSign =>
+      'LH test or cervical mucus point to a later ovulation.';
+
+  @override
+  String get reasonEarlySign =>
+      'Cervical mucus or LH test show that the fertile time has already started.';
+
+  @override
+  String get reasonMaybeSpotting =>
+      'The last bleeding was less than 21 days ago. This may be bleeding between periods.';
+
+  @override
+  String get reasonPossible => 'Pregnancy is possible during this time.';
+
+  @override
+  String get reasonTooFar => 'Too far in the future for a statement.';
+
+  @override
+  String get reasonForecastVariable =>
+      'Forecast: depending on when the next period starts, this day may be fertile.';
+
+  @override
+  String get reasonForecastOverdue =>
+      'The period is overdue. The forecast returns once it is recorded.';
+
+  @override
+  String get reasonForecastGreen =>
+      'Forecast. Only valid if the next period comes as expected.';
+
+  @override
+  String get enterFirst => 'Enter the first day of the last period.';
+
+  @override
+  String get cycleDay => 'Cycle day';
+
+  @override
+  String cycleDayPhase(int n, String phase) {
+    return 'Cycle day $n · $phase';
+  }
+
+  @override
+  String get nextPeriod => 'Next period';
+
+  @override
+  String get ovulationMeasured => 'Ovulation (measured)';
+
+  @override
+  String get ovulationEstimated => 'Ovulation (estimated)';
+
+  @override
+  String around(String date) {
+    return 'around $date';
+  }
+
+  @override
+  String periodLate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'expected for $n days',
+      one: 'expected since yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get periodToday => 'expected today';
+
+  @override
+  String periodIn(int n, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'in $n days',
+      one: 'tomorrow',
+    );
+    return '$_temp0, around $date';
+  }
+
+  @override
+  String todayDate(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get logToday => 'Log today';
+
+  @override
+  String get periodStarted => 'Period has started';
+
+  @override
+  String get periodEnded => 'Period is over';
+
+  @override
+  String get firstBleedingDay => 'First day of bleeding';
+
+  @override
+  String get lastBleedingDay => 'Last day of bleeding';
+
+  @override
+  String get hintSpecial =>
+      'Special situation is on: there are no green days. Change it under “More”.';
+
+  @override
+  String get hintStrict =>
+      'Strict mode: green days need a basal thermometer. Measure every morning before getting up and log it here.';
+
+  @override
+  String hintTooFew(int n, int total) {
+    return 'Learning: $n of $total cycles. Until then there are green days only with a confirmed temperature rise. Tip: add earlier period starts in the calendar.';
+  }
+
+  @override
+  String hintLearning(int n, int total) {
+    return 'Learning: $n of $total cycles. Until then more days are red to be safe.';
+  }
+
+  @override
+  String get hintLongHigh =>
+      'The temperature has been high for 18 days or more. A pregnancy test makes sense.';
+
+  @override
+  String get hintOverdue =>
+      'This cycle is longer than all before. If the period has already come, add it. Otherwise a pregnancy test makes sense.';
+
+  @override
+  String hintSpread(int n) {
+    return 'The cycles vary by $n days. That is a lot for the calendar alone. Measuring temperature is clearly better here.';
+  }
+
+  @override
+  String hintOutside(int min, int max) {
+    return 'A recorded cycle is shorter than $min or longer than $max days. Is a period missing? Then add it in the calendar.';
+  }
+
+  @override
+  String get prevMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get period => 'Period';
+
+  @override
+  String get periodExpected => 'Period expected';
+
+  @override
+  String get legendGreen => 'infertile';
+
+  @override
+  String get legendRed => 'possibly fertile';
+
+  @override
+  String get legendForecast => 'light = forecast';
+
+  @override
+  String get legendNone => 'no statement';
+
+  @override
+  String get legendMeasured => 'measured';
+
+  @override
+  String get sex => 'Sex';
+
+  @override
+  String get reallyNewTitle => 'Really a new period?';
+
+  @override
+  String reallyNewText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'The nearest recorded start is only $n days away.',
+      one: 'The nearest recorded start is only 1 day away.',
+    );
+    return '$_temp0 This is more likely bleeding between periods, for example around ovulation, right in the fertile time. Better log spotting only as bleeding on that day.';
+  }
+
+  @override
+  String get enterAnyway => 'Enter anyway';
+
+  @override
+  String forecastTitle(String title) {
+    return '$title (forecast)';
+  }
+
+  @override
+  String get periodStarts => 'Period starts';
+
+  @override
+  String get deletePeriodTitle => 'Delete period?';
+
+  @override
+  String deletePeriodText(String date) {
+    return 'The entry of $date will be removed.';
+  }
+
+  @override
+  String get temperature => 'Basal temperature';
+
+  @override
+  String get temperatureSub =>
+      'In the morning before getting up, improves the result the most';
+
+  @override
+  String temperatureHint(String value) {
+    return 'e.g. $value';
+  }
+
+  @override
+  String get temperatureInvalid => 'Value between 34 and 42 °C';
+
+  @override
+  String get disturbed => 'Reading disturbed';
+
+  @override
+  String get disturbedSub => 'Ill, alcohol, short or bad sleep, different time';
+
+  @override
+  String get mucus => 'Cervical mucus';
+
+  @override
+  String get mucusSub => 'Clear and stretchy means ovulation is near';
+
+  @override
+  String get mucusUnknown => 'Not observed';
+
+  @override
+  String get mucusDry => 'Dry / nothing';
+
+  @override
+  String get mucusCreamy => 'Moist / creamy';
+
+  @override
+  String get mucusEggwhite => 'Clear / stretchy / watery';
+
+  @override
+  String get lh => 'Ovulation test (LH)';
+
+  @override
+  String get lhSub => 'Urine test strip';
+
+  @override
+  String get lhNone => 'No test';
+
+  @override
+  String get lhNegative => 'Negative';
+
+  @override
+  String get lhPositive => 'Positive';
+
+  @override
+  String get bleeding => 'Bleeding';
+
+  @override
+  String get bleedingNone => 'None';
+
+  @override
+  String get bleedingSpotting => 'Spotting';
+
+  @override
+  String get bleedingLight => 'Light';
+
+  @override
+  String get bleedingMedium => 'Medium';
+
+  @override
+  String get bleedingHeavy => 'Heavy';
+
+  @override
+  String get pain => 'Pain';
+
+  @override
+  String get painNone => 'None';
+
+  @override
+  String get painLight => 'Mild';
+
+  @override
+  String get painMedium => 'Medium';
+
+  @override
+  String get painStrong => 'Strong';
+
+  @override
+  String get sexNone => 'None';
+
+  @override
+  String get sexProtected => 'Protected';
+
+  @override
+  String get sexUnprotected => 'Unprotected';
+
+  @override
+  String get morningAfter =>
+      'Unprotected on a red day: the morning-after pill works better the sooner it is taken, up to 3 or 5 days later depending on the active ingredient. A pharmacy can advise.';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get evaluation => 'Evaluation';
+
+  @override
+  String get typical => 'Typical';
+
+  @override
+  String get shortest => 'Shortest';
+
+  @override
+  String get longest => 'Longest';
+
+  @override
+  String learned(int n) {
+    return 'Learning complete. Based on the last $n cycles (at most 12).';
+  }
+
+  @override
+  String learning(int n, int total) {
+    return 'Learning: $n of $total cycles.';
+  }
+
+  @override
+  String calendarRed(int from, int to) {
+    return 'Red by calendar: cycle day $from to $to.';
+  }
+
+  @override
+  String get strictActive => 'Strict mode: green only by temperature.';
+
+  @override
+  String get chartTitle => 'Temperature in this cycle';
+
+  @override
+  String get chartEmpty =>
+      'No curve yet. Measure every morning with a basal thermometer (two decimals) and log it.';
+
+  @override
+  String riseConfirmed(int n) {
+    return 'Rise confirmed on cycle day $n.';
+  }
+
+  @override
+  String get riseMissing => 'No confirmed rise yet.';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get historyEmpty => 'No period recorded yet.';
+
+  @override
+  String since(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String running(int n) {
+    return 'running, day $n';
+  }
+
+  @override
+  String rowBleeding(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'bleeding $n days',
+      one: 'bleeding 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rowOvulation(int n) {
+    return 'ovulation measured around day $n';
+  }
+
+  @override
+  String get rowOdd => 'unusual length, is an entry missing?';
+
+  @override
+  String get fact1Title => 'More days are red than you might think';
+
+  @override
+  String get fact1Text =>
+      'About 6 days per cycle are fertile: sperm survive up to 5 days, the egg about half a day to a day. Nobody knows the exact day in advance, so there has to be a margin before and after it.';
+
+  @override
+  String get fact2Title => 'The calendar alone is not very safe';
+
+  @override
+  String get fact2Text =>
+      'With a comparable calendar method (Standard Days), about 13 of 100 women get pregnant in the first year of typical use. Even with perfect use it is about 5.';
+
+  @override
+  String get fact3Title => 'Temperature makes the difference';
+
+  @override
+  String get fact3Text =>
+      'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. That is why strict mode is on from the start: green only after a confirmed temperature rise. Without a thermometer every day stays red.';
+
+  @override
+  String get fact4Title => 'When the rules do not apply';
+
+  @override
+  String get fact4Text =>
+      'Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.';
+
+  @override
+  String get fact5Title => 'No warranty';
+
+  @override
+  String get fact5Text =>
+      'This app is a private tool, not a tested medical device. It does not guarantee contraception and does not protect against infections. On red days and when in doubt, use protection.';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'As on the phone';
+
+  @override
+  String get goodToKnow => 'Good to know';
+
+  @override
+  String get strictTitle => 'Strict mode';
+
+  @override
+  String get strictSub =>
+      'Green only after a confirmed temperature rise, never by the calendar alone.';
+
+  @override
+  String get strictOffTitle => 'Turn off strict mode?';
+
+  @override
+  String get strictOffText =>
+      'Days will then also turn green by the calendar alone. That is clearly less safe: with comparable calendar methods about 13 of 100 women get pregnant per year.';
+
+  @override
+  String get turnOff => 'Turn off';
+
+  @override
+  String get specialTitle => 'Special situation';
+
+  @override
+  String get specialSub =>
+      'Breastfeeding, recently pregnant, hormonal contraception now or recently stopped, menopause. Everything stays red until cycles are regular again.';
+
+  @override
+  String get twoPhones => 'Two phones';
+
+  @override
+  String get twoPhonesText =>
+      'Entries from both phones are merged. If the same thing was changed on both, the newer change wins.';
+
+  @override
+  String get homeSync => 'Automatic at home';
+
+  @override
+  String get showQr => 'Show data as QR code';
+
+  @override
+  String get scanQr => 'Scan QR code';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupText =>
+      'The text contains all entries, unencrypted. Only send it to yourself.';
+
+  @override
+  String get shareData => 'Share as text';
+
+  @override
+  String get shareSubject => 'Cycle Tracker data';
+
+  @override
+  String get pasteData => 'Paste text';
+
+  @override
+  String get fromClipboard => 'From clipboard';
+
+  @override
+  String get merge => 'Merge';
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String get replaceTitle => 'Replace all data?';
+
+  @override
+  String get replaceText =>
+      'All entries become as in the pasted text. This also applies to a connected second phone.';
+
+  @override
+  String get dataTaken => 'Data taken over.';
+
+  @override
+  String get dataSame => 'Everything was already up to date.';
+
+  @override
+  String get dataInvalid => 'This is not Cycle Tracker data.';
+
+  @override
+  String get deleteAll => 'Delete all data';
+
+  @override
+  String get deleteAllTitle => 'Delete all data?';
+
+  @override
+  String get deleteAllText =>
+      'All entries on this phone are deleted for good and the connection to the home server is removed. The other phone and the server keep their data.';
+
+  @override
+  String get qrHint =>
+      'On the other phone: More > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.';
+
+  @override
+  String qrPart(int i, int n) {
+    return 'Code $i of $n';
+  }
+
+  @override
+  String get scanHint => 'Point the camera at the code on the other phone.';
+
+  @override
+  String scanProgress(int done, int n) {
+    return '$done of $n parts';
+  }
+
+  @override
+  String get scanFailed => 'That did not work. Please scan again.';
+
+  @override
+  String get cameraFailed =>
+      'No access to the camera. Allow it for Cycle Tracker in the phone settings.';
+
+  @override
+  String get connected => 'Connected to the home server.';
+
+  @override
+  String get syncIntro =>
+      'Both phones stay the same automatically as long as they are in the home Wi-Fi. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, the server cannot read it.';
+
+  @override
+  String get syncScan => 'Scan connection code of the other phone';
+
+  @override
+  String get syncOrEnter => 'Or enter it for the first phone:';
+
+  @override
+  String get syncAddress => 'Server address';
+
+  @override
+  String get syncAddressInvalid => 'This is not a valid address';
+
+  @override
+  String get syncPassphrase => 'Passphrase';
+
+  @override
+  String get syncPassphraseShort => 'At least 8 characters';
+
+  @override
+  String get syncConnect => 'Connect';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncShowCode => 'Connect the second phone';
+
+  @override
+  String get syncCodeHint =>
+      'On the other phone: More > Scan QR code. The code contains the key to all data, do not send it to anyone.';
+
+  @override
+  String get syncDisconnect => 'Disconnect';
+
+  @override
+  String get syncDisconnectText =>
+      'This phone then keeps its data but no longer syncs.';
+
+  @override
+  String get syncRunning => 'Syncing …';
+
+  @override
+  String syncOk(String time) {
+    return 'Synced at $time';
+  }
+
+  @override
+  String get syncNever => 'Not synced yet';
+
+  @override
+  String get syncUnreachable => 'Home server not reachable';
+
+  @override
+  String get syncWrongPassphrase => 'The server rejects the passphrase';
+
+  @override
+  String get syncUnreadable => 'The data on the server cannot be read';
+
+  @override
+  String get syncProtocol => 'There is no Cycle Tracker server at this address';
+
+  @override
+  String get syncConflict =>
+      'The other phone is syncing right now, trying again';
+
+  @override
+  String get introText =>
+      'Green means infertile, red means: pregnancy is possible.';
+
+  @override
+  String get introCheck =>
+      'I have read this. I understand that the app does not guarantee safe contraception.';
+
+  @override
+  String get pastPeriods => 'Past periods';
+
+  @override
+  String get pastPeriodsText =>
+      'Enter the first day of bleeding of the last periods, as many as you know for sure. The more, the better the forecast. Please do not guess: wrong data is worse than none.';
+
+  @override
+  String get fromOtherPhone => 'Take over from the other phone';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get firstDayOfPeriod => 'First day of a period';
+
+  @override
+  String get addLastPeriod => 'Add last period';
+
+  @override
+  String get addEarlierPeriod => 'Add earlier period';
+
+  @override
+  String get enterLater => 'Enter later';
+
+  @override
+  String get letsGo => 'Let’s go';
+}

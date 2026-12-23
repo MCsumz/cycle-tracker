@@ -1,0 +1,1415 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_hu.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+    Locale('hu')
+  ];
+
+  /// No description provided for @tabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tabToday;
+
+  /// No description provided for @tabCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get tabCalendar;
+
+  /// No description provided for @tabCycles.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles'**
+  String get tabCycles;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get next;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String days(int n);
+
+  /// No description provided for @greenDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Green day'**
+  String get greenDay;
+
+  /// No description provided for @redDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Red day'**
+  String get redDay;
+
+  /// No description provided for @noStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'No statement'**
+  String get noStatement;
+
+  /// No description provided for @meaningConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Infertile, confirmed by temperature'**
+  String get meaningConfirmed;
+
+  /// No description provided for @meaningCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Infertile according to the calendar'**
+  String get meaningCalendar;
+
+  /// No description provided for @meaningRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Possibly fertile – only with protection'**
+  String get meaningRed;
+
+  /// No description provided for @meaningNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Treat it like a red day'**
+  String get meaningNone;
+
+  /// No description provided for @phaseMenstruation.
+  ///
+  /// In en, this message translates to:
+  /// **'Menstruation'**
+  String get phaseMenstruation;
+
+  /// No description provided for @phaseFollicular.
+  ///
+  /// In en, this message translates to:
+  /// **'Follicular phase'**
+  String get phaseFollicular;
+
+  /// No description provided for @phaseFertile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fertile window'**
+  String get phaseFertile;
+
+  /// No description provided for @phaseOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation'**
+  String get phaseOvulation;
+
+  /// No description provided for @phaseLuteal.
+  ///
+  /// In en, this message translates to:
+  /// **'Luteal phase'**
+  String get phaseLuteal;
+
+  /// No description provided for @reasonNoPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the first recorded period.'**
+  String get reasonNoPeriod;
+
+  /// No description provided for @reasonSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special situation is on (breastfeeding, after birth or hormones): no green days.'**
+  String get reasonSpecial;
+
+  /// No description provided for @reasonTempConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The temperature rise is confirmed, ovulation is over.'**
+  String get reasonTempConfirmed;
+
+  /// No description provided for @reasonLongerThanAll.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle is longer than all before. Ovulation may have shifted.'**
+  String get reasonLongerThanAll;
+
+  /// No description provided for @reasonCalendarAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'By the calendar, ovulation is over. It was not measured.'**
+  String get reasonCalendarAfter;
+
+  /// No description provided for @reasonCalendarBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Early cycle day, by the calendar still before the fertile window.'**
+  String get reasonCalendarBefore;
+
+  /// No description provided for @reasonStrictNoTemps.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict mode: green only after the temperature rise following ovulation is confirmed.'**
+  String get reasonStrictNoTemps;
+
+  /// No description provided for @reasonWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The confirmed temperature rise is still missing. Until then it stays red.'**
+  String get reasonWaiting;
+
+  /// No description provided for @reasonTooFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data yet: green days start after {n} complete cycles or with temperature readings.'**
+  String reasonTooFew(int n);
+
+  /// No description provided for @reasonOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'A cycle was shorter than {min} or longer than {max} days, so the calendar is not reliable.'**
+  String reasonOutside(int min, int max);
+
+  /// No description provided for @reasonVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'The cycles vary too much for the calendar. Green only with temperature readings.'**
+  String get reasonVariable;
+
+  /// No description provided for @reasonLateSign.
+  ///
+  /// In en, this message translates to:
+  /// **'LH test or cervical mucus point to a later ovulation.'**
+  String get reasonLateSign;
+
+  /// No description provided for @reasonEarlySign.
+  ///
+  /// In en, this message translates to:
+  /// **'Cervical mucus or LH test show that the fertile time has already started.'**
+  String get reasonEarlySign;
+
+  /// No description provided for @reasonMaybeSpotting.
+  ///
+  /// In en, this message translates to:
+  /// **'The last bleeding was less than 21 days ago. This may be bleeding between periods.'**
+  String get reasonMaybeSpotting;
+
+  /// No description provided for @reasonPossible.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy is possible during this time.'**
+  String get reasonPossible;
+
+  /// No description provided for @reasonTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far in the future for a statement.'**
+  String get reasonTooFar;
+
+  /// No description provided for @reasonForecastVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast: depending on when the next period starts, this day may be fertile.'**
+  String get reasonForecastVariable;
+
+  /// No description provided for @reasonForecastOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'The period is overdue. The forecast returns once it is recorded.'**
+  String get reasonForecastOverdue;
+
+  /// No description provided for @reasonForecastGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast. Only valid if the next period comes as expected.'**
+  String get reasonForecastGreen;
+
+  /// No description provided for @enterFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the first day of the last period.'**
+  String get enterFirst;
+
+  /// No description provided for @cycleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle day'**
+  String get cycleDay;
+
+  /// No description provided for @cycleDayPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle day {n} · {phase}'**
+  String cycleDayPhase(int n, String phase);
+
+  /// No description provided for @nextPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get nextPeriod;
+
+  /// No description provided for @ovulationMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation (measured)'**
+  String get ovulationMeasured;
+
+  /// No description provided for @ovulationEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation (estimated)'**
+  String get ovulationEstimated;
+
+  /// No description provided for @around.
+  ///
+  /// In en, this message translates to:
+  /// **'around {date}'**
+  String around(String date);
+
+  /// No description provided for @periodLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{expected since yesterday} other{expected for {n} days}}'**
+  String periodLate(int n);
+
+  /// No description provided for @periodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'expected today'**
+  String get periodToday;
+
+  /// No description provided for @periodIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{tomorrow} other{in {n} days}}, around {date}'**
+  String periodIn(int n, String date);
+
+  /// No description provided for @todayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String todayDate(String date);
+
+  /// No description provided for @logToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Log today'**
+  String get logToday;
+
+  /// No description provided for @periodStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Period has started'**
+  String get periodStarted;
+
+  /// No description provided for @periodEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Period is over'**
+  String get periodEnded;
+
+  /// No description provided for @firstBleedingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of bleeding'**
+  String get firstBleedingDay;
+
+  /// No description provided for @lastBleedingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of bleeding'**
+  String get lastBleedingDay;
+
+  /// No description provided for @hintSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special situation is on: there are no green days. Change it under “More”.'**
+  String get hintSpecial;
+
+  /// No description provided for @hintStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict mode: green days need a basal thermometer. Measure every morning before getting up and log it here.'**
+  String get hintStrict;
+
+  /// No description provided for @hintTooFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning: {n} of {total} cycles. Until then there are green days only with a confirmed temperature rise. Tip: add earlier period starts in the calendar.'**
+  String hintTooFew(int n, int total);
+
+  /// No description provided for @hintLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning: {n} of {total} cycles. Until then more days are red to be safe.'**
+  String hintLearning(int n, int total);
+
+  /// No description provided for @hintLongHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'The temperature has been high for 18 days or more. A pregnancy test makes sense.'**
+  String get hintLongHigh;
+
+  /// No description provided for @hintOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'This cycle is longer than all before. If the period has already come, add it. Otherwise a pregnancy test makes sense.'**
+  String get hintOverdue;
+
+  /// No description provided for @hintSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'The cycles vary by {n} days. That is a lot for the calendar alone. Measuring temperature is clearly better here.'**
+  String hintSpread(int n);
+
+  /// No description provided for @hintOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'A recorded cycle is shorter than {min} or longer than {max} days. Is a period missing? Then add it in the calendar.'**
+  String hintOutside(int min, int max);
+
+  /// No description provided for @prevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get prevMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @period.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get period;
+
+  /// No description provided for @periodExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Period expected'**
+  String get periodExpected;
+
+  /// No description provided for @legendGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'infertile'**
+  String get legendGreen;
+
+  /// No description provided for @legendRed.
+  ///
+  /// In en, this message translates to:
+  /// **'possibly fertile'**
+  String get legendRed;
+
+  /// No description provided for @legendForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'light = forecast'**
+  String get legendForecast;
+
+  /// No description provided for @legendNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no statement'**
+  String get legendNone;
+
+  /// No description provided for @legendMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'measured'**
+  String get legendMeasured;
+
+  /// No description provided for @sex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get sex;
+
+  /// No description provided for @reallyNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Really a new period?'**
+  String get reallyNewTitle;
+
+  /// No description provided for @reallyNewText.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{The nearest recorded start is only 1 day away.} other{The nearest recorded start is only {n} days away.}} This is more likely bleeding between periods, for example around ovulation, right in the fertile time. Better log spotting only as bleeding on that day.'**
+  String reallyNewText(int n);
+
+  /// No description provided for @enterAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter anyway'**
+  String get enterAnyway;
+
+  /// No description provided for @forecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (forecast)'**
+  String forecastTitle(String title);
+
+  /// No description provided for @periodStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Period starts'**
+  String get periodStarts;
+
+  /// No description provided for @deletePeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete period?'**
+  String get deletePeriodTitle;
+
+  /// No description provided for @deletePeriodText.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry of {date} will be removed.'**
+  String deletePeriodText(String date);
+
+  /// No description provided for @temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Basal temperature'**
+  String get temperature;
+
+  /// No description provided for @temperatureSub.
+  ///
+  /// In en, this message translates to:
+  /// **'In the morning before getting up, improves the result the most'**
+  String get temperatureSub;
+
+  /// No description provided for @temperatureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {value}'**
+  String temperatureHint(String value);
+
+  /// No description provided for @temperatureInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Value between 34 and 42 °C'**
+  String get temperatureInvalid;
+
+  /// No description provided for @disturbed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading disturbed'**
+  String get disturbed;
+
+  /// No description provided for @disturbedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ill, alcohol, short or bad sleep, different time'**
+  String get disturbedSub;
+
+  /// No description provided for @mucus.
+  ///
+  /// In en, this message translates to:
+  /// **'Cervical mucus'**
+  String get mucus;
+
+  /// No description provided for @mucusSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear and stretchy means ovulation is near'**
+  String get mucusSub;
+
+  /// No description provided for @mucusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not observed'**
+  String get mucusUnknown;
+
+  /// No description provided for @mucusDry.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry / nothing'**
+  String get mucusDry;
+
+  /// No description provided for @mucusCreamy.
+  ///
+  /// In en, this message translates to:
+  /// **'Moist / creamy'**
+  String get mucusCreamy;
+
+  /// No description provided for @mucusEggwhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear / stretchy / watery'**
+  String get mucusEggwhite;
+
+  /// No description provided for @lh.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation test (LH)'**
+  String get lh;
+
+  /// No description provided for @lhSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Urine test strip'**
+  String get lhSub;
+
+  /// No description provided for @lhNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No test'**
+  String get lhNone;
+
+  /// No description provided for @lhNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative'**
+  String get lhNegative;
+
+  /// No description provided for @lhPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive'**
+  String get lhPositive;
+
+  /// No description provided for @bleeding.
+  ///
+  /// In en, this message translates to:
+  /// **'Bleeding'**
+  String get bleeding;
+
+  /// No description provided for @bleedingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get bleedingNone;
+
+  /// No description provided for @bleedingSpotting.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotting'**
+  String get bleedingSpotting;
+
+  /// No description provided for @bleedingLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get bleedingLight;
+
+  /// No description provided for @bleedingMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get bleedingMedium;
+
+  /// No description provided for @bleedingHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy'**
+  String get bleedingHeavy;
+
+  /// No description provided for @pain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain'**
+  String get pain;
+
+  /// No description provided for @painNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get painNone;
+
+  /// No description provided for @painLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Mild'**
+  String get painLight;
+
+  /// No description provided for @painMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get painMedium;
+
+  /// No description provided for @painStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get painStrong;
+
+  /// No description provided for @sexNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get sexNone;
+
+  /// No description provided for @sexProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get sexProtected;
+
+  /// No description provided for @sexUnprotected.
+  ///
+  /// In en, this message translates to:
+  /// **'Unprotected'**
+  String get sexUnprotected;
+
+  /// No description provided for @morningAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unprotected on a red day: the morning-after pill works better the sooner it is taken, up to 3 or 5 days later depending on the active ingredient. A pharmacy can advise.'**
+  String get morningAfter;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @evaluation.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation'**
+  String get evaluation;
+
+  /// No description provided for @typical.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical'**
+  String get typical;
+
+  /// No description provided for @shortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get shortest;
+
+  /// No description provided for @longest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get longest;
+
+  /// No description provided for @learned.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning complete. Based on the last {n} cycles (at most 12).'**
+  String learned(int n);
+
+  /// No description provided for @learning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning: {n} of {total} cycles.'**
+  String learning(int n, int total);
+
+  /// No description provided for @calendarRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red by calendar: cycle day {from} to {to}.'**
+  String calendarRed(int from, int to);
+
+  /// No description provided for @strictActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict mode: green only by temperature.'**
+  String get strictActive;
+
+  /// No description provided for @chartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature in this cycle'**
+  String get chartTitle;
+
+  /// No description provided for @chartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No curve yet. Measure every morning with a basal thermometer (two decimals) and log it.'**
+  String get chartEmpty;
+
+  /// No description provided for @riseConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rise confirmed on cycle day {n}.'**
+  String riseConfirmed(int n);
+
+  /// No description provided for @riseMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No confirmed rise yet.'**
+  String get riseMissing;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No period recorded yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @since.
+  ///
+  /// In en, this message translates to:
+  /// **'from {date}'**
+  String since(String date);
+
+  /// No description provided for @running.
+  ///
+  /// In en, this message translates to:
+  /// **'running, day {n}'**
+  String running(int n);
+
+  /// No description provided for @rowBleeding.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{bleeding 1 day} other{bleeding {n} days}}'**
+  String rowBleeding(int n);
+
+  /// No description provided for @rowOvulation.
+  ///
+  /// In en, this message translates to:
+  /// **'ovulation measured around day {n}'**
+  String rowOvulation(int n);
+
+  /// No description provided for @rowOdd.
+  ///
+  /// In en, this message translates to:
+  /// **'unusual length, is an entry missing?'**
+  String get rowOdd;
+
+  /// No description provided for @fact1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'More days are red than you might think'**
+  String get fact1Title;
+
+  /// No description provided for @fact1Text.
+  ///
+  /// In en, this message translates to:
+  /// **'About 6 days per cycle are fertile: sperm survive up to 5 days, the egg about half a day to a day. Nobody knows the exact day in advance, so there has to be a margin before and after it.'**
+  String get fact1Text;
+
+  /// No description provided for @fact2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'The calendar alone is not very safe'**
+  String get fact2Title;
+
+  /// No description provided for @fact2Text.
+  ///
+  /// In en, this message translates to:
+  /// **'With a comparable calendar method (Standard Days), about 13 of 100 women get pregnant in the first year of typical use. Even with perfect use it is about 5.'**
+  String get fact2Text;
+
+  /// No description provided for @fact3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature makes the difference'**
+  String get fact3Title;
+
+  /// No description provided for @fact3Text.
+  ///
+  /// In en, this message translates to:
+  /// **'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. That is why strict mode is on from the start: green only after a confirmed temperature rise. Without a thermometer every day stays red.'**
+  String get fact3Text;
+
+  /// No description provided for @fact4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'When the rules do not apply'**
+  String get fact4Title;
+
+  /// No description provided for @fact4Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.'**
+  String get fact4Text;
+
+  /// No description provided for @fact5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'No warranty'**
+  String get fact5Title;
+
+  /// No description provided for @fact5Text.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is a private tool, not a tested medical device. It does not guarantee contraception and does not protect against infections. On red days and when in doubt, use protection.'**
+  String get fact5Text;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'As on the phone'**
+  String get languageSystem;
+
+  /// No description provided for @goodToKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get goodToKnow;
+
+  /// No description provided for @strictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict mode'**
+  String get strictTitle;
+
+  /// No description provided for @strictSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Green only after a confirmed temperature rise, never by the calendar alone.'**
+  String get strictSub;
+
+  /// No description provided for @strictOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off strict mode?'**
+  String get strictOffTitle;
+
+  /// No description provided for @strictOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Days will then also turn green by the calendar alone. That is clearly less safe: with comparable calendar methods about 13 of 100 women get pregnant per year.'**
+  String get strictOffText;
+
+  /// No description provided for @turnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
+
+  /// No description provided for @specialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Special situation'**
+  String get specialTitle;
+
+  /// No description provided for @specialSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Breastfeeding, recently pregnant, hormonal contraception now or recently stopped, menopause. Everything stays red until cycles are regular again.'**
+  String get specialSub;
+
+  /// No description provided for @twoPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Two phones'**
+  String get twoPhones;
+
+  /// No description provided for @twoPhonesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries from both phones are merged. If the same thing was changed on both, the newer change wins.'**
+  String get twoPhonesText;
+
+  /// No description provided for @homeSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic at home'**
+  String get homeSync;
+
+  /// No description provided for @showQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show data as QR code'**
+  String get showQr;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get scanQr;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @backupText.
+  ///
+  /// In en, this message translates to:
+  /// **'The text contains all entries, unencrypted. Only send it to yourself.'**
+  String get backupText;
+
+  /// No description provided for @shareData.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as text'**
+  String get shareData;
+
+  /// No description provided for @shareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle Tracker data'**
+  String get shareSubject;
+
+  /// No description provided for @pasteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste text'**
+  String get pasteData;
+
+  /// No description provided for @fromClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'From clipboard'**
+  String get fromClipboard;
+
+  /// No description provided for @merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get merge;
+
+  /// No description provided for @replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replace;
+
+  /// No description provided for @replaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get replaceTitle;
+
+  /// No description provided for @replaceText.
+  ///
+  /// In en, this message translates to:
+  /// **'All entries become as in the pasted text. This also applies to a connected second phone.'**
+  String get replaceText;
+
+  /// No description provided for @dataTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Data taken over.'**
+  String get dataTaken;
+
+  /// No description provided for @dataSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything was already up to date.'**
+  String get dataSame;
+
+  /// No description provided for @dataInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not Cycle Tracker data.'**
+  String get dataInvalid;
+
+  /// No description provided for @deleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get deleteAll;
+
+  /// No description provided for @deleteAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data?'**
+  String get deleteAllTitle;
+
+  /// No description provided for @deleteAllText.
+  ///
+  /// In en, this message translates to:
+  /// **'All entries on this phone are deleted for good and the connection to the home server is removed. The other phone and the server keep their data.'**
+  String get deleteAllText;
+
+  /// No description provided for @qrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other phone: More > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.'**
+  String get qrHint;
+
+  /// No description provided for @qrPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {i} of {n}'**
+  String qrPart(int i, int n);
+
+  /// No description provided for @scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the code on the other phone.'**
+  String get scanHint;
+
+  /// No description provided for @scanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {n} parts'**
+  String scanProgress(int done, int n);
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Please scan again.'**
+  String get scanFailed;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to the camera. Allow it for Cycle Tracker in the phone settings.'**
+  String get cameraFailed;
+
+  /// No description provided for @connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the home server.'**
+  String get connected;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Both phones stay the same automatically as long as they are in the home Wi-Fi. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, the server cannot read it.'**
+  String get syncIntro;
+
+  /// No description provided for @syncScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan connection code of the other phone'**
+  String get syncScan;
+
+  /// No description provided for @syncOrEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Or enter it for the first phone:'**
+  String get syncOrEnter;
+
+  /// No description provided for @syncAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get syncAddress;
+
+  /// No description provided for @syncAddressInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid address'**
+  String get syncAddressInvalid;
+
+  /// No description provided for @syncPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get syncPassphrase;
+
+  /// No description provided for @syncPassphraseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get syncPassphraseShort;
+
+  /// No description provided for @syncConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get syncConnect;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncShowCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the second phone'**
+  String get syncShowCode;
+
+  /// No description provided for @syncCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other phone: More > Scan QR code. The code contains the key to all data, do not send it to anyone.'**
+  String get syncCodeHint;
+
+  /// No description provided for @syncDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get syncDisconnect;
+
+  /// No description provided for @syncDisconnectText.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone then keeps its data but no longer syncs.'**
+  String get syncDisconnectText;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing …'**
+  String get syncRunning;
+
+  /// No description provided for @syncOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced at {time}'**
+  String syncOk(String time);
+
+  /// No description provided for @syncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNever;
+
+  /// No description provided for @syncUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Home server not reachable'**
+  String get syncUnreachable;
+
+  /// No description provided for @syncWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejects the passphrase'**
+  String get syncWrongPassphrase;
+
+  /// No description provided for @syncUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The data on the server cannot be read'**
+  String get syncUnreadable;
+
+  /// No description provided for @syncProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Cycle Tracker server at this address'**
+  String get syncProtocol;
+
+  /// No description provided for @syncConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone is syncing right now, trying again'**
+  String get syncConflict;
+
+  /// No description provided for @introText.
+  ///
+  /// In en, this message translates to:
+  /// **'Green means infertile, red means: pregnancy is possible.'**
+  String get introText;
+
+  /// No description provided for @introCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read this. I understand that the app does not guarantee safe contraception.'**
+  String get introCheck;
+
+  /// No description provided for @pastPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Past periods'**
+  String get pastPeriods;
+
+  /// No description provided for @pastPeriodsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the first day of bleeding of the last periods, as many as you know for sure. The more, the better the forecast. Please do not guess: wrong data is worse than none.'**
+  String get pastPeriodsText;
+
+  /// No description provided for @fromOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over from the other phone'**
+  String get fromOtherPhone;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @firstDayOfPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of a period'**
+  String get firstDayOfPeriod;
+
+  /// No description provided for @addLastPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Add last period'**
+  String get addLastPeriod;
+
+  /// No description provided for @addEarlierPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Add earlier period'**
+  String get addEarlierPeriod;
+
+  /// No description provided for @enterLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter later'**
+  String get enterLater;
+
+  /// No description provided for @letsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s go'**
+  String get letsGo;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en', 'hu'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'hu':
+      return AppLocalizationsHu();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

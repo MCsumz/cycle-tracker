@@ -1,7 +1,7 @@
 /// Rechenkern: bestimmt rote und grüne Tage.
 ///
 /// Grundsatz: Im Zweifel ist ein Tag rot. Die Regeln im Einzelnen stehen in
-/// docs/METHODE.md, jede davon ist in test/engine_test.dart abgedeckt.
+/// docs/METHOD.md, jede davon ist in test/engine_test.dart abgedeckt.
 library;
 
 import 'dart:math';
@@ -10,15 +10,29 @@ import 'models.dart';
 
 enum DayColor { green, red, none }
 
-enum Phase {
-  menstruation('Menstruation'),
-  follicular('Follikelphase'),
-  fertile('Fruchtbares Fenster'),
-  ovulation('Eisprung'),
-  luteal('Lutealphase');
+enum Phase { menstruation, follicular, fertile, ovulation, luteal }
 
-  const Phase(this.label);
-  final String label;
+/// Warum ein Tag seine Farbe hat. Die Texte dazu stehen in lib/l10n.
+enum Reason {
+  noPeriod,
+  special,
+  tempConfirmed,
+  longerThanAll,
+  calendarAfter,
+  calendarBefore,
+  strictNoTemps,
+  waiting,
+  tooFew,
+  outside,
+  variable,
+  lateSign,
+  earlySign,
+  maybeSpotting,
+  possible,
+  tooFar,
+  forecastVariable,
+  forecastOverdue,
+  forecastGreen,
 }
 
 /// Ab so vielen abgeschlossenen Zyklen gibt es grüne Tage nach Kalender.
@@ -30,10 +44,15 @@ const learnedCycles = 12;
 /// Schwanken die Zyklen stärker, weist der Kalender kein Grün mehr aus.
 const maxSpread = 10;
 
+/// Außerhalb dieser Zykluslängen gilt der Kalender nicht (wie bei Persona).
+const minLength = 23;
+const maxLength = 35;
+
 class CycleStats {
   CycleStats(List<int> all)
       : lengths = all.where((l) => l >= 15 && l <= 60).toList(),
-        excluded = all.where((l) => l < 15 || l > 60).length;
+        excluded = all.where((l) => l < 15 || l > 60).length,
+        outside = all.where((l) => l < minLength || l > maxLength).length;
 
   /// Verwertbare Zykluslängen, älteste zuerst (höchstens die letzten 12).
   final List<int> lengths;
@@ -41,6 +60,9 @@ class CycleStats {
   /// Nicht verwertbare Abstände (vermutlich vergessener Eintrag oder
   /// Zwischenblutung).
   final int excluded;
+
+  /// Zyklen außerhalb von [minLength] bis [maxLength] Tagen.
+  final int outside;
 
   int get count => lengths.length;
   bool get enough => count >= minCycles;
@@ -169,7 +191,7 @@ class DayInfo {
   const DayInfo({
     required this.date,
     this.color = DayColor.none,
-    this.reason = '',
+    this.reason = Reason.noPeriod,
     this.confirmed = false,
     this.forecast = false,
     this.cycleDay,
@@ -181,7 +203,7 @@ class DayInfo {
 
   final DateTime date;
   final DayColor color;
-  final String reason;
+  final Reason reason;
 
   /// Grün, weil der Eisprung per Temperatur nachgewiesen ist.
   final bool confirmed;
@@ -229,8 +251,9 @@ class CycleEngine {
   /// Darf der Kalender allein grüne Tage ausweisen?
   bool get calendarUsable =>
       stats.enough &&
-      stats.excluded < 2 &&
+      stats.outside == 0 &&
       stats.spread <= maxSpread &&
+      !data.strictMode &&
       !data.specialSituation;
 
   /// Erster roter Tag: kürzester Zyklus minus 21 ist der letzte grüne, nie
@@ -379,81 +402,54 @@ class CycleEngine {
     );
   }
 
-  (DayColor, String) _color(Cycle c, int n) {
+  (DayColor, Reason) _color(Cycle c, int n) {
     if (data.specialSituation) {
-      return (
-        DayColor.red,
-        'Besondere Situation aktiv (Stillzeit, nach Geburt oder Hormonen): keine grünen Tage.'
-      );
+      return (DayColor.red, Reason.special);
     }
     final from = c.greenFrom;
     if (from != null && n >= from) {
       if (c.shift != null) {
-        return (
-          DayColor.green,
-          'Der Temperaturanstieg ist bestätigt, der Eisprung ist vorbei.'
-        );
+        return (DayColor.green, Reason.tempConfirmed);
       }
       if (n > c.limit!) {
-        return (
-          DayColor.red,
-          'Der Zyklus ist länger als alle bisherigen. Der Eisprung kann sich verschoben haben.'
-        );
+        return (DayColor.red, Reason.longerThanAll);
       }
-      return (
-        DayColor.green,
-        'Nach dem Kalender ist der Eisprung vorbei. Er ist nicht gemessen.'
-      );
+      return (DayColor.green, Reason.calendarAfter);
     }
     if (n < c.firstRed) {
+      return (DayColor.green, Reason.calendarBefore);
+    }
+    if (data.strictMode && c.shift == null) {
       return (
-        DayColor.green,
-        'Früher Zyklustag, nach dem Kalender noch vor dem fruchtbaren Fenster.'
+        DayColor.red,
+        c.tempMode ? Reason.waiting : Reason.strictNoTemps,
       );
     }
     if (!stats.enough && !c.tempMode) {
-      return (
-        DayColor.red,
-        'Noch zu wenig Daten: Grüne Tage gibt es ab $minCycles abgeschlossenen Zyklen oder mit Temperaturmessung.'
-      );
+      return (DayColor.red, Reason.tooFew);
     }
-    if (stats.excluded >= 2 && !c.tempMode) {
-      return (
-        DayColor.red,
-        'Mehrere Zyklen sind ungewöhnlich lang oder kurz. Damit ist der Kalender nicht verlässlich.'
-      );
+    if (stats.outside > 0 && !c.tempMode) {
+      return (DayColor.red, Reason.outside);
     }
     if (stats.spread > maxSpread && !c.tempMode) {
       return (
         DayColor.red,
-        'Die Zyklen schwanken zu stark für den Kalender. Grün gibt es nur mit Temperaturmessung.',
+        Reason.variable,
       );
     }
     if (c.tempMode && c.shift == null && n > calendarLastRed) {
-      return (
-        DayColor.red,
-        'Es fehlt noch der bestätigte Temperaturanstieg. Bis dahin bleibt es rot.'
-      );
+      return (DayColor.red, Reason.waiting);
     }
     if (c.signExtends && n > calendarLastRed) {
-      return (
-        DayColor.red,
-        'LH-Test oder Zervixschleim deuten auf einen späteren Eisprung hin.'
-      );
+      return (DayColor.red, Reason.lateSign);
     }
     if (c.earlySign && n < calendarFirstRed) {
-      return (
-        DayColor.red,
-        'Zervixschleim oder LH-Test zeigen, dass die fruchtbare Zeit schon beginnt.'
-      );
+      return (DayColor.red, Reason.earlySign);
     }
     if (c.shortBefore && n < calendarFirstRed) {
-      return (
-        DayColor.red,
-        'Die letzte Blutung ist weniger als 21 Tage her. Das kann eine Zwischenblutung sein.'
-      );
+      return (DayColor.red, Reason.maybeSpotting);
     }
-    return (DayColor.red, 'In dieser Zeit ist eine Schwangerschaft möglich.');
+    return (DayColor.red, Reason.possible);
   }
 
   DayInfo _forecast(DateTime date, Cycle c, int n) {
@@ -490,12 +486,9 @@ class CycleEngine {
 
   /// Ein künftiger Tag ist nur grün, wenn er es für jeden denkbaren Beginn
   /// der nächsten Perioden wäre.
-  (DayColor, String) _forecastColor(DateTime date, Cycle c, int n) {
-    const none = (DayColor.none, 'Zu weit in der Zukunft für eine Aussage.');
-    const variable = (
-      DayColor.red,
-      'Prognose: Je nach Beginn der nächsten Periode kann dieser Tag fruchtbar sein.'
-    );
+  (DayColor, Reason) _forecastColor(DateTime date, Cycle c, int n) {
+    const none = (DayColor.none, Reason.tooFar);
+    const variable = (DayColor.red, Reason.forecastVariable);
     if (!calendarUsable) {
       final (color, reason) = _color(c, n);
       if (n <= 35) {
@@ -508,10 +501,7 @@ class CycleEngine {
     }
     if (overdue) {
       return daysBetween(today, date) <= 14
-          ? (
-              DayColor.red,
-              'Die Periode ist überfällig. Eine Prognose gibt es erst wieder, wenn sie eingetragen ist.'
-            )
+          ? (DayColor.red, Reason.forecastOverdue)
           : none;
     }
     final lo = stats.calcShortest;
@@ -528,17 +518,11 @@ class CycleEngine {
     if (offset < lo1 + calendarFirstRed - 1) {
       // Entweder noch dieser Zyklus oder schon die ersten Tage des nächsten.
       return c.greenFrom != null && n >= c.greenFrom!
-          ? (
-              DayColor.green,
-              'Prognose. Gilt nur, wenn die Periode wie erwartet kommt.'
-            )
+          ? (DayColor.green, Reason.forecastGreen)
           : _color(c, n);
     }
     if (offset > hi1 + hi + calendarLastRed - 1) return none;
-    return (
-      DayColor.green,
-      'Prognose. Gilt nur, wenn die nächste Periode wie erwartet kommt.'
-    );
+    return (DayColor.green, Reason.forecastGreen);
   }
 
   Phase _phase(int n, int ovulation, bool bleeding) {

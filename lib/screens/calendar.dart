@@ -42,19 +42,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
           child: Row(
             children: [
               IconButton(
-                  tooltip: 'Vorheriger Monat',
+                  tooltip: context.l.prevMonth,
                   onPressed: () => _go(_page - 1),
                   icon: const Icon(Icons.chevron_left)),
               Expanded(
                 child: GestureDetector(
                   onTap: () => _go(_origin),
-                  child: Text('${months[m.month - 1]} ${m.year}',
+                  child: Text(context.l.month(m),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge),
                 ),
               ),
               IconButton(
-                  tooltip: 'Nächster Monat',
+                  tooltip: context.l.nextMonth,
                   onPressed: () => _go(_page + 1),
                   icon: const Icon(Icons.chevron_right)),
             ],
@@ -64,7 +64,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Row(
             children: [
-              for (final w in weekdays)
+              for (final w in context.l.weekdays)
                 Expanded(
                     child: Text(w,
                         textAlign: TextAlign.center,
@@ -80,7 +80,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 MonthGrid(store: widget.store, month: _month(p)),
           ),
         ),
-        const _Legend(),
+        // Bei großer Schrift scrollt die Legende, statt den Kalender zu
+        // verdrängen.
+        ConstrainedBox(
+          constraints:
+              BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .2),
+          child: const SingleChildScrollView(child: _Legend()),
+        ),
       ],
     );
   }
@@ -137,6 +143,7 @@ class DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final colors = AppColors.of(context);
     final scheme = Theme.of(context).colorScheme;
     final solid = !info.forecast && info.color != DayColor.none;
@@ -156,10 +163,13 @@ class DayCell extends StatelessWidget {
     ];
     return Semantics(
       button: true,
-      label: '${fmtDay(info.date)}, ${colorTitle(info.color)}'
-          '${info.isPeriod ? ', Periode' : ''}'
-          '${info.isPredictedPeriod ? ', Periode erwartet' : ''}'
-          '${info.isOvulation ? ', Eisprung' : ''}',
+      label: [
+        l.day(info.date),
+        l.colorTitle(info.color),
+        if (info.isPeriod) l.period,
+        if (info.isPredictedPeriod) l.periodExpected,
+        if (info.isOvulation) l.phaseOvulation,
+      ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       child: Padding(
@@ -208,6 +218,7 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final c = AppColors.of(context);
     final style = Theme.of(context).textTheme.bodySmall;
     Widget box(Color color, String t) => Row(
@@ -237,20 +248,20 @@ class _Legend extends StatelessWidget {
         spacing: 14,
         runSpacing: 6,
         children: [
-          box(c.green, 'unfruchtbar'),
-          box(c.red, 'fruchtbar möglich'),
+          box(c.green, l.legendGreen),
+          box(c.red, l.legendRed),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               box(c.greenSoft, ''),
-              Flexible(child: box(c.redSoft, 'hell = Prognose')),
+              Flexible(child: box(c.redSoft, l.legendForecast)),
             ],
           ),
-          box(c.none, 'keine Aussage'),
-          icon(Icons.water_drop, c.red, 'Periode'),
-          icon(Icons.egg, c.egg, 'Eisprung'),
-          icon(Icons.verified, c.green, 'gemessen'),
-          icon(Icons.favorite, Theme.of(context).colorScheme.onSurface, 'Sex'),
+          box(c.none, l.legendNone),
+          icon(Icons.water_drop, c.red, l.period),
+          icon(Icons.egg, c.egg, l.phaseOvulation),
+          icon(Icons.verified, c.green, l.legendMeasured),
+          icon(Icons.favorite, Theme.of(context).colorScheme.onSurface, l.sex),
         ],
       ),
     );

@@ -1,7 +1,7 @@
 name: cycle_tracker
-description: Zykluskalender mit roten und grünen Tagen.
+description: Cycle calendar with red and green days.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.6.0
@@ -11,8 +11,12 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  intl: any
   shared_preferences: ^2.3.0
   share_plus: ">=11.0.0 <20.0.0"
+  mobile_scanner: ^7.4.1
+  qr_flutter: ^4.1.0
+  pointycastle: ^4.0.0
 
 dev_dependencies:
   flutter_test:
@@ -22,6 +26,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/icon.png
 

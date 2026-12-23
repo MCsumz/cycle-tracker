@@ -1,46 +1,59 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'doc.dart';
 import 'engine.dart';
 import 'models.dart';
 
 /// Hält alle Daten, speichert sie lokal auf dem Gerät und rechnet neu.
 class Store extends ChangeNotifier {
-  Store(this._prefs, this.data, {DateTime? today}) : _fixedToday = today {
+  Store._(this.prefs, this.doc, this._accepted, this._fixedToday, this._now) {
     _recompute();
   }
 
   static const _key = 'data';
   static const _brokenKey = 'data_broken';
+  static const _acceptedKey = 'accepted';
+  static const _languageKey = 'language';
 
-  static Future<Store> load({DateTime? today}) async {
+  static Future<Store> load({DateTime? today, int Function()? now}) async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
-    var data = AppData();
+    var doc = Doc();
+    var accepted = prefs.getBool(_acceptedKey);
     if (raw != null) {
       try {
-        data = _decode(raw);
+        doc = Doc.parse(raw);
+        // 0.1.0 hatte die Bestätigung noch bei den Daten.
+        accepted ??= raw.contains('"accepted":true');
       } catch (_) {
         // Nicht lesbare Daten aufheben statt überschreiben.
         await prefs.setString(_brokenKey, raw);
       }
     }
-    return Store(prefs, data, today: today);
+    return Store._(
+      prefs,
+      doc,
+      accepted ?? false,
+      today,
+      now ?? () => DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    );
   }
 
-  static AppData _decode(String raw) =>
-      AppData.fromJson(Map<String, dynamic>.from(jsonDecode(raw) as Map));
-
-  final SharedPreferences _prefs;
+  final SharedPreferences prefs;
   final DateTime? _fixedToday;
-  AppData data;
+  final int Function() _now;
+  bool _accepted;
+  Doc doc;
+  late AppData data;
   late CycleEngine engine;
 
   DateTime get today => _fixedToday ?? todayDate();
 
-  void _recompute() => engine = CycleEngine(data, today);
+  void _recompute() {
+    data = doc.toData(accepted: _accepted);
+    engine = CycleEngine(data, today);
+  }
 
   /// Nach Mitternacht oder beim Zurückkehren in die App aufrufen.
   void refreshDay() {
@@ -51,31 +64,48 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> _changed() async {
-    data.periods.sort((a, b) => a.start.compareTo(b.start));
     _recompute();
     notifyListeners();
-    await _prefs.setString(_key, jsonEncode(data.toJson()));
+    await prefs.setString(_key, doc.encode());
   }
 
-  Future<void> accept() {
-    data.accepted = true;
-    return _changed();
+  Future<void> _set(Map<String, Object?> values) async {
+    final now = _now();
+    var changed = false;
+    values.forEach((k, v) => changed = doc.set(k, v, now) || changed);
+    if (changed) await _changed();
   }
 
-  Future<void> setSpecialSituation(bool v) {
-    data.specialSituation = v;
-    return _changed();
+  Future<void> accept() async {
+    _accepted = true;
+    await prefs.setBool(_acceptedKey, true);
+    await _changed();
   }
+
+  /// Gilt nur für dieses Handy. null = Sprache des Handys.
+  String? get language => prefs.getString(_languageKey);
+
+  Future<void> setLanguage(String? code) async {
+    code == null
+        ? await prefs.remove(_languageKey)
+        : await prefs.setString(_languageKey, code);
+    notifyListeners();
+  }
+
+  Future<void> setSpecialSituation(bool v) => _set({Doc.specialKey: v});
+
+  Future<void> setStrictMode(bool v) => _set({Doc.strictKey: v});
 
   DayLog log(DateTime d) => data.logs[dayKey(d)] ?? const DayLog();
 
-  Future<void> setLog(DateTime d, DayLog l) {
-    if (l.isEmpty) {
-      data.logs.remove(dayKey(d));
-    } else {
-      data.logs[dayKey(d)] = l;
-    }
-    return _changed();
+  /// Schreibt nur die Felder, die sich gegenüber [before] geändert haben.
+  /// Was inzwischen vom anderen Handy kam, bleibt so erhalten.
+  Future<void> setLog(DateTime d, DayLog l, {DayLog? before}) {
+    final old = (before ?? log(d)).toFields();
+    return _set({
+      for (final e in l.toFields().entries)
+        if ('${e.value}' != '${old[e.key]}') Doc.logKey(d, e.key): e.value,
+    });
   }
 
   Period? periodStartingOn(DateTime d) {
@@ -105,44 +135,30 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> addPeriod(DateTime start) async {
-    if (periodStartingOn(start) != null) return;
-    data.periods.add(Period(start));
+    if (periodStartingOn(start) == null) await _set({Doc.periodKey(start): ''});
+  }
+
+  Future<void> setPeriodEnd(Period p, DateTime? end) =>
+      _set({Doc.periodKey(p.start): end == null ? '' : dayKey(end)});
+
+  Future<void> removePeriod(Period p) => _set({Doc.periodKey(p.start): null});
+
+  /// Führt Daten eines anderen Geräts mit den eigenen zusammen.
+  Future<bool> mergeIn(Doc other) async {
+    if (!doc.merge(other)) return false;
     await _changed();
+    return true;
   }
 
-  Future<void> movePeriod(Period p, DateTime start) {
-    p.start = start;
-    if (p.end != null && p.end!.isBefore(start)) p.end = null;
-    return _changed();
-  }
+  /// Macht [backup] zum neuen Stand, auch gegenüber verbundenen Geräten.
+  Future<void> restore(Doc backup) => _set({
+        for (final k in {...doc.entries.keys, ...backup.entries.keys})
+          k: backup.value(k),
+      });
 
-  Future<void> setPeriodEnd(Period p, DateTime? end) {
-    p.end = end;
-    return _changed();
-  }
-
-  Future<void> removePeriod(Period p) {
-    data.periods.remove(p);
-    return _changed();
-  }
-
-  String export() => jsonEncode(data.toJson());
-
-  /// Ersetzt alle Daten. Wirft FormatException, wenn der Text nicht passt.
-  Future<void> import(String text) {
-    final AppData next;
-    try {
-      next = _decode(text.trim());
-    } catch (_) {
-      throw const FormatException('Keine Cycle-Tracker-Daten');
-    }
-    next.accepted = data.accepted;
-    data = next;
-    return _changed();
-  }
-
+  /// Löscht alles auf diesem Gerät, ohne es anderen Geräten mitzuteilen.
   Future<void> deleteAll() {
-    data = AppData(accepted: data.accepted);
+    doc = Doc();
     return _changed();
   }
 }

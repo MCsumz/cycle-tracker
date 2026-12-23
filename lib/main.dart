@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/calendar.dart';
 import 'screens/cycles.dart';
@@ -9,38 +8,48 @@ import 'screens/home.dart';
 import 'screens/more.dart';
 import 'screens/onboarding.dart';
 import 'store.dart';
+import 'sync/home_sync.dart';
 import 'ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(CycleTrackerApp(store: await Store.load()));
+  final store = await Store.load();
+  runApp(CycleTrackerApp(store: store, sync: HomeSync(store)));
 }
 
 class CycleTrackerApp extends StatelessWidget {
-  const CycleTrackerApp({super.key, required this.store});
+  const CycleTrackerApp({super.key, required this.store, required this.sync});
   final Store store;
+  final HomeSync sync;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Cycle Tracker',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        locale: const Locale('de', 'AT'),
-        supportedLocales: const [Locale('de', 'AT'), Locale('de')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: ListenableBuilder(
-          listenable: store,
-          builder: (context, _) => store.data.accepted
-              ? Shell(store: store)
-              : Onboarding(store: store),
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => MaterialApp(
+          title: 'Cycle Tracker',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          locale: store.language == null ? null : Locale(store.language!),
+          // Die Länder bestimmen Datumsformat und Wochenbeginn. Englisch
+          // steht vorne und gilt damit für alle anderen Handy-Sprachen.
+          supportedLocales: const [
+            Locale('en', 'GB'),
+            Locale('de', 'AT'),
+            Locale('hu'),
+          ],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: store.data.accepted
+              ? Shell(store: store, sync: sync)
+              : Onboarding(store: store, sync: sync),
         ),
       );
 }
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.store});
+  const Shell({super.key, required this.store, required this.sync});
   final Store store;
+  final HomeSync sync;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -56,6 +65,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.sync.setForeground(true);
     _clock = Timer.periodic(
       const Duration(seconds: 30),
       (_) => widget.store.refreshDay(),
@@ -66,47 +76,60 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void dispose() {
     _clock.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    widget.sync.setForeground(false);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) widget.store.refreshDay();
+    if (state == AppLifecycleState.resumed) {
+      widget.store.refreshDay();
+      widget.sync.setForeground(true);
+    } else if (state == AppLifecycleState.hidden) {
+      widget.sync.setForeground(false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
+    final sync = widget.sync;
+    final l = context.l;
     return Scaffold(
       appBar: AppBar(
-          title: Text(
-              const ['Cycle Tracker', 'Kalender', 'Zyklen', 'Mehr'][_tab])),
+          title: Text([
+        'Cycle Tracker',
+        l.tabCalendar,
+        l.tabCycles,
+        l.tabMore,
+      ][_tab])),
       body: SafeArea(
         top: false,
         child: switch (_tab) {
-          0 => HomeScreen(store: store),
+          0 => HomeScreen(store: store, sync: sync),
           1 => CalendarScreen(store: store),
-          2 => CyclesScreen(store: store),
-          _ => MoreScreen(store: store),
+          2 => CyclesScreen(store: store, sync: sync),
+          _ => MoreScreen(store: store, sync: sync),
         },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-              icon: Icon(Icons.today_outlined),
-              selectedIcon: Icon(Icons.today),
-              label: 'Heute'),
+              icon: const Icon(Icons.today_outlined),
+              selectedIcon: const Icon(Icons.today),
+              label: l.tabToday),
           NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Kalender'),
+              icon: const Icon(Icons.calendar_month_outlined),
+              selectedIcon: const Icon(Icons.calendar_month),
+              label: l.tabCalendar),
           NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights),
-              label: 'Zyklen'),
-          NavigationDestination(icon: Icon(Icons.more_horiz), label: 'Mehr'),
+              icon: const Icon(Icons.insights_outlined),
+              selectedIcon: const Icon(Icons.insights),
+              label: l.tabCycles),
+          NavigationDestination(
+              icon: const Icon(Icons.more_horiz), label: l.tabMore),
         ],
       ),
     );
