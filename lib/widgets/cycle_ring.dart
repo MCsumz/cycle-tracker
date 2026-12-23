@@ -71,9 +71,20 @@ class _RingPainter extends CustomPainter {
           stroke
             ..color =
                 d.forecast ? colors.soft(d.color) : colors.strong(d.color));
+      if (d.isFertileWindow) {
+        canvas.drawArc(
+            Rect.fromCircle(center: center, radius: radius + 16),
+            -pi / 2 + i * step,
+            step,
+            false,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 5
+              ..color = colors.egg);
+      }
       if (d.isPeriod || d.isPredictedPeriod) {
         _icon(canvas, Icons.water_drop, at(i, radius + 19), 12,
-            d.forecast ? colors.red.withValues(alpha: .5) : colors.red);
+            d.forecast ? colors.redIcon.withValues(alpha: .5) : colors.redIcon);
       }
       if (d.isOvulation) {
         _icon(canvas, Icons.egg, at(i, radius + 19), 16, colors.egg);

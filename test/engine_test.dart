@@ -197,6 +197,30 @@ void main() {
     });
   });
 
+  test('fruchtbarste Tage: die fünf vor dem Eisprung, nie auf Grün', () {
+    final e = at(history([]), 20);
+    final a = history([]);
+    expect([
+      for (var n = 1; n <= 28; n++)
+        if (e.info(day(a, n)).isFertileWindow) n
+    ], [
+      9,
+      10,
+      11,
+      12,
+      13
+    ]);
+    for (final h in [
+      year,
+      twice([24, 23, 26, 25, 24, 26])
+    ]) {
+      for (var n = 1; n <= 60; n++) {
+        final i = at(history(h), 1).info(day(history(h), n));
+        if (i.color == DayColor.green) expect(i.isFertileWindow, isFalse);
+      }
+    }
+  });
+
   group('Eisprungschmerz', () {
     test('beendet frühes Grün und schiebt spätes Grün hinaus', () {
       final a = history(year);

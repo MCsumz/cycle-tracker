@@ -52,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _Fact(
                   icon: Icons.water_drop,
-                  color: AppColors.of(context).red,
+                  color: AppColors.of(context).redIcon,
                   label: l.nextPeriod,
                   value: _nextText(l, next!, store.today),
                 ),
@@ -126,9 +126,7 @@ class _StatusCard extends StatelessWidget {
     final none = info.color == DayColor.none;
     final bg = none
         ? Theme.of(context).colorScheme.surfaceContainerHighest
-        : colors.dark
-            ? colors.soft(info.color)
-            : colors.strong(info.color);
+        : colors.strong(info.color);
     final fg = none ? Theme.of(context).colorScheme.onSurface : Colors.white;
     final text = Theme.of(context).textTheme;
     return Container(

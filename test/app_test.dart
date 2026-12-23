@@ -10,6 +10,7 @@ import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:cycle_tracker/sync/qr_transfer.dart';
 import 'package:cycle_tracker/ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -128,6 +129,16 @@ void main() {
     await t.tap(find.text('Ausschalten'));
     await t.pumpAndSettle();
     expect(s.data.strictMode, isFalse);
+  });
+
+  testWidgets('Symbole der Statusleiste sind in beiden Designs lesbar',
+      (t) async {
+    await open(t);
+    expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.dark);
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+    await t.pumpAndSettle();
+    expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
   });
 
   testWidgets('Sprache wechseln', (t) async {

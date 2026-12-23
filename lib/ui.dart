@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import 'engine.dart';
@@ -18,11 +19,16 @@ class AppColors {
       AppColors(Theme.of(c).brightness == Brightness.dark);
   final bool dark;
 
-  Color get red => dark ? const Color(0xFFF0546F) : const Color(0xFFD8334F);
-  Color get green => dark ? const Color(0xFF3FBF86) : const Color(0xFF1E8E5C);
-  Color get redSoft => dark ? const Color(0xFF5A2430) : const Color(0xFFFFD3DA);
+  /// Rot und Grün sind in beiden Designs gleich, damit ein Tag überall gleich
+  /// aussieht. Blass, also näher am Hintergrund, heißt Prognose.
+  Color get red => const Color(0xFFD8334F);
+  Color get green => const Color(0xFF1E8E5C);
+  Color get redSoft => dark ? const Color(0xFF5E2B36) : const Color(0xFFFFD3DA);
   Color get greenSoft =>
-      dark ? const Color(0xFF1C4A37) : const Color(0xFFC9EEDB);
+      dark ? const Color(0xFF1F4A38) : const Color(0xFFC9EEDB);
+
+  /// Für kleine Symbole auf dem Hintergrund.
+  Color get redIcon => dark ? const Color(0xFFFF8095) : red;
   Color get none => dark ? const Color(0xFF3A3336) : const Color(0xFFEDE6E8);
   Color get egg => dark ? const Color(0xFFFFC857) : const Color(0xFFE09A00);
 
@@ -56,7 +62,17 @@ ThemeData buildTheme(Brightness b) {
         side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
       ),
     ),
-    appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent),
+    appBarTheme: AppBarTheme(
+      backgroundColor: Colors.transparent,
+      // Aus der durchsichtigen Farbe leitet Flutter sonst immer helle
+      // Symbole ab, die im hellen Design unsichtbar sind.
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            b == Brightness.light ? Brightness.dark : Brightness.light,
+        statusBarBrightness: b,
+      ),
+    ),
   );
 }
 

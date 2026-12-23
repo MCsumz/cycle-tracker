@@ -523,7 +523,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendForecast.
   ///
   /// In en, this message translates to:
-  /// **'light = forecast'**
+  /// **'faded = forecast'**
   String get legendForecast;
 
   /// No description provided for @legendNone.
@@ -1395,6 +1395,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ovulation pain: day {days}'**
   String rowOvulationPain(String days);
+
+  /// No description provided for @legendFertile.
+  ///
+  /// In en, this message translates to:
+  /// **'most fertile (estimate)'**
+  String get legendFertile;
 }
 
 class _AppLocalizationsDelegate

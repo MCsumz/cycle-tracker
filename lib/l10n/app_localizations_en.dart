@@ -279,7 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendRed => 'possibly fertile';
 
   @override
-  String get legendForecast => 'light = forecast';
+  String get legendForecast => 'faded = forecast';
 
   @override
   String get legendNone => 'no statement';
@@ -784,4 +784,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String rowOvulationPain(String days) {
     return 'ovulation pain: day $days';
   }
+
+  @override
+  String get legendFertile => 'most fertile (estimate)';
 }

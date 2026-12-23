@@ -217,6 +217,9 @@ class DayInfo {
   final bool isPeriod;
   final bool isPredictedPeriod;
   final bool isOvulation;
+
+  /// Einer der fünf Tage vor dem (meist nur geschätzten) Eisprung.
+  bool get isFertileWindow => phase == Phase.fertile && color != DayColor.green;
 }
 
 class CycleEngine {

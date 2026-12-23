@@ -172,7 +172,7 @@
   "periodExpected": "Period expected",
   "legendGreen": "infertile",
   "legendRed": "possibly fertile",
-  "legendForecast": "light = forecast",
+  "legendForecast": "faded = forecast",
   "legendNone": "no statement",
   "legendMeasured": "measured",
   "sex": "Sex",
@@ -441,5 +441,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "legendFertile": "most fertile (estimate)"
 }

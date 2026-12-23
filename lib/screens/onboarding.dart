@@ -111,7 +111,7 @@ class _OnboardingState extends State<Onboarding> {
       for (final p in starts)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.water_drop, color: AppColors.of(context).red),
+          leading: Icon(Icons.water_drop, color: AppColors.of(context).redIcon),
           title: Text(l.day(p.start)),
           subtitle: Text('${p.start.year}'),
           trailing: IconButton(

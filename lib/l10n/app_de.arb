@@ -70,7 +70,7 @@
   "periodExpected": "Periode erwartet",
   "legendGreen": "unfruchtbar",
   "legendRed": "fruchtbar möglich",
-  "legendForecast": "hell = Prognose",
+  "legendForecast": "blass = Prognose",
   "legendNone": "keine Aussage",
   "legendMeasured": "gemessen",
   "sex": "Sex",
@@ -215,5 +215,6 @@
   "letsGo": "Los geht’s",
   "ovulationPain": "Eisprungschmerz",
   "ovulationPainSub": "Ziehen im Unterbauch rund um den Eisprung, oft auf einer Seite. Macht nur Tage rot, nie grün",
-  "rowOvulationPain": "Eisprungschmerz: Tag {days}"
+  "rowOvulationPain": "Eisprungschmerz: Tag {days}",
+  "legendFertile": "am fruchtbarsten (geschätzt)"
 }

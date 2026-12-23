@@ -280,7 +280,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get legendRed => 'fruchtbar möglich';
 
   @override
-  String get legendForecast => 'hell = Prognose';
+  String get legendForecast => 'blass = Prognose';
 
   @override
   String get legendNone => 'keine Aussage';
@@ -786,4 +786,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String rowOvulationPain(String days) {
     return 'Eisprungschmerz: Tag $days';
   }
+
+  @override
+  String get legendFertile => 'am fruchtbarsten (geschätzt)';
 }

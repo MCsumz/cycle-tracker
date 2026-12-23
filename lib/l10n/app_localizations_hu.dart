@@ -771,4 +771,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String rowOvulationPain(String days) {
     return 'peteérési fájdalom: $days. nap';
   }
+
+  @override
+  String get legendFertile => 'legtermékenyebb (becsült)';
 }

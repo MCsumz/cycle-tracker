@@ -39,6 +39,11 @@ class CycleTrackerApp extends StatelessWidget {
             Locale('hu'),
           ],
           localizationsDelegates: AppLocalizations.localizationsDelegates,
+          // Für Seiten ohne AppBar.
+          builder: (context, child) => AnnotatedRegion(
+            value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+            child: child!,
+          ),
           home: store.data.accepted
               ? Shell(store: store, sync: sync)
               : Onboarding(store: store, sync: sync),

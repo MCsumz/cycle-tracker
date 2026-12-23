@@ -215,5 +215,6 @@
   "letsGo": "Kezdjük",
   "ovulationPain": "Peteérési fájdalom",
   "ovulationPainSub": "Húzó érzés az alhasban a peteérés körül, gyakran az egyik oldalon. Csak pirossá tehet napokat, zölddé soha",
-  "rowOvulationPain": "peteérési fájdalom: {days}. nap"
+  "rowOvulationPain": "peteérési fájdalom: {days}. nap",
+  "legendFertile": "legtermékenyebb (becsült)"
 }

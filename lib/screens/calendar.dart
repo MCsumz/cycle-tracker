@@ -129,6 +129,9 @@ class MonthGrid extends StatelessWidget {
   }
 }
 
+/// Balken der fruchtbarsten Tage.
+const _gold = Color(0xFFFFC857);
+
 class DayCell extends StatelessWidget {
   const DayCell(
       {super.key,
@@ -149,13 +152,16 @@ class DayCell extends StatelessWidget {
     final solid = !info.forecast && info.color != DayColor.none;
     final bg = solid ? colors.strong(info.color) : colors.soft(info.color);
     final fg = solid ? Colors.white : scheme.onSurface;
+    // Auf kräftigem Rot braucht es das hellere Gold.
+    final gold = solid ? _gold : colors.egg;
+    final fertile = info.isFertileWindow ||
+        info.isOvulation && info.color != DayColor.green;
     final icons = <Widget>[
       if (info.isPeriod)
         Icon(Icons.water_drop, size: 14, color: fg)
       else if (info.isPredictedPeriod)
-        Icon(Icons.water_drop_outlined, size: 14, color: colors.red),
-      if (info.isOvulation)
-        Icon(Icons.egg, size: 14, color: solid ? Colors.white : colors.egg),
+        Icon(Icons.water_drop_outlined, size: 14, color: colors.redIcon),
+      if (info.isOvulation) Icon(Icons.egg, size: 14, color: gold),
       if (info.confirmed)
         const Icon(Icons.verified, size: 13, color: Colors.white),
       if (log.sex != Sex.none) Icon(Icons.favorite, size: 12, color: fg),
@@ -170,6 +176,7 @@ class DayCell extends StatelessWidget {
         if (info.isPeriod) l.period,
         if (info.isPredictedPeriod) l.periodExpected,
         if (info.isOvulation) l.phaseOvulation,
+        if (info.isFertileWindow) l.phaseFertile,
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
@@ -186,7 +193,13 @@ class DayCell extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: SizedBox.expand(
+            child: Container(
+              constraints: const BoxConstraints.expand(),
+              decoration: fertile
+                  ? BoxDecoration(
+                      border:
+                          Border(bottom: BorderSide(color: _gold, width: 8)))
+                  : null,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
@@ -259,8 +272,9 @@ class _Legend extends StatelessWidget {
             ],
           ),
           box(c.none, l.legendNone),
-          icon(Icons.water_drop, c.red, l.period),
+          icon(Icons.water_drop, c.redIcon, l.period),
           icon(Icons.egg, c.egg, l.phaseOvulation),
+          box(_gold, l.legendFertile),
           icon(Icons.verified, c.green, l.legendMeasured),
           icon(Icons.bolt, Theme.of(context).colorScheme.onSurface,
               l.ovulationPain),

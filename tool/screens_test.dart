@@ -106,6 +106,8 @@ void main() {
   }
 
   testWidgets('home rot', (t) async => shot(t, await demo(12), 'today-red'));
+  testWidgets('home dunkel',
+      (t) async => shot(t, await demo(20), 'today-dark', dark: true));
   testWidgets('home gruen',
       (t) async => shot(t, await demo(18, temps: true), 'today-green'));
   testWidgets(
