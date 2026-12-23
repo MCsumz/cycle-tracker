@@ -43,12 +43,14 @@ With at least six readings in a cycle, the calendar **no longer** gives green af
 
 The rule follows Sensiplan but is not Sensiplan: there, checking cervical mucus is mandatory, here it is optional.
 
-## 4. Cervical mucus and LH test
+## 4. Cervical mucus, LH test and ovulation pain
 
-Both can only make days red, never green:
+All three can only make days red, never green:
 
-- Moist mucus or a positive LH test ends the green days at the start immediately.
-- After clear, stretchy mucus or a positive LH test at least three more days stay red.
+- Moist mucus, a positive LH test or ovulation pain ends the green days at the start immediately.
+- After clear, stretchy mucus, a positive LH test or ovulation pain at least three more days stay red.
+
+Ovulation pain can come before, during or after ovulation, so it never confirms that ovulation is over.
 
 ## 5. What is not part of the calculation
 

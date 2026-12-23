@@ -13,14 +13,14 @@ Cycle calendar with red and green days for Android and iOS, in English, German a
 <img src="docs/screens/day.png" width="200" alt="Log a day">
 </p>
 
-> **No warranty.** A private tool, not a medical device, no guarantee against pregnancy. Not suitable while breastfeeding, after a birth, after stopping hormones or during menopause.
+> **No warranty.** A private tool, not a medical device, no guarantee against pregnancy. Not suitable after a birth or while breastfeeding until cycles are regular again, after stopping hormones or during menopause.
 
 ## Features
 
 - Color of the day, cycle ring and calendar with period, ovulation and forecast
 - Learns from your own cycle lengths, green days by calendar after 6 cycles, always red when in doubt
 - Optional strict mode: green only after a confirmed rise in basal temperature
-- Evaluates basal temperature, cervical mucus and LH test strips
+- Evaluates basal temperature, cervical mucus, LH test strips and ovulation pain
 - Bleeding, pain, sex and notes for your records
 - Two phones, Android and iPhone mixed: automatic sync at home or transfer by QR code
 - No account, no cloud, no tracking

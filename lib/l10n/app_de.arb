@@ -32,8 +32,8 @@
   "reasonTooFew": "Noch zu wenig Daten: Grüne Tage gibt es ab {n} abgeschlossenen Zyklen oder mit Temperaturmessung.",
   "reasonOutside": "Ein Zyklus war kürzer als {min} oder länger als {max} Tage. Damit ist der Kalender nicht verlässlich.",
   "reasonVariable": "Die Zyklen schwanken zu stark für den Kalender. Grün gibt es nur mit Temperaturmessung.",
-  "reasonLateSign": "LH-Test oder Zervixschleim deuten auf einen späteren Eisprung hin.",
-  "reasonEarlySign": "Zervixschleim oder LH-Test zeigen, dass die fruchtbare Zeit schon beginnt.",
+  "reasonLateSign": "LH-Test, Zervixschleim oder Eisprungschmerz deuten auf einen späteren Eisprung hin.",
+  "reasonEarlySign": "Zervixschleim, LH-Test oder Eisprungschmerz zeigen, dass die fruchtbare Zeit schon beginnt.",
   "reasonMaybeSpotting": "Die letzte Blutung ist weniger als 21 Tage her. Das kann eine Zwischenblutung sein.",
   "reasonPossible": "In dieser Zeit ist eine Schwangerschaft möglich.",
   "reasonTooFar": "Zu weit in der Zukunft für eine Aussage.",
@@ -140,7 +140,7 @@
   "fact3Title": "Temperatur macht den Unterschied",
   "fact3Text": "Mit täglicher Basaltemperatur und Zervixschleim, nach festen Regeln gelernt (Sensiplan), sind es im Alltag unter 2 von 100. Ohne Temperatur gibt es nach 6 Zyklen grüne Tage nach Kalender. Sobald ihr messt, entscheidet nach dem Eisprung die Temperatur über Grün. Am sichersten ist der strenge Modus unter „Mehr“: Dann zählt nur die Temperatur.",
   "fact4Title": "Wann die Regeln nicht gelten",
-  "fact4Text": "Stillzeit, nach einer Geburt oder Fehlgeburt, nach Absetzen von Pille oder Hormonspirale, Wechseljahre, stark schwankende Zyklen, manche Medikamente und Erkrankungen.",
+  "fact4Text": "Nach einer Geburt oder Fehlgeburt und in der Stillzeit, bis die Zyklen wieder regelmäßig sind, nach Absetzen von Pille oder Hormonspirale, Wechseljahre, stark schwankende Zyklen, manche Medikamente und Erkrankungen. Wird deutlich mehr oder weniger gestillt, kann sich der Eisprung verschieben.",
   "fact5Title": "Ohne Gewähr",
   "fact5Text": "Diese App ist ein privates Hilfsmittel und kein geprüftes Medizinprodukt. Sie garantiert keine Verhütung und schützt nicht vor Infektionen. An roten Tagen und im Zweifel verhüten.",
   "language": "Sprache",
@@ -152,7 +152,7 @@
   "strictOffText": "Dann werden Tage auch allein nach Kalender grün. Das ist deutlich unsicherer: Bei vergleichbaren Kalendermethoden werden im Alltag etwa 13 von 100 Frauen pro Jahr schwanger.",
   "turnOff": "Ausschalten",
   "specialTitle": "Besondere Situation",
-  "specialSub": "Stillzeit, kürzlich schwanger, hormonelle Verhütung aktuell oder vor Kurzem abgesetzt, Wechseljahre. Dann bleibt alles rot, bis wieder regelmäßige Zyklen da sind.",
+  "specialSub": "Stillzeit oder nach einer Geburt, solange die Zyklen noch nicht regelmäßig sind, hormonelle Verhütung aktuell oder vor Kurzem abgesetzt, Wechseljahre. Dann bleibt alles rot, bis du es ausschaltest.",
   "twoPhones": "Zwei Handys",
   "twoPhonesText": "Die Einträge beider Handys werden zusammengeführt. Wurde auf beiden dasselbe geändert, gilt die neuere Änderung.",
   "homeSync": "Automatisch im Heimnetz",
@@ -212,5 +212,8 @@
   "addLastPeriod": "Letzte Periode eintragen",
   "addEarlierPeriod": "Frühere Periode eintragen",
   "enterLater": "Später eintragen",
-  "letsGo": "Los geht’s"
+  "letsGo": "Los geht’s",
+  "ovulationPain": "Eisprungschmerz",
+  "ovulationPainSub": "Ziehen im Unterbauch rund um den Eisprung, oft auf einer Seite. Macht nur Tage rot, nie grün",
+  "rowOvulationPain": "Eisprungschmerz: Tag {days}"
 }

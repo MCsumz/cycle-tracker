@@ -158,6 +158,7 @@ class Cycle {
     required this.shortBefore,
     required this.earlySign,
     required this.signExtends,
+    required this.ovulationPainDays,
   });
 
   final DateTime start;
@@ -185,6 +186,9 @@ class Cycle {
   final bool shortBefore;
   final bool earlySign;
   final bool signExtends;
+
+  /// Zyklustage mit Mittelschmerz.
+  final List<int> ovulationPainDays;
 }
 
 class DayInfo {
@@ -271,6 +275,7 @@ class CycleEngine {
     final eggwhite = <int>[];
     final anyMucus = <int>[];
     final lh = <int>[];
+    final pain = <int>[];
     for (var d = 1; d <= end; d++) {
       final log = data.logs[dayKey(addDays(p.start, d - 1))];
       if (log == null) continue;
@@ -282,6 +287,7 @@ class CycleEngine {
         anyMucus.add(d);
       }
       if (log.lh == LhTest.positive) lh.add(d);
+      if (log.ovulationPain) pain.add(d);
     }
     final shift = findTempShift(readings);
 
@@ -289,16 +295,17 @@ class CycleEngine {
     final shortBefore = before != null && before < 21;
     var firstRed = calendarUsable && !shortBefore ? calendarFirstRed : 1;
     var earlySign = false;
-    for (final d in [...anyMucus, ...lh]) {
+    for (final d in [...anyMucus, ...lh, ...pain]) {
       if (d < firstRed) {
         firstRed = d;
         earlySign = true;
       }
     }
 
-    // Ende der roten Tage. Dehnbarer Schleim oder ein positiver LH-Test
-    // schieben es auf frühestens vier Tage danach.
-    final signs = [...eggwhite, ...lh];
+    // Ende der roten Tage. Dehnbarer Schleim, ein positiver LH-Test oder
+    // Mittelschmerz schieben es auf frühestens vier Tage danach. Mittelschmerz
+    // kann vor, bei oder nach dem Eisprung auftreten und beweist ihn nicht.
+    final signs = [...eggwhite, ...lh, ...pain];
     final tempMode = readings.length >= 6;
     int? greenFrom;
     var signExtends = false;
@@ -323,6 +330,8 @@ class CycleEngine {
       ovulation = max(1, shift.firstHighDay - 1);
     } else if (lh.isNotEmpty) {
       ovulation = lh.first + 1;
+    } else if (pain.isNotEmpty) {
+      ovulation = pain.last;
     } else {
       ovulation = max(1, (length ?? stats.typical) - 14);
     }
@@ -341,6 +350,7 @@ class CycleEngine {
       shortBefore: shortBefore,
       earlySign: earlySign,
       signExtends: signExtends,
+      ovulationPainDays: pain,
     );
   }
 

@@ -160,6 +160,8 @@ class _CycleRow extends StatelessWidget {
               [
                 if (bleed != null) l.rowBleeding(bleed),
                 if (cycle.shift != null) l.rowOvulation(cycle.ovulationDay),
+                if (cycle.ovulationPainDays.isNotEmpty)
+                  l.rowOvulationPain(cycle.ovulationPainDays.join(', ')),
                 if (odd) l.rowOdd,
               ].join(' · '),
               style: Theme.of(context).textTheme.bodySmall,

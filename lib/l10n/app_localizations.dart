@@ -295,13 +295,13 @@ abstract class AppLocalizations {
   /// No description provided for @reasonLateSign.
   ///
   /// In en, this message translates to:
-  /// **'LH test or cervical mucus point to a later ovulation.'**
+  /// **'LH test, cervical mucus or ovulation pain point to a later ovulation.'**
   String get reasonLateSign;
 
   /// No description provided for @reasonEarlySign.
   ///
   /// In en, this message translates to:
-  /// **'Cervical mucus or LH test show that the fertile time has already started.'**
+  /// **'Cervical mucus, LH test or ovulation pain show that the fertile time has already started.'**
   String get reasonEarlySign;
 
   /// No description provided for @reasonMaybeSpotting.
@@ -943,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @fact4Text.
   ///
   /// In en, this message translates to:
-  /// **'Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.'**
+  /// **'After a birth or miscarriage and while breastfeeding, until cycles are regular again, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses. If breastfeeding becomes clearly more or less, ovulation can shift.'**
   String get fact4Text;
 
   /// No description provided for @fact5Title.
@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @specialSub.
   ///
   /// In en, this message translates to:
-  /// **'Breastfeeding, recently pregnant, hormonal contraception now or recently stopped, menopause. Everything stays red until cycles are regular again.'**
+  /// **'Breastfeeding or after a birth as long as cycles are not regular yet, hormonal contraception now or recently stopped, menopause. Everything stays red until you turn this off.'**
   String get specialSub;
 
   /// No description provided for @twoPhones.
@@ -1377,6 +1377,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let’s go'**
   String get letsGo;
+
+  /// No description provided for @ovulationPain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ovulation pain'**
+  String get ovulationPain;
+
+  /// No description provided for @ovulationPainSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulling in the lower abdomen around ovulation, often on one side. Only makes days red, never green'**
+  String get ovulationPainSub;
+
+  /// No description provided for @rowOvulationPain.
+  ///
+  /// In en, this message translates to:
+  /// **'ovulation pain: day {days}'**
+  String rowOvulationPain(String days);
 }
 
 class _AppLocalizationsDelegate

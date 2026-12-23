@@ -46,6 +46,7 @@ class _DaySheetState extends State<DaySheet> {
   late bool _disturbed = _initial.disturbed;
   late Mucus _mucus = _initial.mucus;
   late LhTest _lh = _initial.lh;
+  late bool _ovulationPain = _initial.ovulationPain;
   late Sex _sex = _initial.sex;
   late final _temp = TextEditingController(
       text: _initial.tempCenti == null
@@ -78,6 +79,7 @@ class _DaySheetState extends State<DaySheet> {
         disturbed: centi != null && _disturbed,
         mucus: _mucus,
         lh: _lh,
+        ovulationPain: _ovulationPain,
         sex: _sex,
         note: _note.text.trim(),
       ),
@@ -235,6 +237,13 @@ class _DaySheetState extends State<DaySheet> {
       _chips(Mucus.values, _mucus, l.mucusLabel, (v) => _mucus = v),
       _label(l.lh, l.lhSub),
       _chips(LhTest.values, _lh, l.lhLabel, (v) => _lh = v),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.ovulationPain),
+        subtitle: Text(l.ovulationPainSub),
+        value: _ovulationPain,
+        onChanged: (v) => setState(() => _ovulationPain = v),
+      ),
       _label(l.bleeding, null),
       _chips(Bleeding.values, _bleeding, l.bleedingLabel, (v) => _bleeding = v),
       _label(l.pain, null),

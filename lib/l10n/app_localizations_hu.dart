@@ -125,11 +125,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reasonLateSign =>
-      'Az LH-teszt vagy a méhnyaknyák későbbi peteérésre utal.';
+      'Az LH-teszt, a méhnyaknyák vagy a peteérési fájdalom későbbi peteérésre utal.';
 
   @override
   String get reasonEarlySign =>
-      'A méhnyaknyák vagy az LH-teszt szerint a termékeny idő már elkezdődött.';
+      'A méhnyaknyák, az LH-teszt vagy a peteérési fájdalom szerint a termékeny idő már elkezdődött.';
 
   @override
   String get reasonMaybeSpotting =>
@@ -520,7 +520,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get fact4Text =>
-      'Szoptatás alatt, szülés vagy vetélés után, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél.';
+      'Szülés vagy vetélés után és szoptatás alatt, amíg a ciklusok újra szabályosak nem lesznek, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél. Ha a szoptatás érezhetően több vagy kevesebb lesz, a peteérés eltolódhat.';
 
   @override
   String get fact5Title => 'Garancia nélkül';
@@ -560,7 +560,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get specialSub =>
-      'Szoptatás, nemrég volt terhesség, jelenlegi vagy nemrég abbahagyott hormonális fogamzásgátlás, változókor. Ilyenkor minden piros, amíg a ciklusok újra szabályosak nem lesznek.';
+      'Szoptatás vagy szülés után, amíg a ciklusok még nem szabályosak, jelenlegi vagy nemrég abbahagyott hormonális fogamzásgátlás, változókor. Ilyenkor minden piros, amíg ki nem kapcsolod.';
 
   @override
   String get twoPhones => 'Két telefon';
@@ -759,4 +759,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get letsGo => 'Kezdjük';
+
+  @override
+  String get ovulationPain => 'Peteérési fájdalom';
+
+  @override
+  String get ovulationPainSub =>
+      'Húzó érzés az alhasban a peteérés körül, gyakran az egyik oldalon. Csak pirossá tehet napokat, zölddé soha';
+
+  @override
+  String rowOvulationPain(String days) {
+    return 'peteérési fájdalom: $days. nap';
+  }
 }

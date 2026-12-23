@@ -126,11 +126,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonLateSign =>
-      'LH test or cervical mucus point to a later ovulation.';
+      'LH test, cervical mucus or ovulation pain point to a later ovulation.';
 
   @override
   String get reasonEarlySign =>
-      'Cervical mucus or LH test show that the fertile time has already started.';
+      'Cervical mucus, LH test or ovulation pain show that the fertile time has already started.';
 
   @override
   String get reasonMaybeSpotting =>
@@ -532,7 +532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fact4Text =>
-      'Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.';
+      'After a birth or miscarriage and while breastfeeding, until cycles are regular again, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses. If breastfeeding becomes clearly more or less, ovulation can shift.';
 
   @override
   String get fact5Title => 'No warranty';
@@ -572,7 +572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get specialSub =>
-      'Breastfeeding, recently pregnant, hormonal contraception now or recently stopped, menopause. Everything stays red until cycles are regular again.';
+      'Breastfeeding or after a birth as long as cycles are not regular yet, hormonal contraception now or recently stopped, menopause. Everything stays red until you turn this off.';
 
   @override
   String get twoPhones => 'Two phones';
@@ -772,4 +772,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get letsGo => 'Let’s go';
+
+  @override
+  String get ovulationPain => 'Ovulation pain';
+
+  @override
+  String get ovulationPainSub =>
+      'Pulling in the lower abdomen around ovulation, often on one side. Only makes days red, never green';
+
+  @override
+  String rowOvulationPain(String days) {
+    return 'ovulation pain: day $days';
+  }
 }

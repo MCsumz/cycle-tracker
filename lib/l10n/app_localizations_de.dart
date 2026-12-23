@@ -126,11 +126,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reasonLateSign =>
-      'LH-Test oder Zervixschleim deuten auf einen späteren Eisprung hin.';
+      'LH-Test, Zervixschleim oder Eisprungschmerz deuten auf einen späteren Eisprung hin.';
 
   @override
   String get reasonEarlySign =>
-      'Zervixschleim oder LH-Test zeigen, dass die fruchtbare Zeit schon beginnt.';
+      'Zervixschleim, LH-Test oder Eisprungschmerz zeigen, dass die fruchtbare Zeit schon beginnt.';
 
   @override
   String get reasonMaybeSpotting =>
@@ -534,7 +534,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fact4Text =>
-      'Stillzeit, nach einer Geburt oder Fehlgeburt, nach Absetzen von Pille oder Hormonspirale, Wechseljahre, stark schwankende Zyklen, manche Medikamente und Erkrankungen.';
+      'Nach einer Geburt oder Fehlgeburt und in der Stillzeit, bis die Zyklen wieder regelmäßig sind, nach Absetzen von Pille oder Hormonspirale, Wechseljahre, stark schwankende Zyklen, manche Medikamente und Erkrankungen. Wird deutlich mehr oder weniger gestillt, kann sich der Eisprung verschieben.';
 
   @override
   String get fact5Title => 'Ohne Gewähr';
@@ -574,7 +574,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get specialSub =>
-      'Stillzeit, kürzlich schwanger, hormonelle Verhütung aktuell oder vor Kurzem abgesetzt, Wechseljahre. Dann bleibt alles rot, bis wieder regelmäßige Zyklen da sind.';
+      'Stillzeit oder nach einer Geburt, solange die Zyklen noch nicht regelmäßig sind, hormonelle Verhütung aktuell oder vor Kurzem abgesetzt, Wechseljahre. Dann bleibt alles rot, bis du es ausschaltest.';
 
   @override
   String get twoPhones => 'Zwei Handys';
@@ -774,4 +774,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get letsGo => 'Los geht’s';
+
+  @override
+  String get ovulationPain => 'Eisprungschmerz';
+
+  @override
+  String get ovulationPainSub =>
+      'Ziehen im Unterbauch rund um den Eisprung, oft auf einer Seite. Macht nur Tage rot, nie grün';
+
+  @override
+  String rowOvulationPain(String days) {
+    return 'Eisprungschmerz: Tag $days';
+  }
 }

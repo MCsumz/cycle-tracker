@@ -56,8 +56,8 @@
     }
   },
   "reasonVariable": "The cycles vary too much for the calendar. Green only with temperature readings.",
-  "reasonLateSign": "LH test or cervical mucus point to a later ovulation.",
-  "reasonEarlySign": "Cervical mucus or LH test show that the fertile time has already started.",
+  "reasonLateSign": "LH test, cervical mucus or ovulation pain point to a later ovulation.",
+  "reasonEarlySign": "Cervical mucus, LH test or ovulation pain show that the fertile time has already started.",
   "reasonMaybeSpotting": "The last bleeding was less than 21 days ago. This may be bleeding between periods.",
   "reasonPossible": "Pregnancy is possible during this time.",
   "reasonTooFar": "Too far in the future for a statement.",
@@ -332,7 +332,7 @@
   "fact3Title": "Temperature makes the difference",
   "fact3Text": "With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.",
   "fact4Title": "When the rules do not apply",
-  "fact4Text": "Breastfeeding, after a birth or miscarriage, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses.",
+  "fact4Text": "After a birth or miscarriage and while breastfeeding, until cycles are regular again, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses. If breastfeeding becomes clearly more or less, ovulation can shift.",
   "fact5Title": "No warranty",
   "fact5Text": "This app is a private tool, not a tested medical device. It does not guarantee contraception and does not protect against infections. On red days and when in doubt, use protection.",
   "language": "Language",
@@ -344,7 +344,7 @@
   "strictOffText": "Days will then also turn green by the calendar alone. That is clearly less safe: with comparable calendar methods about 13 of 100 women get pregnant per year.",
   "turnOff": "Turn off",
   "specialTitle": "Special situation",
-  "specialSub": "Breastfeeding, recently pregnant, hormonal contraception now or recently stopped, menopause. Everything stays red until cycles are regular again.",
+  "specialSub": "Breastfeeding or after a birth as long as cycles are not regular yet, hormonal contraception now or recently stopped, menopause. Everything stays red until you turn this off.",
   "twoPhones": "Two phones",
   "twoPhonesText": "Entries from both phones are merged. If the same thing was changed on both, the newer change wins.",
   "homeSync": "Automatic at home",
@@ -431,5 +431,15 @@
   "addLastPeriod": "Add last period",
   "addEarlierPeriod": "Add earlier period",
   "enterLater": "Enter later",
-  "letsGo": "Let’s go"
+  "letsGo": "Let’s go",
+  "ovulationPain": "Ovulation pain",
+  "ovulationPainSub": "Pulling in the lower abdomen around ovulation, often on one side. Only makes days red, never green",
+  "rowOvulationPain": "ovulation pain: day {days}",
+  "@rowOvulationPain": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  }
 }

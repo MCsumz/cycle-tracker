@@ -32,8 +32,8 @@
   "reasonTooFew": "Még kevés az adat: zöld napok {n} teljes ciklus után vagy hőméréssel lesznek.",
   "reasonOutside": "Egy ciklus {min} napnál rövidebb vagy {max} napnál hosszabb volt, ezért a naptár nem megbízható.",
   "reasonVariable": "A ciklusok túlságosan ingadoznak a naptárhoz. Zöld csak hőméréssel lehet.",
-  "reasonLateSign": "Az LH-teszt vagy a méhnyaknyák későbbi peteérésre utal.",
-  "reasonEarlySign": "A méhnyaknyák vagy az LH-teszt szerint a termékeny idő már elkezdődött.",
+  "reasonLateSign": "Az LH-teszt, a méhnyaknyák vagy a peteérési fájdalom későbbi peteérésre utal.",
+  "reasonEarlySign": "A méhnyaknyák, az LH-teszt vagy a peteérési fájdalom szerint a termékeny idő már elkezdődött.",
   "reasonMaybeSpotting": "Az előző vérzés óta 21 napnál kevesebb telt el. Ez köztes vérzés is lehet.",
   "reasonPossible": "Ebben az időszakban terhesség lehetséges.",
   "reasonTooFar": "Túl távoli nap, nem lehet megmondani.",
@@ -140,7 +140,7 @@
   "fact3Title": "A hőmérés számít igazán",
   "fact3Text": "Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Hőmérés nélkül 6 ciklus után a naptár alapján lesznek zöld napok. Ha mértek, a peteérés után a hőmérséklet dönt a zöldről. A legbiztonságosabb a szigorú mód az „Egyéb” alatt: ekkor csak a hőmérséklet számít.",
   "fact4Title": "Mikor nem érvényesek a szabályok",
-  "fact4Text": "Szoptatás alatt, szülés vagy vetélés után, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél.",
+  "fact4Text": "Szülés vagy vetélés után és szoptatás alatt, amíg a ciklusok újra szabályosak nem lesznek, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél. Ha a szoptatás érezhetően több vagy kevesebb lesz, a peteérés eltolódhat.",
   "fact5Title": "Garancia nélkül",
   "fact5Text": "Ez az app magáncélú segédeszköz, nem bevizsgált orvostechnikai eszköz. Nem garantál fogamzásgátlást, és nem véd a fertőzésektől. Piros napokon és kétség esetén védekezz.",
   "language": "Nyelv",
@@ -152,7 +152,7 @@
   "strictOffText": "Ekkor a napok csak a naptár alapján is zöldek lehetnek. Ez jóval kevésbé biztonságos: hasonló naptármódszereknél évente 100 nőből kb. 13 lesz terhes.",
   "turnOff": "Kikapcsolás",
   "specialTitle": "Különleges helyzet",
-  "specialSub": "Szoptatás, nemrég volt terhesség, jelenlegi vagy nemrég abbahagyott hormonális fogamzásgátlás, változókor. Ilyenkor minden piros, amíg a ciklusok újra szabályosak nem lesznek.",
+  "specialSub": "Szoptatás vagy szülés után, amíg a ciklusok még nem szabályosak, jelenlegi vagy nemrég abbahagyott hormonális fogamzásgátlás, változókor. Ilyenkor minden piros, amíg ki nem kapcsolod.",
   "twoPhones": "Két telefon",
   "twoPhonesText": "A két telefon bejegyzései összefésülődnek. Ha ugyanaz mindkettőn változott, az újabb módosítás érvényes.",
   "homeSync": "Automatikusan az otthoni hálózaton",
@@ -212,5 +212,8 @@
   "addLastPeriod": "Utolsó menstruáció beírása",
   "addEarlierPeriod": "Korábbi menstruáció beírása",
   "enterLater": "Később írom be",
-  "letsGo": "Kezdjük"
+  "letsGo": "Kezdjük",
+  "ovulationPain": "Peteérési fájdalom",
+  "ovulationPainSub": "Húzó érzés az alhasban a peteérés körül, gyakran az egyik oldalon. Csak pirossá tehet napokat, zölddé soha",
+  "rowOvulationPain": "peteérési fájdalom: {days}. nap"
 }

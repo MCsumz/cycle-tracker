@@ -84,6 +84,7 @@ void main() {
           disturbed: true,
           mucus: Mucus.creamy,
           lh: LhTest.negative,
+          ovulationPain: true,
           sex: Sex.protected,
           note: 'Test äöű');
       await p.store.addPeriod(d1);

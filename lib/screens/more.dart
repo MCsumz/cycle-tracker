@@ -9,7 +9,7 @@ import '../ui.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 
-const appVersion = '0.2.1';
+const appVersion = '0.2.2';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});

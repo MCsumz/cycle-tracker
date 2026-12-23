@@ -45,6 +45,7 @@ class DayLog {
     this.disturbed = false,
     this.mucus = Mucus.unknown,
     this.lh = LhTest.none,
+    this.ovulationPain = false,
     this.sex = Sex.none,
     this.note = '',
   });
@@ -62,18 +63,11 @@ class DayLog {
   final bool disturbed;
   final Mucus mucus;
   final LhTest lh;
+
+  /// Mittelschmerz: Ziehen im Unterbauch rund um den Eisprung.
+  final bool ovulationPain;
   final Sex sex;
   final String note;
-
-  bool get isEmpty =>
-      bleeding == Bleeding.none &&
-      pain == 0 &&
-      tempCenti == null &&
-      !disturbed &&
-      mucus == Mucus.unknown &&
-      lh == LhTest.none &&
-      sex == Sex.none &&
-      note.isEmpty;
 
   /// Feldnamen im Speicherformat. Eine gestörte Messung steht als
   /// `[3652, 1]`, damit Wert und Markierung immer zusammenbleiben.
@@ -83,6 +77,7 @@ class DayLog {
     'temp',
     'mucus',
     'lh',
+    'ovpain',
     'sex',
     'note',
   ];
@@ -97,6 +92,7 @@ class DayLog {
                 : tempCenti,
         'mucus': mucus == Mucus.unknown ? null : mucus.name,
         'lh': lh == LhTest.none ? null : lh.name,
+        'ovpain': ovulationPain ? true : null,
         'sex': sex == Sex.none ? null : sex.name,
         'note': note.isEmpty ? null : note,
       };
@@ -110,6 +106,7 @@ class DayLog {
       disturbed: temp is List,
       mucus: _byName(Mucus.values, f['mucus'], Mucus.unknown),
       lh: _byName(LhTest.values, f['lh'], LhTest.none),
+      ovulationPain: (f['ovpain'] as bool?) ?? false,
       sex: _byName(Sex.values, f['sex'], Sex.none),
       note: (f['note'] as String?) ?? '',
     );

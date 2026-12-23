@@ -159,6 +159,7 @@ class DayCell extends StatelessWidget {
       if (info.confirmed)
         const Icon(Icons.verified, size: 13, color: Colors.white),
       if (log.sex != Sex.none) Icon(Icons.favorite, size: 12, color: fg),
+      if (log.ovulationPain) Icon(Icons.bolt, size: 13, color: fg),
       if (log.tempCenti != null) Icon(Icons.thermostat, size: 12, color: fg),
     ];
     return Semantics(
@@ -261,6 +262,8 @@ class _Legend extends StatelessWidget {
           icon(Icons.water_drop, c.red, l.period),
           icon(Icons.egg, c.egg, l.phaseOvulation),
           icon(Icons.verified, c.green, l.legendMeasured),
+          icon(Icons.bolt, Theme.of(context).colorScheme.onSurface,
+              l.ovulationPain),
           icon(Icons.favorite, Theme.of(context).colorScheme.onSurface, l.sex),
         ],
       ),

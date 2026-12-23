@@ -197,6 +197,46 @@ void main() {
     });
   });
 
+  group('Eisprungschmerz', () {
+    test('beendet frühes Grün und schiebt spätes Grün hinaus', () {
+      final a = history(year);
+      log(a, 5, const DayLog(ovulationPain: true));
+      expect(colors(a, 7, 1, 7), 'GGGGRRR');
+      final b = history(year);
+      log(b, 20, const DayLog(ovulationPain: true));
+      expect(colors(b, 26, 19, 26), 'RRRRRGGG');
+    });
+
+    test('macht nie einen Tag grün', () {
+      for (final h in [<int>[], year]) {
+        for (var p = 1; p <= 28; p++) {
+          final plain = history(h), pain = history(h);
+          log(pain, p, const DayLog(ovulationPain: true));
+          for (var t = p; t <= 28; t++) {
+            final before = colors(plain, t, 1, 70);
+            final after = colors(pain, t, 1, 70);
+            for (var i = 0; i < 70; i++) {
+              if (after[i] == 'G') {
+                expect(before[i], 'G', reason: 'Schmerz $p, heute $t, Tag $i');
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('schätzt den Eisprung, die Temperatur hat Vorrang', () {
+      final a = history(year);
+      log(a, 17, const DayLog(ovulationPain: true));
+      expect(at(a, 18).current!.ovulationDay, 17);
+      final b = history([]);
+      temps(b, 6, [...low, 3670, 3672, 3675]);
+      log(b, 13, const DayLog(tempCenti: 3647, ovulationPain: true));
+      expect(at(b, 18).current!.ovulationDay, 14);
+      expect(colors(b, 18, 17, 18), 'RG');
+    });
+  });
+
   group('Temperatur', () {
     test('bestätigter Anstieg gibt ab dem Folgetag frei, auch ohne Verlauf',
         () {
