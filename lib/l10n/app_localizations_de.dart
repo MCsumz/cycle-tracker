@@ -922,4 +922,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncAway =>
       'Nicht abgeglichen: Heimserver nicht erreichbar. Bist du im WLAN zu Hause?';
+
+  @override
+  String get wholePeriod => 'Für die ganze Periode';
+
+  @override
+  String get wholePeriodSub =>
+      'Gilt für Blutung und Schmerzen. Ausschalten, wenn nur dieser Tag anders war.';
 }

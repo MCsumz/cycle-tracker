@@ -195,4 +195,14 @@ void main() {
       });
     });
   }
+  testWidgets('Periodentag', (t) async {
+    final s = await demo(3, language: 'de');
+    await s.setLog(
+        addDays(today, -1), const DayLog(bleeding: Bleeding.heavy, pain: 2),
+        wholePeriod: true);
+    await shot(t, s, 'day-period-de', tab: 'Kalender', act: () async {
+      await t.tap(find.text('23'));
+      await t.pumpAndSettle();
+    });
+  });
 }

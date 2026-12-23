@@ -82,6 +82,10 @@ class DayLog {
     'note',
   ];
 
+  /// Diese Angaben gelten in einer Periode für alle Tage, an denen nichts
+  /// anderes eingetragen ist.
+  static const periodFields = ['bleeding', 'pain'];
+
   Map<String, Object?> toFields() => {
         'bleeding': bleeding == Bleeding.none ? null : bleeding.name,
         'pain': pain == 0 ? null : pain,
@@ -117,16 +121,21 @@ class AppData {
   AppData({
     List<Period>? periods,
     Map<String, DayLog>? logs,
+    Map<String, DayLog>? periodLogs,
     Set<DateTime>? unusualDays,
     this.accepted = false,
     this.specialSituation = false,
     this.strictMode = false,
   })  : periods = periods ?? [],
         logs = logs ?? {},
+        periodLogs = periodLogs ?? {},
         unusualDays = unusualDays ?? {};
 
   final List<Period> periods;
   final Map<String, DayLog> logs;
+
+  /// Blutung und Schmerzen für eine ganze Periode, nach deren Beginn.
+  final Map<String, DayLog> periodLogs;
 
   /// Tage mit Krankheit, Stress, Reise oder geändertem Stillen. Im Zyklus, in
   /// den so ein Tag fällt, gilt der Kalender nicht.

@@ -193,6 +193,95 @@ void main() {
     }
   });
 
+  test('Blutung und Schmerzen für die ganze Periode', () async {
+    SharedPreferences.setMockInitialValues({});
+    var now = today;
+    var s = await Store.load(today: now);
+    final start = addDays(today, -2);
+    await s.addPeriod(start);
+    // Früherer Eintrag an einem anderen Tag, dann für alle.
+    await s.setLog(start, const DayLog(bleeding: Bleeding.light));
+    expect(s.sameAllPeriod(s.data.periods.single), isTrue);
+    await s.setLog(
+        addDays(start, 1), const DayLog(bleeding: Bleeding.heavy, pain: 2),
+        wholePeriod: true);
+    for (var i = 0; i < 3; i++) {
+      expect(s.fullLog(addDays(start, i)).bleeding, Bleeding.heavy);
+      expect(s.fullLog(addDays(start, i)).pain, 2);
+    }
+    expect(s.fullLog(addDays(start, -1)).pain, 0);
+
+    // Tage, die erst später dazukommen, übernehmen es.
+    now = addDays(today, 2);
+    s = await Store.load(today: now);
+    expect(s.fullLog(now).bleeding, Bleeding.heavy);
+
+    // Ein Tag weicht ab, auch mit „Keine“.
+    await s.setLog(now, const DayLog(bleeding: Bleeding.light));
+    expect(s.fullLog(now).bleeding, Bleeding.light);
+    expect(s.fullLog(now).pain, 0);
+    expect(s.fullLog(today).pain, 2);
+    expect(s.sameAllPeriod(s.data.periods.single), isFalse);
+
+    // Andere Angaben am selben Tag lassen beides in Ruhe.
+    await s.setLog(
+        today, const DayLog(bleeding: Bleeding.heavy, pain: 2, note: 'x'));
+    expect(s.fullLog(now).bleeding, Bleeding.light);
+    expect(s.fullLog(start).bleeding, Bleeding.heavy);
+
+    // Sicherung und zweites Handy bekommen alles mit.
+    final copy = Doc.parse(s.doc.encodeCompact());
+    expect(copy.toData().periodLogs, hasLength(1));
+
+    // Nach dem Ende gilt es nicht mehr, nach dem Löschen auch nicht.
+    await s.setPeriodEnd(s.data.periods.single, today);
+    expect(s.fullLog(addDays(today, 1)).bleeding, Bleeding.none);
+    await s.removePeriod(s.data.periods.single);
+    await s.addPeriod(start);
+    expect(s.fullLog(start).bleeding, Bleeding.none);
+  });
+
+  testWidgets('Starke Blutung einmal eintragen gilt für alle Tage', (t) async {
+    final s = await open(t);
+    final start = addDays(today, -10);
+    await s.addPeriod(start);
+    await s.setPeriodEnd(s.data.periods.single, addDays(start, 4));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Kalender'));
+    await t.pumpAndSettle();
+    Future<void> enter(String day, String chip, {bool only = false}) async {
+      await t.tap(find.text(day));
+      await t.pumpAndSettle();
+      final list = find.byType(Scrollable).last;
+      await t.scrollUntilVisible(find.text('Für die ganze Periode'), 100,
+          scrollable: list);
+      await t.tap(find.text(chip).first);
+      if (only) await t.tap(find.text('Für die ganze Periode'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Speichern'));
+      await t.pumpAndSettle();
+    }
+
+    await enter('14', 'Stark');
+    await enter('17', 'Leicht', only: true);
+    expect([
+      for (var i = 0; i < 6; i++) s.fullLog(addDays(start, i)).bleeding
+    ], [
+      Bleeding.heavy,
+      Bleeding.heavy,
+      Bleeding.heavy,
+      Bleeding.heavy,
+      Bleeding.light,
+      Bleeding.none,
+    ]);
+    // Jetzt sind die Tage verschieden: Speichern ohne Änderung ebnet nichts ein.
+    await t.tap(find.text('17'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Speichern'));
+    await t.pumpAndSettle();
+    expect(s.fullLog(start).bleeding, Bleeding.heavy);
+  });
+
   testWidgets('Erinnerungen: einschalten, abgelehnt, erledigt', (t) async {
     final s = await open(t);
     await s.addPeriod(addDays(today, -10));

@@ -25,6 +25,10 @@ class Doc {
   final Map<String, DocEntry> entries;
 
   static String periodKey(DateTime start) => 'p/${dayKey(start)}';
+
+  /// Angabe für die ganze Periode, Felder wie bei [logKey].
+  static String periodLogKey(DateTime start, String field) =>
+      'q/${dayKey(start)}/$field';
   static String unusualKey(DateTime day) => 'u/${dayKey(day)}';
   static String logKey(DateTime day, String field) => 'l/${dayKey(day)}/$field';
 
@@ -134,6 +138,7 @@ class Doc {
     final periods = <Period>[];
     final fields = <String, Map<String, Object>>{};
     final unusual = <DateTime>{};
+    final periodFields = <String, Map<String, Object>>{};
     for (final e in entries.entries) {
       final v = e.value.v;
       final parts = e.key.split('/');
@@ -148,6 +153,8 @@ class Doc {
         periods.add(Period(start, last));
       } else if (parts.length == 2 && parts[0] == 'u') {
         if (v as bool) unusual.add(_day(parts[1]));
+      } else if (parts.length == 3 && parts[0] == 'q') {
+        (periodFields[dayKey(_day(parts[1]))] ??= {})[parts[2]] = v;
       } else if (parts.length == 3 && parts[0] == 'l') {
         (fields[dayKey(_day(parts[1]))] ??= {})[parts[2]] = v;
       }
@@ -157,6 +164,9 @@ class Doc {
       periods: periods,
       logs: {
         for (final e in fields.entries) e.key: DayLog.fromFields(e.value),
+      },
+      periodLogs: {
+        for (final e in periodFields.entries) e.key: DayLog.fromFields(e.value),
       },
       unusualDays: unusual,
       accepted: accepted,

@@ -254,5 +254,7 @@
   "fileNotSaved": "A fájlt nem sikerült menteni. Válassz másik helyet.",
   "fileContent": "Menstruációk: {periods}\nNapok bejegyzéssel: {days}",
   "syncDone": "Szinkronizálva.",
-  "syncAway": "Nincs szinkronizálva: az otthoni szerver nem érhető el. Az otthoni Wi-Fin vagy?"
+  "syncAway": "Nincs szinkronizálva: az otthoni szerver nem érhető el. Az otthoni Wi-Fin vagy?",
+  "wholePeriod": "Az egész menstruációra",
+  "wholePeriodSub": "A vérzésre és a fájdalomra vonatkozik. Kapcsold ki, ha csak ez a nap volt más."
 }

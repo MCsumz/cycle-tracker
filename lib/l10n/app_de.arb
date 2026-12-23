@@ -254,5 +254,7 @@
   "fileNotSaved": "Die Datei konnte nicht gespeichert werden. Bitte einen anderen Ort wählen.",
   "fileContent": "Perioden: {periods}\nTage mit Einträgen: {days}",
   "syncDone": "Abgeglichen.",
-  "syncAway": "Nicht abgeglichen: Heimserver nicht erreichbar. Bist du im WLAN zu Hause?"
+  "syncAway": "Nicht abgeglichen: Heimserver nicht erreichbar. Bist du im WLAN zu Hause?",
+  "wholePeriod": "Für die ganze Periode",
+  "wholePeriodSub": "Gilt für Blutung und Schmerzen. Ausschalten, wenn nur dieser Tag anders war."
 }

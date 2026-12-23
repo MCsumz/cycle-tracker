@@ -40,7 +40,10 @@ class DaySheet extends StatefulWidget {
 }
 
 class _DaySheetState extends State<DaySheet> {
-  late final DayLog _initial = widget.store.log(widget.date);
+  late final DayLog _initial = widget.store.fullLog(widget.date);
+
+  /// Vom Schalter „Für die ganze Periode“, null = noch nicht angetippt.
+  bool? _whole;
   late Bleeding _bleeding = _initial.bleeding;
   late int _pain = _initial.pain;
   late bool _disturbed = _initial.disturbed;
@@ -64,6 +67,12 @@ class _DaySheetState extends State<DaySheet> {
     super.dispose();
   }
 
+  /// Solange alle Tage gleich sind, gilt eine Änderung für alle.
+  bool get _wholePeriod {
+    final p = store.periodOn(date);
+    return p != null && (_whole ?? store.sameAllPeriod(p));
+  }
+
   bool get _tempInvalid =>
       _temp.text.trim().isNotEmpty && parseTemp(_temp.text) == null;
 
@@ -84,6 +93,7 @@ class _DaySheetState extends State<DaySheet> {
         note: _note.text.trim(),
       ),
       before: _initial,
+      wholePeriod: _wholePeriod,
     );
     if (mounted) Navigator.pop(context);
   }
@@ -227,7 +237,24 @@ class _DaySheetState extends State<DaySheet> {
 
   List<Widget> _fields(BuildContext context, DayInfo info) {
     final l = context.l;
+    final bleeding = [
+      _label(l.bleeding, null),
+      _chips(Bleeding.values, _bleeding, l.bleedingLabel, (v) => _bleeding = v),
+      _label(l.pain, null),
+      _chips(const [0, 1, 2, 3], _pain, l.painLabel, (v) => _pain = v),
+    ];
     return [
+      if (info.isPeriod) ...[
+        ...bleeding,
+        const SizedBox(height: 8),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.wholePeriod),
+          subtitle: Text(l.wholePeriodSub),
+          value: _wholePeriod,
+          onChanged: (v) => setState(() => _whole = v),
+        ),
+      ],
       _label(l.temperature, l.temperatureSub),
       TextField(
         controller: _temp,
@@ -259,10 +286,7 @@ class _DaySheetState extends State<DaySheet> {
         value: _ovulationPain,
         onChanged: (v) => setState(() => _ovulationPain = v),
       ),
-      _label(l.bleeding, null),
-      _chips(Bleeding.values, _bleeding, l.bleedingLabel, (v) => _bleeding = v),
-      _label(l.pain, null),
-      _chips(const [0, 1, 2, 3], _pain, l.painLabel, (v) => _pain = v),
+      if (!info.isPeriod) ...bleeding,
       _label(l.sex, null),
       _chips(Sex.values, _sex, l.sexLabel, (v) => _sex = v),
       if (_sex == Sex.unprotected && info.color != DayColor.green) ...[

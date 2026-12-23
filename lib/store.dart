@@ -98,14 +98,69 @@ class Store extends ChangeNotifier {
 
   DayLog log(DateTime d) => data.logs[dayKey(d)] ?? const DayLog();
 
-  /// Schreibt nur die Felder, die sich gegenüber [before] geändert haben.
-  /// Was inzwischen vom anderen Handy kam, bleibt so erhalten.
-  Future<void> setLog(DateTime d, DayLog l, {DayLog? before}) {
-    final old = (before ?? log(d)).toFields();
-    return _set({
-      for (final e in l.toFields().entries)
-        if ('${e.value}' != '${old[e.key]}') Doc.logKey(d, e.key): e.value,
+  /// Periode, in der [d] liegt.
+  Period? periodOn(DateTime d) {
+    final p = periodBefore(d);
+    return p == null || d.isAfter(engine.periodEnd(p)) ? null : p;
+  }
+
+  List<DateTime> _daysOf(Period p) => [
+        for (var d = p.start;
+            !d.isAfter(engine.periodEnd(p));
+            d = addDays(d, 1))
+          d
+      ];
+
+  /// Wie [log], in einer Periode ergänzt um das, was für alle ihre Tage gilt.
+  DayLog fullLog(DateTime d) {
+    final p = periodOn(d);
+    final whole = p == null ? null : data.periodLogs[dayKey(p.start)];
+    if (whole == null) return log(d);
+    final fields = whole.toFields();
+    return DayLog.fromFields({
+      ...log(d).toFields(),
+      for (final f in DayLog.periodFields)
+        f: doc.value(Doc.logKey(d, f)) ?? fields[f],
     });
+  }
+
+  /// Sind Blutung und Schmerzen in [p] überall gleich eingetragen?
+  bool sameAllPeriod(Period p) => DayLog.periodFields.every((f) =>
+      {
+        doc.value(Doc.periodLogKey(p.start, f)),
+        for (final d in _daysOf(p)) doc.value(Doc.logKey(d, f)),
+      }.where((v) => v != null).length <=
+      1);
+
+  /// Schreibt nur die Felder, die sich gegenüber [before] geändert haben.
+  /// Was inzwischen vom anderen Handy kam, bleibt so erhalten. Mit
+  /// [wholePeriod] gelten Blutung und Schmerzen für die ganze Periode.
+  Future<void> setLog(DateTime d, DayLog l,
+      {DayLog? before, bool wholePeriod = false}) {
+    final old = (before ?? fullLog(d)).toFields();
+    final fields = l.toFields();
+    final p = periodOn(d);
+    final values = {
+      for (final e in fields.entries)
+        if ('${e.value}' != '${old[e.key]}') Doc.logKey(d, e.key): e.value,
+    };
+    if (p != null) {
+      for (final f in DayLog.periodFields) {
+        final whole = Doc.periodLogKey(p.start, f);
+        if (wholePeriod) {
+          values[whole] = fields[f];
+          for (final x in _daysOf(p)) {
+            values[Doc.logKey(x, f)] = null;
+          }
+        } else if (values.containsKey(Doc.logKey(d, f)) &&
+            doc.value(whole) != null) {
+          // „Keine“ muss hier ausdrücklich dastehen, sonst gälte wieder die
+          // Angabe für die ganze Periode.
+          values[Doc.logKey(d, f)] ??= f == 'pain' ? 0 : Bleeding.none.name;
+        }
+      }
+    }
+    return _set(values);
   }
 
   /// Markiert den Zyklus, in dem [d] liegt, oder nimmt die Markierung zurück.
@@ -153,7 +208,10 @@ class Store extends ChangeNotifier {
   Future<void> setPeriodEnd(Period p, DateTime? end) =>
       _set({Doc.periodKey(p.start): end == null ? '' : dayKey(end)});
 
-  Future<void> removePeriod(Period p) => _set({Doc.periodKey(p.start): null});
+  Future<void> removePeriod(Period p) => _set({
+        Doc.periodKey(p.start): null,
+        for (final f in DayLog.periodFields) Doc.periodLogKey(p.start, f): null,
+      });
 
   /// Führt Daten eines anderen Geräts mit den eigenen zusammen.
   Future<bool> mergeIn(Doc other) async {

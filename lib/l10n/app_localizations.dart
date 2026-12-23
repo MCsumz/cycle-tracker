@@ -1629,6 +1629,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not synced: home server not reachable. Are you on the home Wi-Fi?'**
   String get syncAway;
+
+  /// No description provided for @wholePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'For the whole period'**
+  String get wholePeriod;
+
+  /// No description provided for @wholePeriodSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to bleeding and pain. Turn off if only this day was different.'**
+  String get wholePeriodSub;
 }
 
 class _AppLocalizationsDelegate

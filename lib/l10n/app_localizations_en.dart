@@ -917,4 +917,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncAway =>
       'Not synced: home server not reachable. Are you on the home Wi-Fi?';
+
+  @override
+  String get wholePeriod => 'For the whole period';
+
+  @override
+  String get wholePeriodSub =>
+      'Applies to bleeding and pain. Turn off if only this day was different.';
 }

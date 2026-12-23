@@ -511,5 +511,7 @@
     }
   },
   "syncDone": "Synced.",
-  "syncAway": "Not synced: home server not reachable. Are you on the home Wi-Fi?"
+  "syncAway": "Not synced: home server not reachable. Are you on the home Wi-Fi?",
+  "wholePeriod": "For the whole period",
+  "wholePeriodSub": "Applies to bleeding and pain. Turn off if only this day was different."
 }

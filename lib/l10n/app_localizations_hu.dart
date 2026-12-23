@@ -904,4 +904,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get syncAway =>
       'Nincs szinkronizálva: az otthoni szerver nem érhető el. Az otthoni Wi-Fin vagy?';
+
+  @override
+  String get wholePeriod => 'Az egész menstruációra';
+
+  @override
+  String get wholePeriodSub =>
+      'A vérzésre és a fájdalomra vonatkozik. Kapcsold ki, ha csak ez a nap volt más.';
 }
