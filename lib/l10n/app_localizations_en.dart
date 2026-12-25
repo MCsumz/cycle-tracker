@@ -1259,7 +1259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadsText =>
-      'The last 10 at most. A phone only uploads when something was changed on it. What was changed is encrypted, so the server cannot show it.';
+      'The last 5 at most. A phone only uploads when something was changed on it. What was changed is encrypted, so the server cannot show it.';
 
   @override
   String get uploadsOldServer =>

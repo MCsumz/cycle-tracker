@@ -313,7 +313,7 @@ class _SyncScreenState extends State<SyncScreen> {
       ];
 }
 
-/// Die letzten Uploads, wie sie am Heimserver stehen.
+/// Die letzten fünf Uploads, wie sie am Heimserver stehen.
 class UploadLog extends StatelessWidget {
   const UploadLog({super.key, required this.uploads});
   final List<Upload>? uploads;
@@ -330,7 +330,7 @@ class UploadLog extends StatelessWidget {
           if (uploads == null)
             Text(l.uploadsOldServer)
           else ...[
-            for (final u in uploads!)
+            for (final u in uploads!.take(5))
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(

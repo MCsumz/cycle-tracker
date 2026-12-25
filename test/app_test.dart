@@ -718,6 +718,25 @@ void main() {
     expect(find.textContaining('Gerade:'), findsNothing);
   });
 
+  testWidgets('Uploads: nur die letzten fünf', (t) async {
+    final s = await open(t);
+    await s.prefs.setString('sync_address', 'server.local');
+    await s.prefs.setString(
+        'sync_uploads',
+        jsonEncode([
+          for (var i = 10; i > 0; i--)
+            [DateTime(2026, 12, 23, 8, i).toIso8601String(), 'iPhone']
+        ]));
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Automatisch im Heimnetz'));
+    await t.pumpAndSettle();
+    expect(find.text('iPhone'), findsNWidgets(5));
+    expect(find.textContaining('08:10'), findsOneWidget);
+    expect(find.textContaining('08:06'), findsOneWidget);
+    expect(find.textContaining('08:05'), findsNothing);
+  });
+
   testWidgets('PDF für den Arztbesuch speichern', (t) async {
     final files = FakeFiles();
     FilePickerPlatform.instance = files;

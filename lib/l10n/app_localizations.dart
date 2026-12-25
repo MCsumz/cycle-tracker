@@ -2107,7 +2107,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadsText.
   ///
   /// In en, this message translates to:
-  /// **'The last 10 at most. A phone only uploads when something was changed on it. What was changed is encrypted, so the server cannot show it.'**
+  /// **'The last 5 at most. A phone only uploads when something was changed on it. What was changed is encrypted, so the server cannot show it.'**
   String get uploadsText;
 
   /// No description provided for @uploadsOldServer.

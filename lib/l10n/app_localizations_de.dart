@@ -1264,7 +1264,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uploadsText =>
-      'Höchstens die letzten 10. Ein Handy lädt nur hoch, wenn dort etwas geändert wurde. Was geändert wurde, ist verschlüsselt, das kann der Server nicht anzeigen.';
+      'Höchstens die letzten 5. Ein Handy lädt nur hoch, wenn dort etwas geändert wurde. Was geändert wurde, ist verschlüsselt, das kann der Server nicht anzeigen.';
 
   @override
   String get uploadsOldServer =>

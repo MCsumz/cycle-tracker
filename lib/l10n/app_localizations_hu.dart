@@ -1232,7 +1232,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get uploadsText =>
-      'Legfeljebb az utolsó 10. Egy telefon csak akkor tölt fel, ha módosítottak rajta valamit. Hogy mit, az titkosítva van, ezt a szerver nem tudja megmutatni.';
+      'Legfeljebb az utolsó 5. Egy telefon csak akkor tölt fel, ha módosítottak rajta valamit. Hogy mit, az titkosítva van, ezt a szerver nem tudja megmutatni.';
 
   @override
   String get uploadsOldServer =>
