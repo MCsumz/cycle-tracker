@@ -34,6 +34,7 @@ DEFAULT_PORT = 47475
 AUTH_SALT = b"Cycle Tracker home sync auth v1"
 KDF_ITERATIONS = 150_000
 KEEP_HISTORY = 30
+LOG_LENGTH = 10
 MAX_JSON = 64 * 1024
 MAX_BUNDLE = 32 * 1024 * 1024
 TIMEOUT = 15
@@ -73,9 +74,13 @@ class Store:
     def state(self):
         try:
             with open(self.state_path, encoding="utf-8") as f:
-                return json.load(f)
+                state = json.load(f)
         except FileNotFoundError:
-            return {"version": 0, "lineage": None, "updatedAt": None, "updatedBy": None}
+            state = {"version": 0, "lineage": None, "updatedAt": None, "updatedBy": None}
+        # Written by an older version: only the last upload is known.
+        if "log" not in state:
+            state["log"] = [[state["updatedAt"], state["updatedBy"]]] if state["version"] else []
+        return state
 
     def bundle_path(self, version):
         return os.path.join(self.versions, "%08d.bin" % version)
@@ -86,11 +91,14 @@ class Store:
 
     def save(self, payload, device):
         old = self.state()
+        at = now()
         state = {
             "version": old["version"] + 1,
             "lineage": old["lineage"] or secrets.token_hex(12),
-            "updatedAt": now(),
+            "updatedAt": at,
             "updatedBy": device,
+            # The last uploads, newest first: [time, device].
+            "log": ([[at, device]] + old["log"])[:LOG_LENGTH],
         }
         # The content first, then the reference to it.
         self.write(self.bundle_path(state["version"]), payload)

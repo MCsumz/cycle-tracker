@@ -1253,4 +1253,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportFooter =>
       'Self-reported entries from the Cycle Tracker app, no warranty. Bleeding and pain: strongest entry of the period.';
+
+  @override
+  String get uploads => 'Last uploads';
+
+  @override
+  String get uploadsText =>
+      'The last 10 at most. A phone only uploads when something was changed on it. What was changed is encrypted, so the server cannot show it.';
+
+  @override
+  String get uploadsOldServer =>
+      'The home server needs an update for this: run install.sh from the “server” folder again.';
 }

@@ -1258,4 +1258,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reportFooter =>
       'Eigene Einträge aus der App Cycle Tracker, ohne Gewähr. Blutung und Schmerzen: stärkster Eintrag der Periode.';
+
+  @override
+  String get uploads => 'Letzte Uploads';
+
+  @override
+  String get uploadsText =>
+      'Höchstens die letzten 10. Ein Handy lädt nur hoch, wenn dort etwas geändert wurde. Was geändert wurde, ist verschlüsselt, das kann der Server nicht anzeigen.';
+
+  @override
+  String get uploadsOldServer =>
+      'Dafür braucht der Heimserver ein Update: install.sh aus dem Ordner „server“ noch einmal ausführen.';
 }

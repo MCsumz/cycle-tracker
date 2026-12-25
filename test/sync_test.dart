@@ -194,6 +194,18 @@ void main() {
     expect(() => c.open(sealed), throwsFormatException);
   });
 
+  test('Uploads: alter Server und Unlesbares', () {
+    expect(SyncClient.parseUploads(null), isNull);
+    expect(
+        SyncClient.parseUploads([
+          ['2026-12-25T00:16:56+00:00', 'iPhone'],
+          ['kein Datum', 'iPhone'],
+          [1, 2],
+          'x',
+        ]),
+        [(at: DateTime.utc(2026, 12, 25, 0, 16, 56), device: 'iPhone')]);
+  });
+
   test('Adressen', () {
     expect(
         SyncClient.parseAddress('10.0.0.20'), (host: '10.0.0.20', port: 47475));
@@ -246,6 +258,40 @@ void main() {
         expect(raw.contains('temp') || raw.contains('2026'), isFalse);
         expect(f.readAsBytesSync().sublist(12, 14), isNot([0x1f, 0x8b]));
       }
+    });
+
+    test('die letzten zehn Uploads kommen am anderen Handy an', () async {
+      final own = await Server.start('geheim-geheim');
+      addTearDown(own.stop);
+      final a = await Phone.create(), b = await Phone.create();
+      await a.sync.configure(own.address, 'geheim-geheim');
+      expect(a.sync.uploads, isNull);
+      final before = DateTime.now().subtract(const Duration(seconds: 2));
+      for (var i = 1; i <= 12; i++) {
+        a.clock = 1000 + i;
+        await a.store.setLog(today, DayLog(tempCenti: 3600 + i));
+        expect(await a.sync.sync(), isTrue);
+        expect(a.sync.uploads, hasLength(i < 10 ? i : 10));
+      }
+      await b.sync.pair(a.sync.pairingCode);
+      expect(await b.sync.sync(), isTrue);
+      expect(b.sync.uploads, a.sync.uploads);
+      expect(b.sync.uploads!.first.device, 'Android');
+      expect(b.sync.uploads!.first.at.isAfter(before), isTrue);
+
+      // Stand eines älteren Servers: Der letzte Upload ist trotzdem da.
+      final state = File('${own.dir.path}/d/state.json');
+      final j = jsonDecode(state.readAsStringSync()) as Map..remove('log');
+      state.writeAsStringSync(jsonEncode(j));
+      await a.sync.check();
+      expect(a.sync.uploads, hasLength(1));
+      a.clock = 2000;
+      await a.store.setLog(today, const DayLog(tempCenti: 3650));
+      expect(await a.sync.sync(), isTrue);
+      expect(a.sync.uploads, hasLength(2));
+
+      await a.sync.disconnect();
+      expect(a.sync.uploads, isNull);
     });
 
     test('falsche Passphrase und nicht erreichbar', () async {

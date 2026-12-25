@@ -332,5 +332,8 @@
   "reportOvulation": "Eisprung (gemessen)",
   "reportDay": "Tag {n}",
   "reportRemark": "Anmerkung",
-  "reportFooter": "Eigene Einträge aus der App Cycle Tracker, ohne Gewähr. Blutung und Schmerzen: stärkster Eintrag der Periode."
+  "reportFooter": "Eigene Einträge aus der App Cycle Tracker, ohne Gewähr. Blutung und Schmerzen: stärkster Eintrag der Periode.",
+  "uploads": "Letzte Uploads",
+  "uploadsText": "Höchstens die letzten 10. Ein Handy lädt nur hoch, wenn dort etwas geändert wurde. Was geändert wurde, ist verschlüsselt, das kann der Server nicht anzeigen.",
+  "uploadsOldServer": "Dafür braucht der Heimserver ein Update: install.sh aus dem Ordner „server“ noch einmal ausführen."
 }

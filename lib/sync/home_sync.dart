@@ -25,6 +25,25 @@ class HomeSync extends ChangeNotifier {
   Timer? _debounce;
   bool _foreground = false;
 
+  static const _uploadsKey = 'sync_uploads';
+
+  /// Zuletzt bekannte Uploads, auch unterwegs. null = unbekannt.
+  List<Upload>? get uploads {
+    final raw = store.prefs.getString(_uploadsKey);
+    return raw == null ? null : SyncClient.parseUploads(jsonDecode(raw));
+  }
+
+  Future<void> _keepUploads(ServerState s) async {
+    final u = s.uploads;
+    u == null
+        ? await store.prefs.remove(_uploadsKey)
+        : await store.prefs.setString(
+            _uploadsKey,
+            jsonEncode([
+              for (final x in u) [x.at.toIso8601String(), x.device]
+            ]));
+  }
+
   String? get address => store.prefs.getString('sync_address');
   bool get configured => address != null;
   bool get running => _running != null;
@@ -43,6 +62,7 @@ class HomeSync extends ChangeNotifier {
   Future<void> _save(String address, SyncKeys keys) async {
     final p = store.prefs;
     await p.remove('sync_seen');
+    await p.remove(_uploadsKey);
     await p.setString('sync_auth', toHex(keys.auth));
     await p.setString('sync_enc', toHex(keys.encryption));
     await p.setString('sync_address', address.trim());
@@ -53,7 +73,13 @@ class HomeSync extends ChangeNotifier {
   }
 
   Future<void> disconnect() async {
-    for (final k in ['sync_address', 'sync_auth', 'sync_enc', 'sync_seen']) {
+    for (final k in [
+      'sync_address',
+      'sync_auth',
+      'sync_enc',
+      'sync_seen',
+      _uploadsKey,
+    ]) {
       await store.prefs.remove(k);
     }
     error = null;
@@ -160,6 +186,7 @@ class HomeSync extends ChangeNotifier {
         // Während des Sendens geändert: noch eine Runde.
         if (store.doc.encode() != local) continue;
         await store.prefs.setString('sync_seen', _fingerprint(state));
+        await _keepUploads(state);
         error = null;
         lastSync = DateTime.now();
         return true;
@@ -180,6 +207,10 @@ class HomeSync extends ChangeNotifier {
       if (store.prefs.getString('sync_seen') != _fingerprint(state)) {
         await sync();
       } else {
+        if (_client?.keys.encryption case final enc?
+            when toHex(enc) == toHex(client.keys.encryption)) {
+          await _keepUploads(state);
+        }
         error = null;
         lastSync = DateTime.now();
         notifyListeners();

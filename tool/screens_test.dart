@@ -1,4 +1,5 @@
 // Bildschirmfotos: flutter test --update-goldens tool/screens_test.dart
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cycle_tracker/app_lock.dart';
@@ -86,6 +87,7 @@ void main() {
       {String? tab,
       bool dark = false,
       Future<void> Function()? act,
+      HomeSync? sync,
       bool settle = true}) async {
     t.view.physicalSize = const Size(390 * 2, 844 * 2);
     t.view.devicePixelRatio = 2;
@@ -96,7 +98,7 @@ void main() {
     debugDisableShadows = false;
     await t.pumpWidget(CycleTrackerApp(
         store: s,
-        sync: HomeSync(s),
+        sync: sync ?? HomeSync(s),
         reminders: Reminders(s),
         lock: AppLock(s.prefs)));
     await t.pumpAndSettle();
@@ -320,4 +322,36 @@ void main() {
       });
     }
   });
+
+  for (final old in [false, true]) {
+    testWidgets('Uploads alt=$old', (t) async {
+      final s = await demo(18, language: 'de');
+      await s.prefs.setString('sync_address', 'server.local');
+      final sync = HomeSync(s)..lastSync = DateTime(2026, 12, 23, 9, 41);
+      if (!old) {
+        await s.prefs.setString(
+            'sync_uploads',
+            jsonEncode([
+              for (final (h, d) in [
+                (2, 'iPhone'),
+                (5, 'Android'),
+                (26, 'iPhone'),
+                (27, 'iPhone'),
+                (75, 'Android')
+              ])
+                [
+                  DateTime(2026, 12, 23, 9, 41)
+                      .subtract(Duration(hours: h, minutes: h * 7))
+                      .toIso8601String(),
+                  d
+                ]
+            ]));
+      }
+      await shot(t, s, old ? 'uploads-old-de' : 'uploads-de',
+          tab: 'Mehr', sync: sync, dark: !old, act: () async {
+        await t.tap(find.text('Automatisch im Heimnetz'));
+        await t.pumpAndSettle();
+      });
+    });
+  }
 }

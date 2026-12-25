@@ -284,6 +284,10 @@ class _SyncScreenState extends State<SyncScreen> {
             ],
           ),
         ),
+        if (sync.lastSync != null || sync.uploads != null) ...[
+          const SizedBox(height: 12),
+          UploadLog(uploads: sync.uploads),
+        ],
         const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: sync.running ? null : () => syncNow(context, sync),
@@ -307,6 +311,48 @@ class _SyncScreenState extends State<SyncScreen> {
           label: Text(l.syncDisconnect),
         ),
       ];
+}
+
+/// Die letzten Uploads, wie sie am Heimserver stehen.
+class UploadLog extends StatelessWidget {
+  const UploadLog({super.key, required this.uploads});
+  final List<Upload>? uploads;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Section(
+      title: l.uploads,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (uploads == null)
+            Text(l.uploadsOldServer)
+          else ...[
+            for (final u in uploads!)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    Icon(
+                        u.device == 'iPhone'
+                            ? Icons.phone_iphone
+                            : Icons.phone_android,
+                        size: 20),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(u.device)),
+                    Text('${l.day(u.at.toLocal())}, '
+                        '${l.time(u.at.toLocal())}'),
+                  ],
+                ),
+              ),
+            Text(l.uploadsText, style: small),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// Immer schwarz auf weiß, auch im dunklen Design, sonst scheitern Kameras.

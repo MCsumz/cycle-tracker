@@ -12,7 +12,12 @@ class SyncException implements Exception {
   final SyncError error;
 }
 
-typedef ServerState = ({int version, String? lineage});
+/// Wann welches Gerät etwas hochgeladen hat.
+typedef Upload = ({DateTime at, String device});
+
+/// [uploads] sind die letzten, neueste zuerst. null = der Server ist zu alt
+/// dafür.
+typedef ServerState = ({int version, String? lineage, List<Upload>? uploads});
 
 /// Spricht mit server/cycle_tracker_sync.py: eine Verbindung je Anfrage,
 /// jede mit einem Nachweis der Passphrase.
@@ -69,8 +74,21 @@ class SyncClient {
         },
       );
 
-  static ServerState _state(Map<String, dynamic> j) =>
-      (version: j['version'] as int, lineage: j['lineage'] as String?);
+  static ServerState _state(Map<String, dynamic> j) => (
+        version: j['version'] as int,
+        lineage: j['lineage'] as String?,
+        uploads: parseUploads(j['log']),
+      );
+
+  /// Unlesbares wird übersprungen, daran soll kein Abgleich scheitern.
+  static List<Upload>? parseUploads(Object? log) => log is! List
+      ? null
+      : [
+          for (final e in log)
+            if (e case [final String at, final String device])
+              if (DateTime.tryParse(at) case final time?)
+                (at: time, device: device)
+        ];
 
   Future<T> _session<T>(
     String op,

@@ -1226,4 +1226,15 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get reportFooter =>
       'Saját bejegyzések a Cycle Tracker alkalmazásból, garancia nélkül. Vérzés és fájdalom: a menstruáció legerősebb bejegyzése.';
+
+  @override
+  String get uploads => 'Utolsó feltöltések';
+
+  @override
+  String get uploadsText =>
+      'Legfeljebb az utolsó 10. Egy telefon csak akkor tölt fel, ha módosítottak rajta valamit. Hogy mit, az titkosítva van, ezt a szerver nem tudja megmutatni.';
+
+  @override
+  String get uploadsOldServer =>
+      'Ehhez frissíteni kell az otthoni szervert: futtasd újra az install.sh fájlt a „server” mappából.';
 }

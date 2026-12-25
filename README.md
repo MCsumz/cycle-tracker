@@ -59,6 +59,7 @@ It asks for a passphrase and prints the address. Enter both on the first phone u
 - Already running the ONT+ home server? Keep the data in its folder with `sudo sh install.sh /var/lib/ont-plus-sync/cycle-tracker ont-plus-sync`. The two stay separate.
 - Data is encrypted on the phone (AES-256-GCM). The server stores only ciphertext and never sees the key.
 - It uses port 47475. Do not open it to the internet.
+- *More > Automatic at home* lists the last 10 uploads with time and device. The server needs version 0.4.1 or later for this, update it by running `sudo sh install.sh` again.
 - Changes are merged per entry, the newer one wins. Both phones need the correct time.
 - Forgot the passphrase? Delete everything in `/var/lib/cycle-tracker-sync` on the server, run `install.sh` again and reconnect both phones. The data is still on the phones.
 
