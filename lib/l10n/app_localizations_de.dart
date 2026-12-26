@@ -514,18 +514,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fruchtbar sind rund 6 Tage pro Zyklus: Spermien überleben bis zu 5 Tage, die Eizelle etwa einen halben bis einen Tag. Den genauen Tag kennt vorher niemand, deshalb braucht es davor und danach Reserve.';
 
   @override
-  String get fact2Title => 'Der Kalender allein ist nicht sehr sicher';
+  String get fact2Title => 'Der Kalender ist eine schwache Methode';
 
   @override
   String get fact2Text =>
-      'Bei einer vergleichbaren Kalendermethode (Standard Days) werden im Alltag etwa 13 von 100 Frauen im ersten Jahr schwanger. Auch bei fehlerfreier Anwendung sind es rund 5.';
+      'Im ersten Jahr werden im Alltag von 100 Frauen schwanger: ohne Verhütung etwa 85, mit einer vergleichbaren Kalendermethode (Standard Days) 13, mit der Pille 7, mit einer Spirale unter 1. Auch bei fehlerfreier Anwendung sind es mit der Kalendermethode rund 5.';
 
   @override
   String get fact3Title => 'Temperatur macht den Unterschied';
 
   @override
   String get fact3Text =>
-      'Mit täglicher Basaltemperatur und Zervixschleim, nach festen Regeln gelernt (Sensiplan), sind es im Alltag unter 2 von 100. Ohne Temperatur gibt es nach 6 Zyklen grüne Tage nach Kalender. Sobald ihr messt, entscheidet nach dem Eisprung die Temperatur über Grün. Am sichersten ist der strenge Modus unter „Mehr“: Dann zählt nur die Temperatur.';
+      'Mit täglicher Basaltemperatur und Zervixschleim, nach festen Regeln gelernt (Sensiplan), sind es im Alltag unter 2 von 100. Diese App ist nicht Sensiplan, und niemand hat untersucht, wie sicher sie ist. Ohne Temperatur gibt es nach 6 Zyklen grüne Tage nach Kalender. Sobald ihr messt, entscheidet nach dem Eisprung die Temperatur über Grün. Am sichersten ist der strenge Modus unter „Mehr“: Dann zählt nur die Temperatur.';
 
   @override
   String get fact4Title => 'Wann die Regeln nicht gelten';
@@ -738,12 +738,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das andere Handy gleicht gerade ab, gleich noch einmal';
 
   @override
+  String get introWeak =>
+      'Keine wirksame Verhütungsmethode, nur besser als nichts.';
+
+  @override
   String get introText =>
-      'Grün heißt: nach den Regeln wahrscheinlich unfruchtbar, aber nie garantiert. Rot heißt: Eine Schwangerschaft ist möglich.';
+      'Grün heißt: nach den Regeln wahrscheinlich unfruchtbar. Rot heißt: Eine Schwangerschaft ist möglich.';
 
   @override
   String get introCheck =>
-      'Gelesen. Mir ist klar, dass die App keine sichere Verhütung garantiert.';
+      'Gelesen. Mir ist klar, dass das eine schwache Methode ist, nur besser als nichts, und dass ein grüner Tag falsch sein kann.';
 
   @override
   String get pastPeriods => 'Bisherige Perioden';

@@ -1,5 +1,7 @@
 # How the app calculates
 
+**This is a weak method, only better than nothing.** About 13 of 100 women get pregnant in the first year of typical use of a comparable calendar method, about 85 without contraception. This app itself has never been studied. See the warning in the [README](../README.md).
+
 Principle: when in doubt, a day is red. It is only green if one of the rules below explicitly allows it. The logic is in `lib/engine.dart`, the tests are in `test/`.
 
 ## Why so many days are red
@@ -89,5 +91,6 @@ A future day is only light green if it would be green for **every** possible sta
 ## Sources
 
 - CDC, U.S. Selected Practice Recommendations 2024, [Standard Days Method](https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html): days 8 to 19, about 13 of 100 pregnancies in the first year of typical use
+- CDC, [Contraceptive Effectiveness](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr6304a5.htm): about 85 of 100 without contraception
 - Frank-Herrmann et al. 2007 (Sensiplan): 0.4 with perfect and 1.6 to 1.8 with typical use, see [Symptothermale Methode](https://de.wikipedia.org/wiki/Symptothermale_Methode)
 - [Persona monitor](https://de.clearblue.com/persona-verhuetungsmonitor): for cycles of 23 to 35 days

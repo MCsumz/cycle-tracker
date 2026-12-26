@@ -907,13 +907,13 @@ abstract class AppLocalizations {
   /// No description provided for @fact2Title.
   ///
   /// In en, this message translates to:
-  /// **'The calendar alone is not very safe'**
+  /// **'The calendar is a weak method'**
   String get fact2Title;
 
   /// No description provided for @fact2Text.
   ///
   /// In en, this message translates to:
-  /// **'With a comparable calendar method (Standard Days), about 13 of 100 women get pregnant in the first year of typical use. Even with perfect use it is about 5.'**
+  /// **'Pregnant in the first year of typical use, out of 100 women: about 85 without contraception, 13 with a comparable calendar method (Standard Days), 7 with the pill, under 1 with an IUD. Even with perfect use the calendar method is at about 5.'**
   String get fact2Text;
 
   /// No description provided for @fact3Title.
@@ -925,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @fact3Text.
   ///
   /// In en, this message translates to:
-  /// **'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.'**
+  /// **'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. This app is not Sensiplan and nobody has studied how safe it is. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.'**
   String get fact3Text;
 
   /// No description provided for @fact4Title.
@@ -1306,16 +1306,22 @@ abstract class AppLocalizations {
   /// **'The other phone is syncing right now, trying again'**
   String get syncConflict;
 
+  /// No description provided for @introWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Not an effective method of contraception, only better than nothing.'**
+  String get introWeak;
+
   /// No description provided for @introText.
   ///
   /// In en, this message translates to:
-  /// **'Green means: probably infertile according to the rules, never guaranteed. Red means: pregnancy is possible.'**
+  /// **'Green means: probably infertile according to the rules. Red means: pregnancy is possible.'**
   String get introText;
 
   /// No description provided for @introCheck.
   ///
   /// In en, this message translates to:
-  /// **'I have read this. I understand that the app does not guarantee safe contraception.'**
+  /// **'I have read this. I understand that this is a weak method, only better than nothing, and that a green day can be wrong.'**
   String get introCheck;
 
   /// No description provided for @pastPeriods.

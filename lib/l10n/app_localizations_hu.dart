@@ -500,18 +500,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ciklusonként kb. 6 nap termékeny: a spermiumok akár 5 napig, a petesejt fél–egy napig él. A pontos napot előre senki sem tudja, ezért előtte és utána is kell tartalék.';
 
   @override
-  String get fact2Title => 'A naptár önmagában nem túl biztonságos';
+  String get fact2Title => 'A naptár gyenge módszer';
 
   @override
   String get fact2Text =>
-      'Egy hasonló naptármódszernél (Standard Days) a mindennapi használat első évében 100 nőből kb. 13 lesz terhes. Hibátlan használat mellett is kb. 5.';
+      'A mindennapi használat első évében 100 nőből ennyi lesz terhes: védekezés nélkül kb. 85, egy hasonló naptármódszerrel (Standard Days) 13, tablettával 7, spirállal 1-nél kevesebb. A naptármódszernél hibátlan használat mellett is kb. 5.';
 
   @override
   String get fact3Title => 'A hőmérés számít igazán';
 
   @override
   String get fact3Text =>
-      'Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Hőmérés nélkül 6 ciklus után a naptár alapján lesznek zöld napok. Ha mértek, a peteérés után a hőmérséklet dönt a zöldről. A legbiztonságosabb a szigorú mód az „Egyéb” alatt: ekkor csak a hőmérséklet számít.';
+      'Napi ébredési hőmérséklettel és méhnyaknyák-megfigyeléssel, szabályok szerint megtanulva (Sensiplan) a mindennapokban 100-ból 2 alatt van. Ez az app nem Sensiplan, és senki sem vizsgálta, mennyire biztonságos. Hőmérés nélkül 6 ciklus után a naptár alapján lesznek zöld napok. Ha mértek, a peteérés után a hőmérséklet dönt a zöldről. A legbiztonságosabb a szigorú mód az „Egyéb” alatt: ekkor csak a hőmérséklet számít.';
 
   @override
   String get fact4Title => 'Mikor nem érvényesek a szabályok';
@@ -723,12 +723,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncConflict => 'A másik telefon épp szinkronizál, mindjárt újra';
 
   @override
+  String get introWeak =>
+      'Nem hatékony fogamzásgátlási módszer, csak jobb a semminél.';
+
+  @override
   String get introText =>
-      'A zöld azt jelenti: a szabályok szerint valószínűleg nem termékeny, de ez sosem garantált. A piros azt: terhesség lehetséges.';
+      'A zöld azt jelenti: a szabályok szerint valószínűleg nem termékeny. A piros azt: terhesség lehetséges.';
 
   @override
   String get introCheck =>
-      'Elolvastam. Értem, hogy az app nem garantál biztos fogamzásgátlást.';
+      'Elolvastam. Értem, hogy ez gyenge módszer, csak jobb a semminél, és hogy egy zöld nap téves is lehet.';
 
   @override
   String get pastPeriods => 'Korábbi menstruációk';

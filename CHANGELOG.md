@@ -2,8 +2,9 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
-## Unreleased
+## 0.4.3 - 2026-12-26
 
+- The start screen says it first: not an effective method of contraception, only better than nothing. With numbers for comparison, and you have to confirm it.
 - Green days are now called "probably infertile" instead of "infertile", in all three languages. The calculation is unchanged.
 
 ## 0.4.2 - 2026-12-25

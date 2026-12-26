@@ -511,18 +511,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'About 6 days per cycle are fertile: sperm survive up to 5 days, the egg about half a day to a day. Nobody knows the exact day in advance, so there has to be a margin before and after it.';
 
   @override
-  String get fact2Title => 'The calendar alone is not very safe';
+  String get fact2Title => 'The calendar is a weak method';
 
   @override
   String get fact2Text =>
-      'With a comparable calendar method (Standard Days), about 13 of 100 women get pregnant in the first year of typical use. Even with perfect use it is about 5.';
+      'Pregnant in the first year of typical use, out of 100 women: about 85 without contraception, 13 with a comparable calendar method (Standard Days), 7 with the pill, under 1 with an IUD. Even with perfect use the calendar method is at about 5.';
 
   @override
   String get fact3Title => 'Temperature makes the difference';
 
   @override
   String get fact3Text =>
-      'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.';
+      'With daily basal temperature and cervical mucus, learned by fixed rules (Sensiplan), it is under 2 of 100 in typical use. This app is not Sensiplan and nobody has studied how safe it is. Without temperature the app gives green days by the calendar after 6 cycles. Once you measure, the temperature decides about green after ovulation. For the most safety turn on strict mode under “More”: then only the temperature counts.';
 
   @override
   String get fact4Title => 'When the rules do not apply';
@@ -735,12 +735,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The other phone is syncing right now, trying again';
 
   @override
+  String get introWeak =>
+      'Not an effective method of contraception, only better than nothing.';
+
+  @override
   String get introText =>
-      'Green means: probably infertile according to the rules, never guaranteed. Red means: pregnancy is possible.';
+      'Green means: probably infertile according to the rules. Red means: pregnancy is possible.';
 
   @override
   String get introCheck =>
-      'I have read this. I understand that the app does not guarantee safe contraception.';
+      'I have read this. I understand that this is a weak method, only better than nothing, and that a green day can be wrong.';
 
   @override
   String get pastPeriods => 'Past periods';

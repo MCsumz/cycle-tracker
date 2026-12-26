@@ -4,7 +4,7 @@
 
 Cycle calendar with red and green days for Android and iOS, in English, German and Hungarian.<br clear="left">
 
-**Red** means pregnancy is possible, only with protection. **Green** means probably infertile according to the rules, never guaranteed.
+**Red** means pregnancy is possible, only with protection. **Green** means probably infertile according to the rules.
 
 <p>
 <img src="docs/screens/today-green.png" width="200" alt="Today">
@@ -14,11 +14,20 @@ Cycle calendar with red and green days for Android and iOS, in English, German a
 </p>
 
 > [!WARNING]
-> **Do not rely on this app as your only contraception.** It is a hobby project, not a medical device. Nobody has tested or certified it, and there is no study of how many pregnancies happen with it. A green day can be wrong: with a comparable calendar method, about 13 of 100 women get pregnant in the first year of typical use ([CDC](https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html)).
+> **This is not an effective method of contraception. It is only better than nothing.** The app is a hobby project, not a medical device. Nobody has tested, certified or studied it, and a green day can be wrong.
 >
-> - If a pregnancy would be a problem for you, use a proven method and ask a doctor or pharmacist.
+> | Out of 100 women, pregnant in the first year of typical use | |
+> |---|---|
+> | No contraception | about 85 |
+> | **Calendar method comparable to this app** (Standard Days) | **about 13** |
+> | Pill | about 7 |
+> | IUD | under 1 |
+>
+> - **If you do not want to get pregnant, use a proven method** and ask a doctor or pharmacist.
 > - Not suitable after a birth or while breastfeeding until cycles are regular again, after stopping hormones or during menopause.
 > - It does not protect against infections.
+>
+> <sub>Sources: CDC, [no contraception](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr6304a5.htm), [Standard Days Method](https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html), [pill and IUD](https://www.cdc.gov/contraception/about/index.html).</sub>
 
 ## Features
 

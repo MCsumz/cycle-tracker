@@ -86,6 +86,15 @@ class _OnboardingState extends State<Onboarding> {
             style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 8),
         Text(
+          context.l.introWeak,
+          textAlign: TextAlign.center,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Text(
           context.l.introText,
           textAlign: TextAlign.center,
         ),
