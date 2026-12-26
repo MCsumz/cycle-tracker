@@ -175,13 +175,13 @@ abstract class AppLocalizations {
   /// No description provided for @meaningConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'Infertile, confirmed by temperature'**
+  /// **'Probably infertile, confirmed by temperature'**
   String get meaningConfirmed;
 
   /// No description provided for @meaningCalendar.
   ///
   /// In en, this message translates to:
-  /// **'Infertile according to the calendar'**
+  /// **'Probably infertile according to the calendar'**
   String get meaningCalendar;
 
   /// No description provided for @meaningRed.
@@ -505,7 +505,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendGreen.
   ///
   /// In en, this message translates to:
-  /// **'infertile'**
+  /// **'probably infertile'**
   String get legendGreen;
 
   /// No description provided for @legendRed.
@@ -1309,7 +1309,7 @@ abstract class AppLocalizations {
   /// No description provided for @introText.
   ///
   /// In en, this message translates to:
-  /// **'Green means infertile, red means: pregnancy is possible.'**
+  /// **'Green means: probably infertile according to the rules, never guaranteed. Red means: pregnancy is possible.'**
   String get introText;
 
   /// No description provided for @introCheck.

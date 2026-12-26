@@ -53,10 +53,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noStatement => 'Keine Aussage';
 
   @override
-  String get meaningConfirmed => 'Unfruchtbar, per Temperatur bestätigt';
+  String get meaningConfirmed =>
+      'Wahrscheinlich unfruchtbar, per Temperatur bestätigt';
 
   @override
-  String get meaningCalendar => 'Laut Kalender unfruchtbar';
+  String get meaningCalendar => 'Laut Kalender wahrscheinlich unfruchtbar';
 
   @override
   String get meaningRed => 'Fruchtbar möglich – nur geschützt';
@@ -270,7 +271,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get periodExpected => 'Periode erwartet';
 
   @override
-  String get legendGreen => 'unfruchtbar';
+  String get legendGreen => 'wahrscheinlich unfruchtbar';
 
   @override
   String get legendRed => 'fruchtbar möglich';
@@ -738,7 +739,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get introText =>
-      'Grün heißt unfruchtbar, Rot heißt: Eine Schwangerschaft ist möglich.';
+      'Grün heißt: nach den Regeln wahrscheinlich unfruchtbar, aber nie garantiert. Rot heißt: Eine Schwangerschaft ist möglich.';
 
   @override
   String get introCheck =>

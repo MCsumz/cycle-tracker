@@ -53,10 +53,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noStatement => 'No statement';
 
   @override
-  String get meaningConfirmed => 'Infertile, confirmed by temperature';
+  String get meaningConfirmed => 'Probably infertile, confirmed by temperature';
 
   @override
-  String get meaningCalendar => 'Infertile according to the calendar';
+  String get meaningCalendar => 'Probably infertile according to the calendar';
 
   @override
   String get meaningRed => 'Possibly fertile – only with protection';
@@ -269,7 +269,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodExpected => 'Period expected';
 
   @override
-  String get legendGreen => 'infertile';
+  String get legendGreen => 'probably infertile';
 
   @override
   String get legendRed => 'possibly fertile';
@@ -736,7 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introText =>
-      'Green means infertile, red means: pregnancy is possible.';
+      'Green means: probably infertile according to the rules, never guaranteed. Red means: pregnancy is possible.';
 
   @override
   String get introCheck =>

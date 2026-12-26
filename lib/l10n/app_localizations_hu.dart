@@ -52,10 +52,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noStatement => 'Nincs adat';
 
   @override
-  String get meaningConfirmed => 'Nem termékeny, hőméréssel igazolva';
+  String get meaningConfirmed =>
+      'Valószínűleg nem termékeny, hőméréssel igazolva';
 
   @override
-  String get meaningCalendar => 'A naptár szerint nem termékeny';
+  String get meaningCalendar => 'A naptár szerint valószínűleg nem termékeny';
 
   @override
   String get meaningRed => 'Termékeny lehet – csak védekezéssel';
@@ -267,7 +268,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get periodExpected => 'Menstruáció várható';
 
   @override
-  String get legendGreen => 'nem termékeny';
+  String get legendGreen => 'valószínűleg nem termékeny';
 
   @override
   String get legendRed => 'termékeny lehet';
@@ -723,7 +724,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get introText =>
-      'A zöld azt jelenti: nem termékeny, a piros azt: terhesség lehetséges.';
+      'A zöld azt jelenti: a szabályok szerint valószínűleg nem termékeny, de ez sosem garantált. A piros azt: terhesség lehetséges.';
 
   @override
   String get introCheck =>

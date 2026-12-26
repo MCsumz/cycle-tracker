@@ -1,0 +1,73 @@
+# Changelog
+
+Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
+
+## Unreleased
+
+- Green days are now called "probably infertile" instead of "infertile", in all three languages. The calculation is unchanged.
+
+## 0.4.2 - 2026-12-25
+
+- *Last uploads* shows the last 5 instead of 10.
+
+## 0.4.1 - 2026-12-25
+
+- *Last uploads* (More, Automatic at home): the last uploads to the home server with device, date and time. Needs the server from this version.
+
+## 0.4.0 - 2026-12-23
+
+- Statistics and fun facts on the Cycles page.
+- Short explanation of the current phase on the start page.
+- Usual cycle length: improves the estimates at the start, never makes a day green.
+- Morning-after pill: until when it is possible after sex without safe protection on a red day.
+- Late period: for how many days, and from when a pregnancy test is reliable.
+- Withdrawal as its own choice for sex. It counts as unprotected.
+- One-page PDF for the doctor.
+
+## 0.3.4 - 2026-12-23
+
+- Fixed: bleeding or pain logged on a single day before 0.3.3 now counts for the whole period and is no longer overwritten.
+
+## 0.3.3 - 2026-12-23
+
+- Bleeding and pain entered on a period day apply to the whole period, unless turned off for that day.
+
+## 0.3.2 - 2026-12-23
+
+- The ring on Today shows the number of every cycle day.
+- Pull down in the calendar to sync, with a short message about the result.
+
+## 0.3.1 - 2026-12-23
+
+- Save all entries as a JSON file and import them again (merge or replace).
+
+## 0.3.0 - 2026-12-23
+
+- Unusual cycle (illness, stress, travel, change in breastfeeding): green only after a confirmed temperature rise.
+- App lock with its own PIN, plus fingerprint or Face ID.
+- Reminders with neutral wording.
+
+## 0.2.4 - 2026-12-23
+
+- Calendar icons on white with the same color on every day, clearer legend.
+
+## 0.2.3 - 2026-12-23
+
+- The most fertile days are marked in gold. Red and green are the same in light and dark mode.
+
+## 0.2.2 - 2026-12-23
+
+- Log ovulation pain. It can only make days red.
+
+## 0.2.1 - 2026-12-23
+
+- Strict mode is off by default. After 6 complete cycles there are green days by calendar, even without a thermometer.
+
+## 0.2.0 - 2026-12-23
+
+- Strict mode, the 23 to 35 day rule, two phones by home server or QR code, English, German and Hungarian.
+- New data format that 0.1.0 cannot read.
+
+## 0.1.0 - 2026-12-23
+
+- First version, in German.
