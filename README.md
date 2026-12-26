@@ -2,19 +2,11 @@
 
 # Cycle Tracker
 
-Cycle calendar with red and green days for Android and iOS, in English, German and Hungarian.<br clear="left">
-
-**Red** means pregnancy is possible, only with protection. **Green** means probably infertile according to the rules.
-
-<p>
-<img src="docs/screens/today-green.png" width="200" alt="Today">
-<img src="docs/screens/calendar.png" width="200" alt="Calendar">
-<img src="docs/screens/cycles.png" width="200" alt="Cycles">
-<img src="docs/screens/day.png" width="200" alt="Log a day">
-</p>
+A period calendar for Android and iPhone that colors each day red or green.<br>
+Free, no account, no ads, no tracking. In English, German and Hungarian.<br clear="left">
 
 > [!WARNING]
-> **This is not an effective method of contraception. It is only better than nothing.** The app is a hobby project, not a medical device. Nobody has tested, certified or studied it, and a green day can be wrong.
+> **This is not an effective method of contraception. It is only better than nothing.** The app is a hobby project, not a medical device. No doctor, authority or study has checked it, and a green day can be wrong.
 >
 > | Out of 100 women, pregnant in the first year of typical use | |
 > |---|---|
@@ -29,32 +21,52 @@ Cycle calendar with red and green days for Android and iOS, in English, German a
 >
 > <sub>Sources: CDC, [no contraception](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr6304a5.htm), [Standard Days Method](https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html), [pill and IUD](https://www.cdc.gov/contraception/about/index.html).</sub>
 
-## Features
+<p>
+<img src="docs/screens/today-green.png" width="200" alt="Today">
+<img src="docs/screens/calendar.png" width="200" alt="Calendar">
+<img src="docs/screens/cycles.png" width="200" alt="Cycles">
+<img src="docs/screens/day.png" width="200" alt="Log a day">
+</p>
 
-- Color of the day, cycle ring and calendar with period, ovulation and forecast
-- Learns from your own cycle lengths, green days by calendar after 6 cycles, always red when in doubt
-- Optional start value: your usual cycle length, until your own data takes over
-- Optional strict mode: green only after a confirmed rise in basal temperature
-- Evaluates basal temperature, cervical mucus, LH test strips and ovulation pain
-- Mark a cycle as unusual (illness, stress, travel, change in breastfeeding): green only after a confirmed temperature rise
-- Bleeding, pain, sex and notes for your records
-- Statistics and fun facts from your own data: regularity, forecast accuracy, bleeding, measured ovulation
-- Short explanation of what happens in the current phase
-- After sex without safe protection on a red day (withdrawal counts as unprotected): until when the morning-after pill is possible. When the period is late: from when a pregnancy test is reliable
-- One-page PDF for the doctor: cycles, bleeding, pain, measured ovulation, without sex and notes
-- Optional per phone: reminders with neutral wording and an app lock with its own PIN plus fingerprint or Face ID
-- Two phones, Android and iPhone mixed: automatic sync at home or transfer by QR code
-- Backup as a JSON file or as text
-- No account, no cloud, no tracking
+## What the colors mean
 
-How it calculates and how good that is: [docs/METHOD.md](docs/METHOD.md)
+| | |
+|---|---|
+| 🟥 **Red** | You can get pregnant. Only with protection. |
+| 🟩 **Green** | Pregnancy is *unlikely* by the app's rules. **Unlikely, not impossible.** |
+| **Faded** | Only a forecast. It can still change. |
+
+When the app is unsure, the day is red.
+
+## How it works, in short
+
+1. **Enter your periods.** The app learns how long your cycles are.
+2. **For the first 6 cycles** every day stays red, because the app knows too little. Only a confirmed temperature rise (step 4) can make a day green earlier.
+3. **After that,** days at the start and end of the cycle can turn green by the calendar.
+4. **It gets better with a thermometer.** Measure your temperature every morning before getting up. After ovulation it rises a little, and that shows the fertile days are probably over.
+
+For the most caution turn on **strict mode** under *More*: then only the temperature can make a day green.
+
+The exact rules and their limits: [docs/METHOD.md](docs/METHOD.md)
+
+## What else it can do
+
+- **Forecast** for the next period and ovulation
+- **Diary** for bleeding, pain, sex and notes, plus cervical mucus, ovulation tests and ovulation pain, which can only make days red, never green
+- **Unusual cycle:** mark it after illness, stress or a long journey, and the calendar gives no green days in it
+- **After unprotected sex on a red day:** shows until when the morning-after pill is possible
+- **Late period:** shows from when a pregnancy test is reliable
+- **Statistics** from your own data, and a one-page **PDF for the doctor** (without sex and notes)
+- **Reminders** with neutral wording, and an **app lock** with PIN, fingerprint or Face ID
+- **Two phones,** Android and iPhone mixed, kept the same at home or by QR code
+- **Backup** as a file
 
 ## Install
 
-From [Releases](../../releases/latest):
+Download the newest version from [Releases](../../releases/latest):
 
-- **Android:** download and open the APK, allow installation from unknown sources.
-- **iOS:** the IPA is unsigned and has to be installed with your own Apple ID, for example with AltStore or Sideloadly.
+- **Android:** open the APK on the phone and allow installation from unknown sources.
+- **iPhone:** the IPA is unsigned. You have to install it with your own Apple ID, for example with AltStore or Sideloadly.
 
 ## Two phones
 
@@ -79,9 +91,18 @@ It asks for a passphrase and prints the address. Enter both on the first phone u
 
 ## Privacy
 
-Everything is stored on the phone. The app only connects to the home server you enter. Android's cloud backup is turned off for the app, so keep your own backup with *More > Save as file* (JSON, not encrypted) or a second phone.
+Everything stays on your phone. The app connects to nothing except the home server you enter yourself, if you use one. Android's cloud backup is turned off for the app, so make your own backup with *More > Save as file*. That file is not encrypted, so keep it private.
 
-## Build
+## Disclaimer
+
+**No warranty, no liability. You use this app at your own risk.**
+
+- It is a hobby project by one person. It is **not a medical device** and has not been checked, certified or approved by any doctor, authority or study.
+- It **can be wrong**: through a bug, a wrong entry, or because your body does not follow the calendar.
+- It gives **no medical advice** and does not replace a doctor. Dates for the morning-after pill and pregnancy tests are only for orientation. If in doubt, ask a pharmacy or a doctor right away.
+- As far as the law allows, the author is **not liable** for anything that results from using it, including a pregnancy.
+
+## For developers
 
 ```bash
 source tool/env.sh
@@ -98,4 +119,4 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE), without any warranty. The Roboto fonts in `assets/fonts` have [their own license](assets/fonts/Roboto_LICENSE.txt).
+[MIT](LICENSE). The Roboto fonts in `assets/fonts` have [their own license](assets/fonts/Roboto_LICENSE.txt).

@@ -241,7 +241,7 @@ abstract class AppLocalizations {
   /// No description provided for @reasonTempConfirmed.
   ///
   /// In en, this message translates to:
-  /// **'The temperature rise is confirmed, ovulation is over.'**
+  /// **'The temperature rise is confirmed, so ovulation is probably over. No guarantee.'**
   String get reasonTempConfirmed;
 
   /// No description provided for @reasonLongerThanAll.
@@ -253,13 +253,13 @@ abstract class AppLocalizations {
   /// No description provided for @reasonCalendarAfter.
   ///
   /// In en, this message translates to:
-  /// **'By the calendar, ovulation is over. It was not measured.'**
+  /// **'By the calendar, ovulation is probably over. It was not measured. No guarantee.'**
   String get reasonCalendarAfter;
 
   /// No description provided for @reasonCalendarBefore.
   ///
   /// In en, this message translates to:
-  /// **'Early cycle day, by the calendar still before the fertile window.'**
+  /// **'Early cycle day, by the calendar still before the fertile window. No guarantee.'**
   String get reasonCalendarBefore;
 
   /// No description provided for @reasonStrictNoTemps.
@@ -943,13 +943,13 @@ abstract class AppLocalizations {
   /// No description provided for @fact5Title.
   ///
   /// In en, this message translates to:
-  /// **'No warranty'**
+  /// **'No warranty, no liability'**
   String get fact5Title;
 
   /// No description provided for @fact5Text.
   ///
   /// In en, this message translates to:
-  /// **'This app is a private tool, not a tested medical device. It does not guarantee contraception and does not protect against infections. On red days and when in doubt, use protection.'**
+  /// **'Not an effective method of contraception, only better than nothing. This app is a hobby project, not a medical device, and no doctor, authority or study has checked it. It can be wrong. You use it at your own risk: there is no warranty and, as far as the law allows, no liability, also not for a pregnancy. It does not protect against infections. If you do not want to get pregnant, use a proven method and ask a doctor or pharmacist.'**
   String get fact5Text;
 
   /// No description provided for @language.

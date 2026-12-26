@@ -88,7 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonTempConfirmed =>
-      'The temperature rise is confirmed, ovulation is over.';
+      'The temperature rise is confirmed, so ovulation is probably over. No guarantee.';
 
   @override
   String get reasonLongerThanAll =>
@@ -96,11 +96,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasonCalendarAfter =>
-      'By the calendar, ovulation is over. It was not measured.';
+      'By the calendar, ovulation is probably over. It was not measured. No guarantee.';
 
   @override
   String get reasonCalendarBefore =>
-      'Early cycle day, by the calendar still before the fertile window.';
+      'Early cycle day, by the calendar still before the fertile window. No guarantee.';
 
   @override
   String get reasonStrictNoTemps =>
@@ -532,11 +532,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'After a birth or miscarriage and while breastfeeding, until cycles are regular again, after stopping the pill or a hormonal IUD, menopause, strongly varying cycles, some medicines and illnesses. If breastfeeding becomes clearly more or less, ovulation can shift.';
 
   @override
-  String get fact5Title => 'No warranty';
+  String get fact5Title => 'No warranty, no liability';
 
   @override
   String get fact5Text =>
-      'This app is a private tool, not a tested medical device. It does not guarantee contraception and does not protect against infections. On red days and when in doubt, use protection.';
+      'Not an effective method of contraception, only better than nothing. This app is a hobby project, not a medical device, and no doctor, authority or study has checked it. It can be wrong. You use it at your own risk: there is no warranty and, as far as the law allows, no liability, also not for a pregnancy. It does not protect against infections. If you do not want to get pregnant, use a proven method and ask a doctor or pharmacist.';
 
   @override
   String get language => 'Language';

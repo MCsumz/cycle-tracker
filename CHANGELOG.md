@@ -2,6 +2,12 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.4.4 - 2026-12-26
+
+- Every green day now says "No guarantee" and that ovulation is *probably* over.
+- Clearer disclaimer: hobby project, use at your own risk, no warranty, no liability.
+- README rewritten in plain language. The calculation is unchanged.
+
 ## 0.4.3 - 2026-12-26
 
 - The start screen says it first: not an effective method of contraception, only better than nothing. With numbers for comparison, and you have to confirm it.

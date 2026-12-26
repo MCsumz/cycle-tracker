@@ -88,7 +88,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reasonTempConfirmed =>
-      'A hőmérséklet-emelkedés igazolt, a peteérés lezajlott.';
+      'A hőmérséklet-emelkedés igazolt, a peteérés tehát valószínűleg lezajlott. Garancia nincs.';
 
   @override
   String get reasonLongerThanAll =>
@@ -96,11 +96,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reasonCalendarAfter =>
-      'A naptár szerint a peteérés lezajlott. Méréssel nincs igazolva.';
+      'A naptár szerint a peteérés valószínűleg lezajlott. Mérve nem volt. Garancia nincs.';
 
   @override
   String get reasonCalendarBefore =>
-      'Korai ciklusnap, a naptár szerint még a termékeny időszak előtt.';
+      'Korai ciklusnap, a naptár szerint még a termékeny időszak előtt. Garancia nincs.';
 
   @override
   String get reasonStrictNoTemps =>
@@ -521,11 +521,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Szülés vagy vetélés után és szoptatás alatt, amíg a ciklusok újra szabályosak nem lesznek, a tabletta vagy hormonspirál elhagyása után, változókorban, erősen ingadozó ciklusoknál, egyes gyógyszereknél és betegségeknél. Ha a szoptatás érezhetően több vagy kevesebb lesz, a peteérés eltolódhat.';
 
   @override
-  String get fact5Title => 'Garancia nélkül';
+  String get fact5Title => 'Nincs garancia, nincs felelősség';
 
   @override
   String get fact5Text =>
-      'Ez az app magáncélú segédeszköz, nem bevizsgált orvostechnikai eszköz. Nem garantál fogamzásgátlást, és nem véd a fertőzésektől. Piros napokon és kétség esetén védekezz.';
+      'Nem hatékony fogamzásgátlási módszer, csak jobb a semminél. Ez az app hobbiprojekt, nem orvostechnikai eszköz. Sem orvos, sem hatóság, sem tanulmány nem vizsgálta. Tévedhet. Használata saját felelősségre történik: nincs garancia, és a törvény által megengedett mértékben felelősség sem, terhességért sem. Nem véd a fertőzésektől. Ha nem szeretnél teherbe esni, használj bevált módszert, és kérdezz meg egy orvost vagy gyógyszerészt.';
 
   @override
   String get language => 'Nyelv';

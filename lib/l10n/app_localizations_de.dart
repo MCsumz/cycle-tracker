@@ -89,7 +89,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reasonTempConfirmed =>
-      'Der Temperaturanstieg ist bestätigt, der Eisprung ist vorbei.';
+      'Der Temperaturanstieg ist bestätigt, der Eisprung ist also wahrscheinlich vorbei. Ohne Garantie.';
 
   @override
   String get reasonLongerThanAll =>
@@ -97,11 +97,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reasonCalendarAfter =>
-      'Nach dem Kalender ist der Eisprung vorbei. Er ist nicht gemessen.';
+      'Laut Kalender ist der Eisprung wahrscheinlich vorbei. Gemessen wurde er nicht. Ohne Garantie.';
 
   @override
   String get reasonCalendarBefore =>
-      'Früher Zyklustag, nach dem Kalender noch vor dem fruchtbaren Fenster.';
+      'Früher Zyklustag, laut Kalender noch vor der fruchtbaren Zeit. Ohne Garantie.';
 
   @override
   String get reasonStrictNoTemps =>
@@ -535,11 +535,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach einer Geburt oder Fehlgeburt und in der Stillzeit, bis die Zyklen wieder regelmäßig sind, nach Absetzen von Pille oder Hormonspirale, Wechseljahre, stark schwankende Zyklen, manche Medikamente und Erkrankungen. Wird deutlich mehr oder weniger gestillt, kann sich der Eisprung verschieben.';
 
   @override
-  String get fact5Title => 'Ohne Gewähr';
+  String get fact5Title => 'Keine Gewähr, keine Haftung';
 
   @override
   String get fact5Text =>
-      'Diese App ist ein privates Hilfsmittel und kein geprüftes Medizinprodukt. Sie garantiert keine Verhütung und schützt nicht vor Infektionen. An roten Tagen und im Zweifel verhüten.';
+      'Keine wirksame Verhütungsmethode, nur besser als nichts. Diese App ist ein Hobbyprojekt und kein Medizinprodukt. Weder Ärzte noch Behörden noch eine Studie haben sie geprüft. Sie kann falsch liegen. Benutzung auf eigenes Risiko: ohne Gewähr und, soweit gesetzlich zulässig, ohne Haftung, auch nicht für eine Schwangerschaft. Sie schützt nicht vor Infektionen. Wer nicht schwanger werden will, sollte eine bewährte Methode nutzen und ärztlich oder in der Apotheke nachfragen.';
 
   @override
   String get language => 'Sprache';
