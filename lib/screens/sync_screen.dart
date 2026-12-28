@@ -7,6 +7,7 @@ import '../store.dart';
 import '../sync/client.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
+import '../widgets/motion.dart';
 import 'qr_screens.dart';
 
 String _statusText(AppLocalizations l, HomeSync s) => s.running
@@ -64,7 +65,7 @@ class SyncList extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               if (sync.configured) _StatusLine(sync: sync),
-              ...children,
+              ...staggered(children),
             ],
           );
           return sync.configured
@@ -126,12 +127,17 @@ class _StatusLine extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              sync.error == null
-                  ? Icons.cloud_done_outlined
-                  : Icons.cloud_off_outlined,
-              size: 14,
-              color: color,
+            Spin(
+              on: sync.running,
+              child: Icon(
+                sync.running
+                    ? Icons.sync
+                    : sync.error == null
+                        ? Icons.cloud_done_outlined
+                        : Icons.cloud_off_outlined,
+                size: 14,
+                color: color,
+              ),
             ),
             const SizedBox(width: 6),
             Flexible(

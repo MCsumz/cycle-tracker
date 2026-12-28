@@ -10,6 +10,7 @@ import '../save_file.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
+import '../widgets/motion.dart';
 import 'day_sheet.dart';
 import 'sync_screen.dart';
 
@@ -42,10 +43,18 @@ class CyclesScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              LinearProgressIndicator(
-                value: min(1, s.count / learnedCycles),
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(4),
+              Reveal(
+                delay: const Duration(milliseconds: 150),
+                duration: const Duration(milliseconds: 900),
+                builder: (context, t) => AnimatedBuilder(
+                  animation: t,
+                  builder: (context, _) => LinearProgressIndicator(
+                    value: min(1, s.count / learnedCycles) *
+                        Curves.easeOutCubic.transform(t.value),
+                    minHeight: 8,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -61,7 +70,8 @@ class CyclesScreen extends StatelessWidget {
                 Text(l.lengthChart,
                     style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 4),
-                SizedBox(height: 130, child: LengthChart(stats: s)),
+                SizedBox(
+                    height: 130, child: DrawIn(child: LengthChart(stats: s))),
               ],
             ],
           ),
@@ -78,7 +88,8 @@ class CyclesScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                          height: 180, child: TempChart(cycle: e.current!)),
+                          height: 180,
+                          child: DrawIn(child: TempChart(cycle: e.current!))),
                       const SizedBox(height: 8),
                       Text(e.current!.shift != null
                           ? l.riseConfirmed(e.current!.shift!.confirmedDay)
@@ -310,7 +321,29 @@ class _DidYouKnowState extends State<DidYouKnow> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(facts[(day + _skip) % facts.length]),
+          AnimatedSize(
+            duration: Duration(milliseconds: motionOff(context) ? 0 : 250),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: double.infinity,
+              child: TweenAnimationBuilder(
+                key: ValueKey(_skip),
+                tween: Tween(
+                    begin: _skip == 0 || motionOff(context) ? 1.0 : 0.0,
+                    end: 1.0),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                builder: (context, v, child) => Opacity(
+                  opacity: v,
+                  alwaysIncludeSemantics: true,
+                  child: Transform.translate(
+                      offset: Offset(24 * (1 - v), 0), child: child),
+                ),
+                child: Text(facts[(day + _skip) % facts.length]),
+              ),
+            ),
+          ),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -411,7 +444,10 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Column(children: [
-          Text(value, style: Theme.of(context).textTheme.headlineSmall),
+          PopIn(
+            child:
+                Text(value, style: Theme.of(context).textTheme.headlineSmall),
+          ),
           Text(label, style: Theme.of(context).textTheme.bodySmall),
         ]),
       );
@@ -447,25 +483,27 @@ class _CycleRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            LayoutBuilder(builder: (context, box) {
-              final unit = box.maxWidth / 45;
-              return Stack(children: [
-                Container(
-                  width: min(box.maxWidth, unit * days),
-                  height: 10,
-                  decoration: BoxDecoration(
-                      color: colors.none,
-                      borderRadius: BorderRadius.circular(5)),
-                ),
-                Container(
-                  width: unit * min(days, bleed ?? engine.periodLength),
-                  height: 10,
-                  decoration: BoxDecoration(
-                      color: colors.red,
-                      borderRadius: BorderRadius.circular(5)),
-                ),
-              ]);
-            }),
+            DrawIn(
+                duration: const Duration(milliseconds: 700),
+                child: LayoutBuilder(builder: (context, box) {
+                  final unit = box.maxWidth / 45;
+                  return Stack(children: [
+                    Container(
+                      width: min(box.maxWidth, unit * days),
+                      height: 10,
+                      decoration: BoxDecoration(
+                          color: colors.none,
+                          borderRadius: BorderRadius.circular(5)),
+                    ),
+                    Container(
+                      width: unit * min(days, bleed ?? engine.periodLength),
+                      height: 10,
+                      decoration: BoxDecoration(
+                          color: colors.red,
+                          borderRadius: BorderRadius.circular(5)),
+                    ),
+                  ]);
+                })),
             const SizedBox(height: 2),
             Text(
               [

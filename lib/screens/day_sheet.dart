@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models.dart';
 import '../engine.dart';
@@ -96,6 +99,7 @@ class _DaySheetState extends State<DaySheet> {
       before: _initial,
       wholePeriod: _wholePeriod,
     );
+    unawaited(HapticFeedback.lightImpact());
     if (mounted) Navigator.pop(context);
   }
 

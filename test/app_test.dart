@@ -368,6 +368,8 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     await t.pumpAndSettle();
     notifier.allowed = false;
+    await t.ensureVisible(find.text('An die Periode erinnern'));
+    await t.pumpAndSettle();
     await t.tap(find.text('An die Periode erinnern'));
     await t.pumpAndSettle();
     expect(find.textContaining('nicht erlaubt'), findsOneWidget);
@@ -450,6 +452,8 @@ void main() {
     Future<void> tapLock() async {
       await t.scrollUntilVisible(find.text('App-Sperre'), 100,
           scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(find.text('App-Sperre'));
+      await t.pumpAndSettle();
       await t.ensureVisible(find.text('App-Sperre'));
       await t.pumpAndSettle();
       await t.tap(find.text('App-Sperre'));
@@ -716,6 +720,31 @@ void main() {
     expect(find.textContaining('seit 2 Tagen überfällig'), findsOneWidget);
     expect(find.textContaining('ab Di., 29. Dez. verlässlich'), findsOneWidget);
     expect(find.textContaining('Gerade:'), findsNothing);
+  });
+
+  testWidgets('Vorschaubild nur ohne App-Sperre', (t) async {
+    final calls = <Object?>[];
+    const channel = MethodChannel('cycle_tracker/preview');
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (c) {
+      calls.add(c.arguments);
+      return null;
+    });
+    final s = await open(t);
+    final lock = AppLock(s.prefs);
+    watchPreview(lock);
+    expect(calls, [true]);
+    await lock.setPin('2580');
+    lock.onLifecycle(AppLifecycleState.hidden);
+    lock.onLifecycle(AppLifecycleState.resumed);
+    expect(calls, [true, false]);
+    await lock.disable();
+    expect(calls, [true, false, true]);
+
+    // Beim Start mit Sperre bleibt es verborgen.
+    await lock.setPin('2580');
+    calls.clear();
+    watchPreview(AppLock(s.prefs));
+    expect(calls, [false]);
   });
 
   testWidgets('Uploads: nur die letzten fünf', (t) async {

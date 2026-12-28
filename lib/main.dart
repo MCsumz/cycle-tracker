@@ -16,11 +16,13 @@ import 'ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = await Store.load();
+  final lock = AppLock(store.prefs);
+  watchPreview(lock);
   runApp(CycleTrackerApp(
     store: store,
     sync: HomeSync(store),
     reminders: Reminders(store),
-    lock: AppLock(store.prefs),
+    lock: lock,
   ));
 }
 

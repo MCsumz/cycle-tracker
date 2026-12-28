@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_darwin/local_auth_darwin.dart';
@@ -13,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'sync/crypto.dart';
 import 'ui.dart';
+import 'widgets/motion.dart';
 
 const pinLength = 4;
 
@@ -207,6 +209,23 @@ class AppLock extends ChangeNotifier {
   }
 }
 
+/// Zeigt am Android-Handy ein Vorschaubild in der Übersicht der offenen Apps,
+/// aber nur ohne App-Sperre. Am iPhone verdeckt [LockGate] das Bild.
+void watchPreview(AppLock lock) {
+  if (defaultTargetPlatform != TargetPlatform.android) return;
+  bool? shown;
+  void update() {
+    if (shown == !lock.enabled) return;
+    shown = !lock.enabled;
+    const MethodChannel('cycle_tracker/preview')
+        .invokeMethod<void>('show', shown)
+        .ignore();
+  }
+
+  lock.addListener(update);
+  update();
+}
+
 /// Liegt über der ganzen App und verdeckt sie, solange sie gesperrt ist.
 class LockGate extends StatefulWidget {
   const LockGate({super.key, required this.lock, required this.child});
@@ -252,7 +271,12 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
             children: [
               ExcludeFocus(
                 excluding: lock.covered,
-                child: Offstage(offstage: lock.covered, child: widget.child),
+                // Gesperrt steht alles still, die Startseite baut sich also
+                // erst nach dem Entsperren auf.
+                child: TickerMode(
+                  enabled: !lock.covered,
+                  child: Offstage(offstage: lock.covered, child: widget.child),
+                ),
               ),
               if (lock.locked)
                 Scaffold(
@@ -375,6 +399,7 @@ class PinPad extends StatefulWidget {
 class _PinPadState extends State<PinPad> {
   var _pin = '';
   String? _error;
+  var _errors = 0;
   var _busy = false;
 
   Future<void> _digit(int n) async {
@@ -391,6 +416,7 @@ class _PinPadState extends State<PinPad> {
       _busy = false;
       _pin = '';
       _error = error;
+      if (error != null) _errors++;
     });
   }
 
@@ -439,22 +465,26 @@ class _PinPadState extends State<PinPad> {
             const SizedBox(height: 20),
             Semantics(
               label: '${_pin.length}/$pinLength',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < pinLength; i++)
-                    Container(
-                      width: 16,
-                      height: 16,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < _pin.length ? scheme.primary : null,
-                        border: Border.all(color: scheme.primary, width: 2),
-                      ),
-                    ),
-                ],
-              ),
+              child: React(
+                  value: _errors,
+                  shake: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < pinLength; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 120),
+                          width: 16,
+                          height: 16,
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < _pin.length ? scheme.primary : null,
+                            border: Border.all(color: scheme.primary, width: 2),
+                          ),
+                        ),
+                    ],
+                  )),
             ),
             const SizedBox(height: 14),
             Semantics(

@@ -5,6 +5,7 @@ import '../models.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
+import '../widgets/motion.dart';
 import 'day_sheet.dart';
 import 'sync_screen.dart';
 
@@ -81,8 +82,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: PageView.builder(
                 controller: _pages,
                 onPageChanged: (p) => setState(() => _page = p),
-                itemBuilder: (context, p) =>
-                    MonthGrid(store: widget.store, month: _month(p)),
+                itemBuilder: (context, p) => p == _origin
+                    ? Reveal(
+                        duration: const Duration(milliseconds: 800),
+                        builder: (context, t) => MonthGrid(
+                            store: widget.store, month: _month(p), wave: t),
+                      )
+                    : MonthGrid(store: widget.store, month: _month(p)),
               ),
             ),
             // Bei großer Schrift scrollt die Legende, statt den Kalender zu
@@ -98,7 +104,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 }
 
 class MonthGrid extends StatelessWidget {
-  const MonthGrid({super.key, required this.store, required this.month});
+  const MonthGrid(
+      {super.key, required this.store, required this.month, this.wave});
+
+  /// Beim Öffnen des Kalenders springen die Tage in einer Welle auf.
+  final Animation<double>? wave;
   final Store store;
   final DateTime month;
 
@@ -114,7 +124,9 @@ class MonthGrid extends StatelessWidget {
               child: Row(
                 children: [
                   for (var d = 0; d < 7; d++)
-                    Expanded(child: _cell(context, addDays(first, w * 7 + d))),
+                    Expanded(
+                        child: _waved(
+                            w + d, _cell(context, addDays(first, w * 7 + d)))),
                 ],
               ),
             ),
@@ -122,6 +134,13 @@ class MonthGrid extends StatelessWidget {
       ),
     );
   }
+
+  Widget _waved(int i, Widget cell) => wave == null
+      ? cell
+      : ScaleTransition(
+          scale: part(wave!, .05 * i, .05 * i + .45, Curves.easeOutBack),
+          child: cell,
+        );
 
   Widget _cell(BuildContext context, DateTime date) {
     if (date.month != month.month) return const SizedBox.expand();
@@ -221,45 +240,52 @@ class DayCell extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(2),
-        child: Material(
-          color: bg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: today
-                ? BorderSide(color: scheme.onSurface, width: 2.5)
-                : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints.expand(),
-              decoration: fertile
-                  ? BoxDecoration(
-                      border:
-                          Border(bottom: BorderSide(color: _gold, width: 8)))
-                  : null,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('${info.date.day}',
-                        style: TextStyle(
-                            color: fg,
-                            fontSize: 16,
-                            fontWeight:
-                                today ? FontWeight.w800 : FontWeight.w600)),
-                    SizedBox(
-                      height: 18,
-                      child: marks.isEmpty ? null : _Marks(marks),
+        child: Press(
+            scale: .88,
+            child: Material(
+              color: bg,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: today
+                    ? BorderSide(color: scheme.onSurface, width: 2.5)
+                    : BorderSide.none,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  constraints: const BoxConstraints.expand(),
+                  decoration: fertile
+                      ? BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(color: _gold, width: 8)))
+                      : null,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('${info.date.day}',
+                            style: TextStyle(
+                                color: fg,
+                                fontSize: 16,
+                                fontWeight:
+                                    today ? FontWeight.w800 : FontWeight.w600)),
+                        SizedBox(
+                          height: 18,
+                          child: React(
+                            value: marks.length,
+                            child: marks.isEmpty
+                                ? const SizedBox()
+                                : _Marks(marks),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
+            )),
       ),
     );
   }

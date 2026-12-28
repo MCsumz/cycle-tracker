@@ -14,10 +14,11 @@ import '../save_file.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
+import '../widgets/motion.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 
-const appVersion = '0.4.4';
+const appVersion = '0.5.0';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});
@@ -336,7 +337,7 @@ class MoreScreen extends StatelessWidget {
         context, MaterialPageRoute<void>(builder: (_) => screen));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
+      children: staggered([
         Section(
           title: l.twoPhones,
           child: Column(
@@ -447,7 +448,7 @@ class MoreScreen extends StatelessWidget {
         Text('Cycle Tracker $appVersion',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall),
-      ],
+      ]),
     );
   }
 

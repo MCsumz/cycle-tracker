@@ -1,6 +1,7 @@
 /// Farben, Datumsformate und kleine Bausteine.
 library;
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -53,6 +54,10 @@ ThemeData buildTheme(Brightness b) {
       primary: b == Brightness.light ? const Color(0xFFBF2354) : null);
   return ThemeData(
     colorScheme: scheme,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
     scaffoldBackgroundColor:
         b == Brightness.light ? const Color(0xFFFFF8F9) : null,
     cardTheme: CardThemeData(

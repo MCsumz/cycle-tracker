@@ -7,6 +7,7 @@ import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
 import '../widgets/cycle_ring.dart';
+import '../widgets/motion.dart';
 import 'day_sheet.dart';
 import 'sync_screen.dart';
 
@@ -98,14 +99,16 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _PeriodButton(store: store),
+        Press(child: _PeriodButton(store: store)),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          style:
-              OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-          onPressed: () => showDaySheet(context, store, store.today),
-          icon: const Icon(Icons.edit_note),
-          label: Text(l.logToday),
+        Press(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50)),
+            onPressed: () => showDaySheet(context, store, store.today),
+            icon: const Icon(Icons.edit_note),
+            label: Text(l.logToday),
+          ),
         ),
         // Ist die Periode überfällig, ist die Phase nur noch geraten.
         if (c != null && late == null && !store.data.specialSituation) ...[
@@ -191,7 +194,10 @@ class _StatusCard extends StatelessWidget {
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(24)),
       child: Row(
         children: [
-          Icon(colorIcon(info.color), size: 56, color: fg),
+          PopIn(
+            delay: const Duration(milliseconds: 200),
+            child: Icon(colorIcon(info.color), size: 56, color: fg),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

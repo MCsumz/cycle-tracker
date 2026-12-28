@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.5.0 - 2026-12-29
+
+- Animations: the ring builds up day by day, calendar days pop up in a wave, charts draw themselves, cards slide in. Colors are right from the first moment. Off when the phone's "remove animations" setting is on.
+- Short vibration when a day is saved, the PIN dots shake when the PIN is wrong.
+- Android: the app switcher shows a preview again when the app lock is off. With the app lock on it stays empty.
+- The calculation is unchanged.
+
 ## 0.4.4 - 2026-12-26
 
 - Every green day now says "No guarantee" and that ovulation is *probably* over.

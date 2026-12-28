@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../engine.dart';
 import '../models.dart';
 import '../ui.dart';
+import 'motion.dart';
 
 /// Der laufende Zyklus als Ring: ein Segment je Tag.
 class CycleRing extends StatelessWidget {
@@ -25,11 +26,28 @@ class CycleRing extends StatelessWidget {
     }
     return AspectRatio(
       aspectRatio: 1,
-      child: CustomPaint(
-        painter: _RingPainter(
-            days, engine.today, AppColors.of(context), Theme.of(context)),
-        child: Center(
-          child: FractionallySizedBox(widthFactor: .58, child: child),
+      // Mit einer neuen Periode baut sich der Ring neu auf.
+      child: Reveal(
+        key: ValueKey(c?.start),
+        delay: const Duration(milliseconds: 120),
+        duration: const Duration(milliseconds: 3000),
+        builder: (context, t) => CustomPaint(
+          painter: _RingPainter(
+              days, engine.today, AppColors.of(context), Theme.of(context), t),
+          child: Center(
+            child: FractionallySizedBox(
+              widthFactor: .58,
+              child: FadeTransition(
+                opacity: part(t, .08, .25),
+                alwaysIncludeSemantics: true,
+                child: ScaleTransition(
+                  scale: Tween(begin: .6, end: 1.0)
+                      .animate(part(t, .08, .35, Curves.easeOutBack)),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -37,7 +55,13 @@ class CycleRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.days, this.today, this.colors, this.theme);
+  _RingPainter(this.days, this.today, this.colors, this.theme, this.t)
+      : super(repaint: t);
+
+  /// Bis [_intro] klappen die Tage der Reihe nach auf, danach pulsiert der
+  /// heutige Tag noch dreimal.
+  final Animation<double> t;
+  static const _intro = .45;
   final List<DayInfo> days;
   final DateTime today;
   final AppColors colors;
@@ -63,8 +87,15 @@ class _RingPainter extends CustomPainter {
 
     // Bei sehr langen Zyklen ist nicht für jede Zahl Platz.
     final every = step * radius >= 16 ? 1 : 5;
+    final intro = min(1.0, t.value / _intro);
+    double grown(double from, double length, Curve curve) =>
+        curve.transform(((intro - from) / length).clamp(0.0, 1.0));
     for (var i = 0; i < days.length; i++) {
       final d = days[i];
+      final start = .55 * i / days.length;
+      final open = grown(start, .25, Curves.easeOutBack);
+      final late = grown(start + .12, .3, Curves.easeOutBack);
+      if (open <= 0) break;
       final solid = !d.forecast && d.color != DayColor.none;
       canvas.drawArc(
           rect,
@@ -72,10 +103,11 @@ class _RingPainter extends CustomPainter {
           step - .024,
           false,
           stroke
+            ..strokeWidth = 22 * open
             ..color =
                 d.forecast ? colors.soft(d.color) : colors.strong(d.color));
       if (every == 1 || i == 0 || (i + 1) % every == 0) {
-        _number(canvas, i + 1, at(i, radius), 10.5,
+        _number(canvas, i + 1, at(i, radius), 10.5 * open,
             solid ? Colors.white : theme.colorScheme.onSurface);
       }
       if (d.isFertileWindow) {
@@ -86,27 +118,42 @@ class _RingPainter extends CustomPainter {
             false,
             Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 5
+              ..strokeWidth = 5 * min(1, open)
               ..color = colors.egg);
       }
       if (d.isPeriod || d.isPredictedPeriod) {
-        _icon(canvas, Icons.water_drop, at(i, radius + 19), 12,
+        _icon(canvas, Icons.water_drop, at(i, radius + 19), 12 * late,
             d.forecast ? colors.redIcon.withValues(alpha: .5) : colors.redIcon);
       }
       if (d.isOvulation) {
-        _icon(canvas, Icons.egg, at(i, radius + 19), 16, colors.egg);
+        _icon(canvas, Icons.egg, at(i, radius + 19), 16 * late, colors.egg);
       }
     }
     final now = days.indexWhere((d) => d.date == today);
     if (now >= 0) {
       final p = at(now, radius);
-      canvas.drawCircle(p, 16, Paint()..color = theme.colorScheme.surface);
-      canvas.drawCircle(p, 12, Paint()..color = theme.colorScheme.onSurface);
-      _number(canvas, now + 1, p, 11, theme.colorScheme.surface);
+      final size = grown(.7, .3, Curves.easeOutBack);
+      final pulse = (t.value - _intro) / (1 - _intro) * 3;
+      if (pulse > 0 && pulse < 3) {
+        final x = Curves.easeOut.transform(pulse % 1);
+        canvas.drawCircle(
+            p,
+            14 + 16 * x,
+            Paint()
+              ..color =
+                  theme.colorScheme.onSurface.withValues(alpha: .35 * (1 - x)));
+      }
+      if (size <= 0) return;
+      canvas.drawCircle(
+          p, 16 * size, Paint()..color = theme.colorScheme.surface);
+      canvas.drawCircle(
+          p, 12 * size, Paint()..color = theme.colorScheme.onSurface);
+      _number(canvas, now + 1, p, 11 * size, theme.colorScheme.surface);
     }
   }
 
   void _number(Canvas canvas, int n, Offset p, double size, Color c) {
+    if (size <= 0) return;
     final t = TextPainter(
       text: TextSpan(
         text: '$n',
@@ -122,6 +169,7 @@ class _RingPainter extends CustomPainter {
   }
 
   void _icon(Canvas canvas, IconData icon, Offset p, double size, Color c) {
+    if (size <= 0) return;
     final t = TextPainter(
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),
