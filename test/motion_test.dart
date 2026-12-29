@@ -1,5 +1,6 @@
 import 'package:cycle_tracker/widgets/glow.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
+import 'package:cycle_tracker/widgets/pull_to_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -196,6 +197,94 @@ void main() {
     await t.pumpAndSettle();
     expect(breath.value, 0);
   });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final rows in [3, 60]) {
+      testWidgets(
+          'Ziehen gleicht ab, Zurückschieben bricht ab: '
+          '${platform.name}, $rows Zeilen', (t) async {
+        var syncs = 0;
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        await t.pumpWidget(MaterialApp(
+          theme: ThemeData(platform: platform),
+          home: Scaffold(
+            body: PullToSync(
+              label: 'läuft',
+              onSync: () async {
+                syncs++;
+                await Future<void>.delayed(const Duration(seconds: 1));
+              },
+              builder: (context, physics) => ListView(
+                controller: scroll,
+                physics: physics,
+                children: [
+                  for (var i = 0; i < rows; i++)
+                    SizedBox(height: 50, child: Text('Zeile $i')),
+                ],
+              ),
+            ),
+          ),
+        ));
+        Future<TestGesture> pull(double by) async {
+          final g = await t.startGesture(const Offset(400, 100));
+          for (var i = 0; i < 10; i++) {
+            await g.moveBy(Offset(0, by / 10));
+            await t.pump(const Duration(milliseconds: 16));
+          }
+          return g;
+        }
+
+        // Zu kurz.
+        await (await pull(80)).up();
+        await t.pumpAndSettle();
+        expect(syncs, 0);
+        expect(find.byIcon(Icons.sync), findsNothing);
+
+        // Sehr weit gezogen und nur ein Stück zurück: abgebrochen, und die
+        // Liste ist dabei nicht mitgelaufen.
+        var g = await pull(450);
+        await g.moveBy(const Offset(0, -50));
+        await t.pump(const Duration(milliseconds: 200));
+        await g.up();
+        await t.pumpAndSettle();
+        expect(syncs, 0);
+        expect(scroll.offset, 0);
+        expect(find.byIcon(Icons.sync), findsNothing);
+
+        // Zurück und doch wieder hinunter gilt.
+        g = await pull(450);
+        await g.moveBy(const Offset(0, -60));
+        await g.moveBy(const Offset(0, 60));
+        await t.pump();
+        await g.up();
+        await t.pump();
+        expect(syncs, 1);
+        // Während es läuft, startet kein zweiter.
+        await t.pump(const Duration(milliseconds: 300));
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await (await pull(300)).up();
+        await t.pumpAndSettle();
+        expect(syncs, 1);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+
+        // Ganz zurück und weiter hinauf blättert normal.
+        if (rows == 60) {
+          g = await pull(300);
+          await g.moveBy(const Offset(0, -330));
+          await t.pump(const Duration(milliseconds: 300));
+          await g.up();
+          await t.pumpAndSettle();
+          expect(syncs, 1);
+          expect(scroll.offset, greaterThan(150));
+          // Von unten nach oben geblättert startet keinen Abgleich.
+          await (await pull(600)).up();
+          await t.pumpAndSettle();
+          expect(syncs, 1);
+        }
+      });
+    }
+  }
 }
 
 class _Page extends StatefulWidget {

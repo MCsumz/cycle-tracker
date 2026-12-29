@@ -8,6 +8,7 @@ import '../sync/client.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
 import '../widgets/motion.dart';
+import '../widgets/pull_to_sync.dart';
 import 'qr_screens.dart';
 
 String _statusText(AppLocalizations l, HomeSync s) => s.running
@@ -60,18 +61,20 @@ class SyncList extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: sync,
         builder: (context, _) {
-          final list = ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: [
-              if (sync.configured) _StatusLine(sync: sync),
-              ...staggered(children),
-            ],
-          );
+          Widget list(ScrollPhysics physics) => ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                physics: physics,
+                children: [
+                  if (sync.configured) _StatusLine(sync: sync),
+                  ...staggered(children),
+                ],
+              );
           return sync.configured
-              ? RefreshIndicator(
-                  onRefresh: () => syncNow(context, sync), child: list)
-              : list;
+              ? PullToSync(
+                  onSync: () => syncNow(context, sync),
+                  label: context.l.syncRunning,
+                  builder: (_, physics) => list(physics))
+              : list(const AlwaysScrollableScrollPhysics());
         },
       );
 }
@@ -86,12 +89,12 @@ class SyncPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: sync,
         builder: (context, _) => LayoutBuilder(
-          builder: (context, size) => RefreshIndicator(
-            onRefresh: () => syncNow(context, sync),
-            notificationPredicate: (n) => sync.configured && n.depth == 0,
-            child: SingleChildScrollView(
+          builder: (context, size) => PullToSync(
+            onSync: () => syncNow(context, sync),
+            label: context.l.syncRunning,
+            builder: (_, physics) => SingleChildScrollView(
               physics: sync.configured
-                  ? const AlwaysScrollableScrollPhysics()
+                  ? physics
                   : const NeverScrollableScrollPhysics(),
               child: SizedBox(
                 height: size.maxHeight,

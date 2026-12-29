@@ -401,28 +401,39 @@ class _SlidingTabsState extends State<SlidingTabs>
 /// warten, bis sich nichts mehr bewegt.
 var standingMotion = true;
 
-/// Atmet ruhig zwischen 0 und 1, solange es zu sehen ist. Ohne Animationen
-/// bleibt es bei 0. Neu gemalt wird dabei nur, was hier gebaut wird.
+/// Ob [Breathe] hier stillsteht.
+bool standingStill(BuildContext context) =>
+    !standingMotion || motionOff(context);
+
+/// Atmet ruhig zwischen 0 und 1, solange es zu sehen ist, oder läuft mit
+/// [round] immer wieder gleichmäßig von 0 bis 1. Ohne Animationen bleibt es
+/// bei 0. Neu gemalt wird dabei nur, was hier gebaut wird.
 class Breathe extends StatefulWidget {
-  const Breathe({super.key, required this.builder});
+  const Breathe(
+      {super.key,
+      required this.builder,
+      this.duration = const Duration(milliseconds: 2400),
+      this.round = false});
   final Widget Function(BuildContext context, Animation<double> t) builder;
+  final Duration duration;
+  final bool round;
 
   @override
   State<Breathe> createState() => _BreatheState();
 }
 
 class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
-  late final _run = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 2400));
-  late final _t = _run.drive(CurveTween(curve: Curves.easeInOutSine));
+  late final _run = AnimationController(vsync: this, duration: widget.duration);
+  late final _t = _run.drive(
+      CurveTween(curve: widget.round ? Curves.linear : Curves.easeInOutSine));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!standingMotion || motionOff(context)) {
+    if (standingStill(context)) {
       _run.value = 0;
     } else if (!_run.isAnimating) {
-      _run.repeat(reverse: true);
+      _run.repeat(reverse: !widget.round);
     }
   }
 
@@ -435,4 +446,12 @@ class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) =>
       IgnorePointer(child: RepaintBoundary(child: widget.builder(context, _t)));
+}
+
+/// Beide zugleich, zum Beispiel Einblenden und Atmen.
+class Times extends CompoundAnimation<double> {
+  Times(Animation<double> a, Animation<double> b) : super(first: a, next: b);
+
+  @override
+  double get value => first.value * next.value;
 }

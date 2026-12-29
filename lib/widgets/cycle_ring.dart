@@ -29,26 +29,17 @@ class CycleRing extends StatelessWidget {
     final glow = now < 0 || days[now].color == DayColor.none
         ? Theme.of(context).colorScheme.onSurface
         : colors.strong(days[now].color);
-    Widget breath(Animation<double> t, {required bool behind}) =>
-        Positioned.fill(
-          child: Breathe(
-            builder: (context, breath) => CustomPaint(
-              painter:
-                  _BreathPainter(breath, t, glow, now, days.length, behind),
-            ),
+    Widget light(Animation<double> opacity, {required _Light kind}) =>
+        FadeTransition(
+          opacity: opacity,
+          child: RepaintBoundary(
+            child: CustomPaint(
+                size: Size.infinite,
+                painter: _LightPainter(kind, glow, now, days.length)),
           ),
         );
-    return AspectRatio(
-      aspectRatio: 1,
-      // Mit einer neuen Periode baut sich der Ring neu auf.
-      child: Reveal(
-        key: ValueKey(c?.start),
-        delay: const Duration(milliseconds: 120),
-        duration: const Duration(milliseconds: 3000),
-        builder: (context, t) => Stack(fit: StackFit.expand, children: [
-          if (now >= 0) breath(t, behind: true),
-          RepaintBoundary(
-              child: CustomPaint(
+    Widget ring(BuildContext context, Animation<double> t) => RepaintBoundary(
+          child: CustomPaint(
             painter:
                 _RingPainter(days, engine.today, colors, Theme.of(context), t),
             child: Center(
@@ -65,62 +56,115 @@ class CycleRing extends StatelessWidget {
                 ),
               ),
             ),
-          )),
-          if (now >= 0) breath(t, behind: false),
-        ]),
+          ),
+        );
+    return AspectRatio(
+      aspectRatio: 1,
+      // Mit einer neuen Periode baut sich der Ring neu auf.
+      child: Reveal(
+        key: ValueKey(c?.start),
+        delay: const Duration(milliseconds: 120),
+        duration: const Duration(milliseconds: 3000),
+        builder: (context, t) {
+          if (now < 0) return ring(context, t);
+          // Steht der Ring, atmet er langsam, und ein Licht wandert in der
+          // Farbe von heute rundherum. Gemalt wird das Licht nur einmal,
+          // danach nur noch gedreht und ein- und ausgeblendet.
+          final built = part(t, .85, 1);
+          return Breathe(
+            duration: const Duration(milliseconds: 3800),
+            builder: (context, breath) => ScaleTransition(
+              scale: Tween(begin: 1.0, end: 1.02).animate(Times(breath, built)),
+              child: Stack(fit: StackFit.expand, children: [
+                light(Times(breath, built), kind: _Light.halo),
+                if (!standingStill(context))
+                  Breathe(
+                    round: true,
+                    duration: const Duration(seconds: 15),
+                    builder: (context, turn) => RotationTransition(
+                      turns: turn,
+                      child: light(
+                          Times(Tween(begin: .55, end: 1.0).animate(breath),
+                              built),
+                          kind: _Light.wander),
+                    ),
+                  ),
+                ring(context, t),
+                light(Times(breath, built), kind: _Light.today),
+              ]),
+            ),
+          );
+        },
       ),
     );
   }
 }
 
-/// Ruhiges Leuchten in der Farbe von heute, sobald der Ring steht: hinter dem
-/// ganzen Ring schwach, vorne rund um den heutigen Tag. Die Tagesfarben und
-/// Zahlen selbst übermalt es nicht.
-class _BreathPainter extends CustomPainter {
-  _BreathPainter(
-      this.breath, this.intro, this.color, this.now, this.count, this.behind)
-      : super(repaint: Listenable.merge([breath, intro]));
-  final Animation<double> breath;
-  final Animation<double> intro;
+enum _Light {
+  /// Schwach hinter dem ganzen Ring.
+  halo,
+
+  /// Ein heller Bogen hinter dem Ring, der rundherum wandert.
+  wander,
+
+  /// Vorne rund um den heutigen Tag.
+  today,
+}
+
+/// Licht in der Farbe von heute. Die Tagesfarben und Zahlen selbst übermalt
+/// es nicht.
+class _LightPainter extends CustomPainter {
+  _LightPainter(this.kind, this.color, this.now, this.count);
+  final _Light kind;
   final Color color;
   final int now;
   final int count;
-  final bool behind;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final v = breath.value * ((intro.value - .85) / .15).clamp(0.0, 1.0);
-    if (v <= 0) return;
     final center = size.center(Offset.zero);
     final radius = size.width / 2 - 26;
-    if (behind) {
-      canvas.drawCircle(
-          center,
-          radius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 26
-            ..color = color.withValues(alpha: .4 * v)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
-      return;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 26
+      ..color = color.withValues(alpha: .4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+    switch (kind) {
+      case _Light.halo:
+        canvas.drawCircle(center, radius, paint);
+      case _Light.wander:
+        canvas.drawCircle(
+            center,
+            radius,
+            paint
+              ..strokeWidth = 32
+              ..color = Colors.black
+              ..shader = SweepGradient(
+                colors: [
+                  for (final a in const [0.0, .0, .25, .85, .25, .0, .0])
+                    color.withValues(alpha: a)
+                ],
+                stops: const [0, .22, .36, .5, .64, .78, 1],
+              ).createShader(Rect.fromCircle(center: center, radius: radius)));
+      case _Light.today:
+        final a = -pi / 2 + (now + .5) * 2 * pi / count;
+        final p = center + Offset(cos(a), sin(a)) * radius;
+        canvas
+          ..clipPath(Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(Offset.zero & size)
+            ..addOval(Rect.fromCircle(center: p, radius: 13)))
+          ..drawCircle(
+              p,
+              18,
+              Paint()
+                ..color = color.withValues(alpha: .9)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
     }
-    final a = -pi / 2 + (now + .5) * 2 * pi / count;
-    final p = center + Offset(cos(a), sin(a)) * radius;
-    canvas
-      ..clipPath(Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(Offset.zero & size)
-        ..addOval(Rect.fromCircle(center: p, radius: 13)))
-      ..drawCircle(
-          p,
-          15 + 3 * v,
-          Paint()
-            ..color = color.withValues(alpha: .9 * v)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
   }
 
   @override
-  bool shouldRepaint(_BreathPainter old) =>
+  bool shouldRepaint(_LightPainter old) =>
       old.color != color || old.now != now || old.count != count;
 }
 

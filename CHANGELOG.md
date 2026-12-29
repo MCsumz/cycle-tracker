@@ -2,6 +2,12 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.5.3 - 2026-12-29
+
+- Pull to sync can be cancelled: push back up a little before letting go. The button is filled with color while letting go would sync.
+- The ring on the start page breathes slowly, and a soft light in the color of the day wanders around it.
+- The calculation is unchanged.
+
 ## 0.5.2 - 2026-12-29
 
 - The ring on the start page and today's day in the calendar keep glowing softly in the color of the day. Off when the phone's "remove animations" setting is on.
