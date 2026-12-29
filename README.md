@@ -22,16 +22,16 @@ Free, no account, no ads, no tracking. In English, German and Hungarian.</p>
 > <sub>Sources: CDC, [no contraception](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr6304a5.htm), [Standard Days Method](https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html), [pill and IUD](https://www.cdc.gov/contraception/about/index.html).</sub>
 
 <p align="center">
-<img src="docs/screens/today-green.png" width="200" alt="Today">
-<img src="docs/screens/calendar.png" width="200" alt="Calendar">
-<img src="docs/screens/cycles.png" width="200" alt="Cycles">
-<img src="docs/screens/day.png" width="200" alt="Log a day">
+<img src="docs/readme/today.png" width="200" alt="Today">
+<img src="docs/readme/calendar.png" width="200" alt="Calendar">
+<img src="docs/readme/cycles.png" width="200" alt="Cycles">
+<img src="docs/readme/day.png" width="200" alt="Log a day">
 </p>
 <p align="center">
-<img src="docs/screens/today-dark.png" width="200" alt="Today in dark mode">
-<img src="docs/screens/colors.png" width="200" alt="App colors">
-<img src="docs/screens/update.png" width="200" alt="Update with what is new">
-<img src="docs/screens/changes.png" width="200" alt="What's new">
+<img src="docs/readme/today-dark.png" width="200" alt="Today in dark mode">
+<img src="docs/readme/colors.png" width="200" alt="App colors">
+<img src="docs/readme/update.png" width="200" alt="Update with what is new">
+<img src="docs/readme/changes.png" width="200" alt="What's new">
 </p>
 
 ## What the colors mean
@@ -122,7 +122,7 @@ flutter build ios --release --no-codesign
 
 The sync tests start the real server and need `python3`. `android/key.properties` and the signing key are not in the repository. Updates only install over the old version if signed with the same key. Raise the number after the `+` in `pubspec.yaml` before each release.
 
-Texts are in `lib/l10n/*.arb`. Recreate the screenshots with `flutter test --update-goldens tool/screens_test.dart`.
+Texts are in `lib/l10n/*.arb`. `sh tool/readme_screens.sh` recreates the pictures in this README (needs a Mac, as only the real app can draw the glass menu), `flutter test --update-goldens tool/screens_test.dart` the test screenshots in `docs/screens`.
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 

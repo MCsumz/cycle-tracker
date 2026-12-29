@@ -22,7 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 final today = DateTime.utc(2026, 12, 23);
 
 Future<void> fonts() async {
-  final root = File(Platform.resolvedExecutable).parent.path;
+  final root = Platform.environment['SCREENS_FLUTTER'] ??
+      File(Platform.resolvedExecutable).parent.path;
   final dir = Directory(
       '${root.split('/bin/cache').first}/bin/cache/artifacts/material_fonts');
   for (final (family, files) in [
@@ -84,13 +85,13 @@ Future<Store> demo(int cycleDay,
   return s;
 }
 
-class _NoUpdates extends UpdateClient {
+class NoUpdates extends UpdateClient {
   @override
   Future<Release?> latest() async => null;
 }
 
 /// Eine neue Version mit Text, wie sie im Fenster erscheint.
-class _Found extends UpdateClient {
+class FoundUpdate extends UpdateClient {
   @override
   Future<Release?> latest() async => Release(
       '0.9.0',
@@ -98,7 +99,7 @@ class _Found extends UpdateClient {
       60 << 20,
       'a' * 64,
       '**This is not an effective method of contraception.** Use a proven '
-      'one.\n\n'
+          'one.\n\n'
           '**New**\n\n'
           '- **Liquid glass menu:** the page shines through the menu.\n'
           '- **Colors:** seven app colors, light or dark. Red and green days '
@@ -108,7 +109,7 @@ class _Found extends UpdateClient {
           'The calculation and the home server are unchanged.');
 }
 
-class _Phone extends UpdatePhone {
+class NoPhone extends UpdatePhone {
   @override
   bool get canInstall => true;
   @override
@@ -139,7 +140,7 @@ void main() {
         reminders: Reminders(s),
         lock: AppLock(s.prefs),
         updater: Updater(s.prefs,
-            client: updates ?? _NoUpdates(), phone: _Phone())));
+            client: updates ?? NoUpdates(), phone: NoPhone())));
     await t.pumpAndSettle();
     if (tab != null) {
       await t.tap(find.text(tab));
@@ -178,7 +179,7 @@ void main() {
       'more', (t) async => shot(t, await demo(12), 'more', tab: 'More'));
   testWidgets('update', (t) async {
     final s = await demo(18, temps: true);
-    await shot(t, s, 'update', updates: _Found());
+    await shot(t, s, 'update', updates: FoundUpdate());
   });
   testWidgets('changes', (t) async {
     final s = await demo(12);
