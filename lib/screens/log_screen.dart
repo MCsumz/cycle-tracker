@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -9,69 +11,81 @@ import '../ui.dart';
 class LogScreen extends StatelessWidget {
   const LogScreen({super.key});
 
+  static final _bad = RegExp(r'error|exception|wrong', caseSensitive: false);
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: appLog,
         builder: (context, _) {
           final l = context.l;
+          final theme = Theme.of(context);
           final lines = appLog.lines;
+          final any = lines.isNotEmpty;
           return Scaffold(
             appBar: AppBar(
               title: Text(l.log),
               actions: [
                 IconButton(
+                  tooltip: l.copy,
+                  onPressed: any ? () => _copy(context) : null,
+                  icon: const Icon(Icons.copy_rounded),
+                ),
+                Builder(
+                  builder: (context) => IconButton(
+                    tooltip: l.share,
+                    onPressed: any ? () => _share(context) : null,
+                    icon: const Icon(Icons.ios_share_rounded),
+                  ),
+                ),
+                IconButton(
                   tooltip: l.delete,
-                  onPressed: lines.isEmpty ? null : appLog.clear,
-                  icon: const Icon(Icons.delete_outline),
+                  onPressed: any ? appLog.clear : null,
+                  icon: const Icon(Icons.delete_outline_rounded),
                 ),
               ],
             ),
-            body: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: lines.isEmpty
-                        ? Center(child: Text(l.logEmpty))
-                        : SelectionArea(
-                            // Neueste oben.
-                            child: ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: lines.length,
-                              itemBuilder: (context, i) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Text(lines[lines.length - 1 - i],
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall),
-                              ),
-                            ),
-                          ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _copy(context),
-                            icon: const Icon(Icons.copy),
-                            label: Text(l.copy),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Builder(
-                            builder: (context) => FilledButton.tonalIcon(
-                              onPressed: () => _share(context),
-                              icon: const Icon(Icons.ios_share),
-                              label: Text(l.share),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            body: SelectionArea(
+              child: ListView.builder(
+                padding: EdgeInsets.fromLTRB(
+                    16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
+                itemCount: any ? lines.length + 1 : 2,
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Text(l.logSub,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    );
+                  }
+                  if (!any) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 80),
+                      child: Column(
+                        children: [
+                          Icon(Icons.check_circle_outline_rounded,
+                              size: 48, color: theme.colorScheme.primary),
+                          const SizedBox(height: 12),
+                          Text(l.logEmpty),
+                        ],
+                      ),
+                    );
+                  }
+                  // Neueste oben.
+                  final line = lines[lines.length - i];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(line,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontFamily: theme.platform == TargetPlatform.iOS
+                              ? 'Menlo'
+                              : 'monospace',
+                          color: _bad.hasMatch(line)
+                              ? theme.colorScheme.error
+                              : null,
+                        )),
+                  );
+                },
               ),
             ),
           );
@@ -90,8 +104,10 @@ class LogScreen extends StatelessWidget {
   Future<void> _share(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(ShareParams(
-      text: appLog.export(),
-      subject: 'Cycle Tracker Log',
+      files: [
+        XFile.fromData(utf8.encode(appLog.export()), mimeType: 'text/plain'),
+      ],
+      fileNameOverrides: const ['Cycle-Tracker-log.txt'],
       sharePositionOrigin:
           box == null ? null : box.localToGlobal(Offset.zero) & box.size,
     ));

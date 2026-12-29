@@ -1422,4 +1422,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donate => 'Support the app';
+
+  @override
+  String get updateSkip => 'Skip this version';
+
+  @override
+  String get updateBadge => 'New';
+
+  @override
+  String updateNewest(String version) {
+    return '$version is the newest version';
+  }
+
+  @override
+  String get changesSub => 'What changed in each version';
+
+  @override
+  String get changesInstalled => 'Installed';
+
+  @override
+  String get changesEnglish => 'These texts are in English.';
+
+  @override
+  String get logTile => 'For troubleshooting, to copy or share';
 }

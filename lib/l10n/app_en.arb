@@ -913,5 +913,13 @@
   "@developedBy": {"placeholders": {"name": {"type": "String"}}},
   "reportProblem": "Report a problem",
   "reportHint": "Reports are public on GitHub, so please don't include any personal data or cycle entries.",
-  "donate": "Support the app"
+  "donate": "Support the app",
+  "updateSkip": "Skip this version",
+  "updateBadge": "New",
+  "updateNewest": "{version} is the newest version",
+  "@updateNewest": {"placeholders": {"version": {"type": "String"}}},
+  "changesSub": "What changed in each version",
+  "changesInstalled": "Installed",
+  "changesEnglish": "These texts are in English.",
+  "logTile": "For troubleshooting, to copy or share"
 }

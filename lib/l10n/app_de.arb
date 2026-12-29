@@ -375,5 +375,12 @@
   "developedBy": "Entwickelt von {name}",
   "reportProblem": "Problem melden",
   "reportHint": "Meldungen sind auf GitHub öffentlich, also bitte keine persönlichen Daten oder Einträge hineinschreiben.",
-  "donate": "App unterstützen"
+  "donate": "App unterstützen",
+  "updateSkip": "Diese Version auslassen",
+  "updateBadge": "Neu",
+  "updateNewest": "{version} ist die neueste Version",
+  "changesSub": "Was sich in jeder Version geändert hat",
+  "changesInstalled": "Installiert",
+  "changesEnglish": "Diese Texte gibt es nur auf Englisch.",
+  "logTile": "Für die Fehlersuche, zum Kopieren oder Teilen"
 }

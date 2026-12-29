@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.7.1 - 2026-12-29
+
+- The update window shows what is new before you install. *Skip this version* asks again only for the next one.
+- *More > What's new*: the changes of every version, also offline.
+- *More*: updates, what's new and the log are together in one place. The log marks errors in red and is shared as a file.
+- The calculation is unchanged.
+
 ## 0.7.0 - 2026-12-29
 
 - Pages follow the finger: sliding the lens in the menu moves the pages along in real time, and swiping a page sideways moves the lens. In the calendar, swiping the days still changes the month.

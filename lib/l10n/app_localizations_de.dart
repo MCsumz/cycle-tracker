@@ -1428,4 +1428,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get donate => 'App unterstützen';
+
+  @override
+  String get updateSkip => 'Diese Version auslassen';
+
+  @override
+  String get updateBadge => 'Neu';
+
+  @override
+  String updateNewest(String version) {
+    return '$version ist die neueste Version';
+  }
+
+  @override
+  String get changesSub => 'Was sich in jeder Version geändert hat';
+
+  @override
+  String get changesInstalled => 'Installiert';
+
+  @override
+  String get changesEnglish => 'Diese Texte gibt es nur auf Englisch.';
+
+  @override
+  String get logTile => 'Für die Fehlersuche, zum Kopieren oder Teilen';
 }

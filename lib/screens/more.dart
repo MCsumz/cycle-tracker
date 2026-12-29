@@ -19,7 +19,6 @@ import '../ui.dart';
 import '../update.dart';
 import '../version.dart';
 import '../widgets/motion.dart';
-import 'log_screen.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 import 'update_view.dart';
@@ -552,7 +551,7 @@ class MoreScreen extends StatelessWidget {
         const SizedBox(height: 12),
         PhoneSettings(store: store, reminders: reminders, lock: lock),
         const SizedBox(height: 12),
-        UpdateSection(updater: updater),
+        AppSection(updater: updater),
         const SizedBox(height: 12),
         Section(
           title: l.backup,
@@ -608,17 +607,6 @@ class MoreScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Section(title: l.goodToKnow, child: const FactList()),
-        const SizedBox(height: 12),
-        Section(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.log),
-            subtitle: Text(l.logSub),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => open(const LogScreen()),
-          ),
-        ),
         const SizedBox(height: 16),
         AboutFooter(phone: updater.phone),
       ]),

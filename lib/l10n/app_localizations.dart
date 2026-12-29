@@ -2355,6 +2355,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support the app'**
   String get donate;
+
+  /// No description provided for @updateSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get updateSkip;
+
+  /// No description provided for @updateBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get updateBadge;
+
+  /// No description provided for @updateNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} is the newest version'**
+  String updateNewest(String version);
+
+  /// No description provided for @changesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed in each version'**
+  String get changesSub;
+
+  /// No description provided for @changesInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get changesInstalled;
+
+  /// No description provided for @changesEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'These texts are in English.'**
+  String get changesEnglish;
+
+  /// No description provided for @logTile.
+  ///
+  /// In en, this message translates to:
+  /// **'For troubleshooting, to copy or share'**
+  String get logTile;
 }
 
 class _AppLocalizationsDelegate

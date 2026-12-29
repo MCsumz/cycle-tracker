@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -16,11 +17,15 @@ const _repo = 'MCsumz/cycle-tracker';
 
 /// Eine Version zum Herunterladen für Android.
 class Release {
-  const Release(this.version, this.file, this.size, this.sha256);
+  const Release(this.version, this.file, this.size, this.sha256,
+      [this.notes = '']);
   final String version;
   final Uri file;
   final int size;
   final String sha256;
+
+  /// Was neu ist, wie es auf GitHub steht.
+  final String notes;
 
   Uri get page => Uri.parse('https://github.com/$_repo/releases/tag/v$version');
 
@@ -49,7 +54,9 @@ class Release {
         return null;
       }
       if (a['browser_download_url'] != url) return null;
-      return Release(version, Uri.parse(url), size, hash);
+      final body = json['body'];
+      return Release(version, Uri.parse(url), size, hash,
+          body is String ? body.substring(0, min(body.length, 10000)) : '');
     }
     return null;
   }
@@ -63,13 +70,18 @@ class Release {
     return false;
   }
 
-  String encode() => jsonEncode([version, '$file', size, sha256]);
+  String encode() => jsonEncode([version, '$file', size, sha256, notes]);
 
   static Release? decode(String? s) {
     if (s == null) return null;
     try {
-      final [String v, String f, int size, String h] = jsonDecode(s) as List;
-      return _version.hasMatch(v) ? Release(v, Uri.parse(f), size, h) : null;
+      // Bis 0.7.0 ohne den Text.
+      final [String v, String f, int size, String h, ...rest] =
+          jsonDecode(s) as List;
+      return _version.hasMatch(v)
+          ? Release(v, Uri.parse(f), size, h,
+              rest.isEmpty ? '' : rest.first as String)
+          : null;
     } catch (_) {
       return null;
     }
@@ -214,6 +226,7 @@ class Updater extends ChangeNotifier {
   static const _foundKey = 'update_found';
   static const _laterKey = 'update_later';
   static const _wantedKey = 'update_wanted';
+  static const _skippedKey = 'update_skipped';
 
   static const every = Duration(hours: 24);
   static const postpone = Duration(days: 3);
@@ -275,7 +288,21 @@ class Updater extends ChangeNotifier {
 
   /// Soll jetzt von selbst gefragt werden?
   bool get shouldAsk =>
-      auto && _available != null && !_within(_time(_laterKey), postpone);
+      auto &&
+      _available != null &&
+      !skipped &&
+      !_within(_time(_laterKey), postpone);
+
+  /// Diese Version auslassen. Unter Mehr gibt es sie weiterhin.
+  bool get skipped =>
+      _available != null && prefs.getString(_skippedKey) == _available!.version;
+
+  Future<void> skip() async {
+    final r = _available;
+    if (r == null) return;
+    await prefs.setString(_skippedKey, r.version);
+    notifyListeners();
+  }
 
   Future<void> later() async {
     await prefs.setInt(_laterKey, _now().millisecondsSinceEpoch);

@@ -297,7 +297,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     icon: Icons.more_horiz,
                     selected: Icons.more_horiz,
                     label: l.tabMore,
-                    badge: widget.updater.available == null
+                    badge: widget.updater.available == null ||
+                            widget.updater.skipped
                         ? null
                         : l.updateFound(widget.updater.available!.version)
                   ),

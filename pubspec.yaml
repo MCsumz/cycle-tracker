@@ -1,7 +1,7 @@
 name: cycle_tracker
 description: Cycle calendar with red and green days.
 publish_to: none
-version: 0.7.0+24
+version: 0.7.1+25
 
 environment:
   sdk: ^3.6.0
@@ -37,6 +37,7 @@ flutter:
   generate: true
   assets:
     - assets/icon.png
+    - CHANGELOG.md
     - assets/fonts/
 
 flutter_launcher_icons:

@@ -183,7 +183,10 @@ Release release(String v) => Release(
     Uri.parse('https://github.com/MCsumz/cycle-tracker/releases/download/'
         'v$v/Cycle-Tracker-$v.apk'),
     58 << 20,
-    'a' * 64);
+    'a' * 64,
+    '**This is not an effective method.** Use a proven one.\n\n'
+    '**New**\n\n- **Pages** follow the *finger*.\n\n'
+    'Installs over earlier versions.\n\n### Checksums (SHA-256)\nabc');
 
 Future<void> enterPin(WidgetTester t, String pin) async {
   for (final c in pin.split('')) {
@@ -913,9 +916,47 @@ void main() {
     expect(find.textContaining('nicht die veröffentlichte'), findsOneWidget);
     expect(phone.installed, hasLength(2));
 
-    await t.tap(find.text('Was ist neu'));
-    expect('${phone.opened.single}',
-        'https://github.com/MCsumz/cycle-tracker/releases/tag/v99.0.0');
+    // Auslassen: keine Frage und kein Punkt mehr, bis es eine neuere gibt.
+    await t.tap(find.text('Diese Version auslassen'));
+    await t.pumpAndSettle();
+    clock = clock.add(const Duration(days: 9));
+    await resume(t);
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+    updates.release = release('99.0.1');
+    clock = clock.add(const Duration(days: 1));
+    await resume(t);
+    expect(find.text('Version 99.0.1 ist da'), findsOneWidget);
+  });
+
+  testWidgets('Update: Neuigkeiten im Fenster und auf der eigenen Seite',
+      (t) async {
+    updates.release = release('99.0.0');
+    await open(t);
+    Finder rich(String s) => find.textContaining(s, findRichText: true);
+    expect(rich('Pages follow the finger.'), findsOneWidget);
+    for (final s in ['effective', 'Installs over', 'abc']) {
+      expect(rich(s), findsNothing);
+    }
+    await t.tap(find.text('Später'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Was ist neu'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(t.element(find.text('Was ist neu')),
+        alignment: .5);
+    await t.pumpAndSettle();
+    // Echte Datei, daher außerhalb der Testzeit.
+    await t.runAsync(() async {
+      await t.tap(find.text('Was ist neu'));
+      await t.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await t.pumpAndSettle();
+    expect(find.text('99.0.0'), findsOneWidget);
+    expect(rich('Pages follow the finger.'), findsOneWidget);
+    expect(find.text(appVersion), findsOneWidget);
+    expect(find.text('Installiert'), findsOneWidget);
   });
 
   Future<void> leave(WidgetTester t) async {
@@ -1057,14 +1098,15 @@ void main() {
     // Im Hintergrund keine Fehlermeldung.
     await t.tap(find.text('Mehr'));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('Automatisch suchen'), 200,
+    await t.scrollUntilVisible(find.text('Updates'), 200,
         scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(t.element(find.text('Updates')),
+        alignment: .5);
     await t.pumpAndSettle();
     expect(find.text('Du hast Version $appVersion.'), findsOneWidget);
     expect(find.textContaining('nicht erreichbar'), findsNothing);
-    await t.ensureVisible(find.text('Jetzt suchen'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Jetzt suchen'));
+    // Beim Öffnen sucht es gleich.
+    await t.tap(find.text('Updates'));
     await t.pumpAndSettle();
     expect(find.textContaining('nicht erreichbar'), findsOneWidget);
     updates.offline = false;
@@ -1073,8 +1115,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Keine neuere gefunden'), findsOneWidget);
 
-    await t.ensureVisible(find.text('Automatisch suchen'));
-    await t.pumpAndSettle();
     await t.tap(find.text('Automatisch suchen'));
     await t.pumpAndSettle();
     final asked = updates.asked;
@@ -1125,12 +1165,13 @@ void main() {
     await t.pumpAndSettle();
     await t.scrollUntilVisible(find.text('Protokoll'), 300,
         scrollable: find.byType(Scrollable).first);
-    await t.ensureVisible(find.text('Protokoll'));
+    await Scrollable.ensureVisible(t.element(find.text('Protokoll')),
+        alignment: .5);
     await t.pumpAndSettle();
     await t.tap(find.text('Protokoll'));
     await t.pumpAndSettle();
     expect(find.textContaining('sync: ok'), findsOneWidget);
-    await t.tap(find.text('Kopieren'));
+    await t.tap(find.byTooltip('Kopieren'));
     await t.pumpAndSettle();
     expect(copied, contains('Cycle Tracker $appVersion'));
     expect(copied, contains('sync: ok'));

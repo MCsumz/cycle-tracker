@@ -375,5 +375,12 @@
   "developedBy": "Fejlesztette: {name}",
   "reportProblem": "Hiba bejelentése",
   "reportHint": "A bejelentések nyilvánosak a GitHubon, ezért kérjük, ne írj bele személyes adatot vagy bejegyzést.",
-  "donate": "Az app támogatása"
+  "donate": "Az app támogatása",
+  "updateSkip": "Verzió kihagyása",
+  "updateBadge": "Új",
+  "updateNewest": "A legújabb verzió van telepítve: {version}",
+  "changesSub": "Mi változott az egyes verziókban",
+  "changesInstalled": "Telepítve",
+  "changesEnglish": "Ezek a szövegek csak angolul érhetők el.",
+  "logTile": "Hibakereséshez, másolható és megosztható"
 }

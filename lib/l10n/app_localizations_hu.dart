@@ -1396,4 +1396,27 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get donate => 'Az app támogatása';
+
+  @override
+  String get updateSkip => 'Verzió kihagyása';
+
+  @override
+  String get updateBadge => 'Új';
+
+  @override
+  String updateNewest(String version) {
+    return 'A legújabb verzió van telepítve: $version';
+  }
+
+  @override
+  String get changesSub => 'Mi változott az egyes verziókban';
+
+  @override
+  String get changesInstalled => 'Telepítve';
+
+  @override
+  String get changesEnglish => 'Ezek a szövegek csak angolul érhetők el.';
+
+  @override
+  String get logTile => 'Hibakereséshez, másolható és megosztható';
 }
