@@ -58,10 +58,31 @@ class _GlassBarState extends State<GlassBar>
   void initState() {
     super.initState();
     _ticker = createTicker(_tick);
-    widget.drag?.addListener(_onDrag);
+    _listen(widget.drag);
     _lens.addListener(() {
       if (_lens.held) widget.drag?.move(_lens.center);
     });
+  }
+
+  void _listen(TabDrag? drag) {
+    drag?.addListener(_onDrag);
+    drag?.passing.addListener(_onPassing);
+  }
+
+  void _unlisten(TabDrag? drag) {
+    drag?.removeListener(_onDrag);
+    drag?.passing.removeListener(_onPassing);
+  }
+
+  /// Die Seiten ziehen vorbei, die Linse im selben Tempo.
+  void _onPassing() {
+    final drag = widget.drag!;
+    if (_lens.held || drag.at != null) return;
+    final at = drag.passing.value;
+    _lens
+      ..follows = at != null
+      ..target = at ?? widget.index.toDouble();
+    _move();
   }
 
   /// Der Finger verschiebt die Seite, die Linse geht mit.
@@ -78,8 +99,8 @@ class _GlassBarState extends State<GlassBar>
   void didUpdateWidget(GlassBar old) {
     super.didUpdateWidget(old);
     if (old.drag != widget.drag) {
-      old.drag?.removeListener(_onDrag);
-      widget.drag?.addListener(_onDrag);
+      _unlisten(old.drag);
+      _listen(widget.drag);
     }
     if (old.index != widget.index && !_lens.held) {
       _lens.target = widget.index.toDouble();
@@ -89,7 +110,7 @@ class _GlassBarState extends State<GlassBar>
 
   @override
   void dispose() {
-    widget.drag?.removeListener(_onDrag);
+    _unlisten(widget.drag);
     _ticker.dispose();
     _lens.dispose();
     super.dispose();

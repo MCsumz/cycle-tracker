@@ -119,8 +119,13 @@ void main() {
     await t.pumpWidget(tabs(0));
     await t.pumpWidget(tabs(2));
     await t.pump(const Duration(milliseconds: 100));
-    expect(x('Seite 2'), greaterThan(0));
+    // Zuerst kommt die Seite dazwischen, dann das Ziel.
     expect(x('Seite 0'), lessThan(0));
+    expect(x('Seite 1'), greaterThan(0));
+    expect(find.text('Seite 2'), findsNothing);
+    await t.pump(const Duration(milliseconds: 260));
+    expect(x('Seite 1'), lessThan(0));
+    expect(x('Seite 2'), greaterThan(0));
     // Nur die neue Seite nimmt Berührungen an.
     await t.tapAt(const Offset(780, 300));
     expect(_Page.taps, [2]);
@@ -219,6 +224,57 @@ void main() {
     await t.pumpAndSettle();
     expect(picked.last, 3);
     expect(x(3), 0);
+
+    // Tippen über mehrere: Alle dazwischen ziehen vorbei, die Linse auch.
+    await t.tapAt(tab(0));
+    await t.pumpAndSettle();
+    picked.clear();
+    for (final (from, to) in [(0, 3), (3, 0)]) {
+      await t.tapAt(tab(to));
+      final seen = <int>[];
+      final spans = <double>[];
+      await t.pump();
+      for (var i = 0; i < 60; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+        for (var p = 0; p < 4; p++) {
+          if (shown(p) && x(p).abs() < 400 && !seen.contains(p)) seen.add(p);
+        }
+        final at = drag().passing.value;
+        if (at != null) spans.add(at);
+        // Unterwegs gibt es nie eine Lücke.
+        final left = [
+          for (var p = 0; p < 4; p++)
+            if (shown(p)) x(p)
+        ]..sort();
+        expect(left.first, lessThanOrEqualTo(0));
+        expect(left.last, greaterThanOrEqualTo(0));
+      }
+      expect(seen, from < to ? [0, 1, 2, 3] : [3, 2, 1, 0]);
+      expect(spans.length, greaterThan(20));
+      expect(drag().passing.value, isNull);
+      await t.pumpAndSettle();
+      expect(x(to), 0);
+    }
+    expect(picked, [3, 0]);
+
+    // Unterwegs angefasst: bleibt am Finger und landet auf einer Seite.
+    await t.tapAt(tab(3));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 330));
+    g = await t.startGesture(const Offset(400, 200));
+    await g.moveBy(const Offset(-30, 0));
+    await g.moveBy(const Offset(-20, 0));
+    await t.pump();
+    final held = drag().at!;
+    expect(held, inExclusiveRange(.5, 2.9));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(drag().at, held);
+    await g.up();
+    await t.pumpAndSettle();
+    expect(picked.last, held.round());
+    expect(x(held.round()), 0);
+    await t.tapAt(tab(3));
+    await t.pumpAndSettle();
 
     // Mit Schwung über mehrere Seiten.
     await t.flingFrom(tab(3), Offset(tab(0).dx - tab(3).dx, 0), 3000);

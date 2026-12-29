@@ -2,6 +2,11 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.7.2 - 2026-12-29
+
+- Tapping a page further away in the menu now slides through all pages in between, and the lens moves in step. More pages take a little longer.
+- The calculation is unchanged.
+
 ## 0.7.1 - 2026-12-29
 
 - The update window shows what is new before you install. *Skip this version* asks again only for the next one.
