@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:cross_file/cross_file.dart';
 import 'package:cycle_tracker/app_lock.dart';
 import 'package:cycle_tracker/doc.dart';
+import 'package:cycle_tracker/log.dart';
 import 'package:cycle_tracker/main.dart';
 import 'package:cycle_tracker/models.dart';
 import 'package:cycle_tracker/reminders.dart';
@@ -142,6 +143,7 @@ class FakeUpdates implements UpdateClient {
   bool offline = false;
   int asked = 0;
   Completer<bool>? loading;
+  int downloads = 0;
   bool Function(double)? onProgress;
 
   @override
@@ -152,9 +154,12 @@ class FakeUpdates implements UpdateClient {
   }
 
   @override
-  Future<bool> download(Release r, File to, bool Function(double) p) {
+  Future<bool> download(Release r, File to, bool Function(double) p) async {
+    downloads++;
     onProgress = p;
-    return (loading = Completer()).future;
+    final done = await (loading = Completer()).future;
+    if (done) to.writeAsBytesSync([1]);
+    return done;
   }
 }
 
@@ -826,17 +831,157 @@ void main() {
     await t.pumpAndSettle();
     expect(phone.installed.single, endsWith('/Cycle-Tracker-99.0.0.apk'));
 
+    // In der Installation abgebrochen: Die Datei ist noch da.
+    await t.tap(find.text('Jetzt installieren'));
+    await t.pumpAndSettle();
+    expect(phone.installed, hasLength(2));
+    expect(updates.downloads, 2);
+
     // Falsche Prüfsumme: Meldung statt Installation.
-    await t.tap(find.text('Aktualisieren (58 MB)'));
+    File(phone.installed.last).deleteSync();
+    await t.tap(find.text('Jetzt installieren'));
     await t.pump();
     updates.loading!.completeError(DamagedFile());
     await t.pumpAndSettle();
     expect(find.textContaining('nicht die veröffentlichte'), findsOneWidget);
-    expect(phone.installed, hasLength(1));
+    expect(phone.installed, hasLength(2));
 
     await t.tap(find.text('Was ist neu'));
     expect('${phone.opened.single}',
         'https://github.com/MCsumz/cycle-tracker/releases/tag/v99.0.0');
+  });
+
+  Future<void> leave(WidgetTester t) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await t.pump();
+  }
+
+  Future<void> comeBack(WidgetTester t) async {
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await t.pump();
+  }
+
+  testWidgets('Update: App gewechselt, öffnet sich beim Zurückkommen',
+      (t) async {
+    updates.release = release('99.0.0');
+    await open(t);
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    await leave(t);
+    updates.loading!.complete(true);
+    await t.pump();
+    await t.pump();
+    // Aus dem Hintergrund würde Android sie nicht öffnen.
+    expect(phone.installed, isEmpty);
+    await comeBack(t);
+    await t.pumpAndSettle();
+    expect(phone.installed, hasLength(1));
+    expect(updates.downloads, 1);
+
+    // Danach nicht bei jedem Zurückkommen wieder.
+    await leave(t);
+    await comeBack(t);
+    await t.pumpAndSettle();
+    expect(phone.installed, hasLength(1));
+  });
+
+  testWidgets('Update: Fenster zu und im Hintergrund abgebrochen', (t) async {
+    updates.release = release('99.0.0');
+    await open(t);
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    await t.tap(find.text('Schließen'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump();
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+    expect(updates.onProgress!(.3), isTrue);
+
+    await leave(t);
+    updates.loading!.completeError(const SocketException(''));
+    await t.pump();
+    await t.pump();
+    expect(updates.downloads, 1);
+    await comeBack(t);
+    await t.pump();
+    expect(updates.downloads, 2);
+    // Offen geht es nach einem Aussetzer von selbst weiter.
+    updates.loading!.completeError(const SocketException(''));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await t.pump();
+    expect(updates.downloads, 3);
+    updates.loading!.complete(true);
+    await t.pumpAndSettle();
+    expect(phone.installed, hasLength(1));
+  });
+
+  testWidgets('Update: App ganz geschlossen, geht beim Start weiter',
+      (t) async {
+    updates.release = release('99.0.0');
+    final s = await open(t);
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    expect(updates.downloads, 1);
+
+    // Neuer Start mit denselben Einstellungen, der Rest liegt noch da.
+    final rest = File('${phone.dir.path}/Cycle-Tracker-99.0.0.apk.part')
+      ..writeAsBytesSync([1]);
+    final old = File('${phone.dir.path}/Cycle-Tracker-98.0.0.apk')
+      ..writeAsBytesSync([1]);
+    await t.pumpWidget(const SizedBox());
+    updates = FakeUpdates()..release = release('99.0.0');
+    Updater start() =>
+        Updater(s.prefs, client: updates, phone: phone, now: () => clock);
+    final updater = start();
+    await updater.tidy();
+    expect(rest.existsSync(), isTrue);
+    expect(old.existsSync(), isFalse);
+    final run = updater.setFront(true);
+    await t.pump();
+    expect(updates.downloads, 1);
+    updates.loading!.complete(true);
+    await t.pump();
+    await run;
+    expect(phone.installed, hasLength(1));
+
+    // Abgebrochen oder lange her: nicht mehr von selbst.
+    await start().setFront(true);
+    expect(phone.installed, hasLength(1));
+    await s.prefs.setInt('update_wanted', clock.millisecondsSinceEpoch);
+    clock = clock.add(const Duration(days: 1));
+    await start().setFront(true);
+    expect(phone.installed, hasLength(1));
+  });
+
+  testWidgets('Update: gesperrt erst nach dem Entsperren', (t) async {
+    updates.release = release('99.0.0');
+    biometrics.ok = false;
+    await open(t, pin: '2580');
+    await enterPin(t, '2580');
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    await leave(t);
+    updates.loading!.complete(true);
+    await t.pump();
+    clock = clock.add(const Duration(minutes: 5));
+    await comeBack(t);
+    await t.pumpAndSettle();
+    expect(phone.installed, isEmpty);
+    await enterPin(t, '2580');
+    expect(phone.installed, hasLength(1));
   });
 
   testWidgets('Update: unter Mehr suchen und ausschalten', (t) async {
@@ -894,6 +1039,37 @@ void main() {
         'https://github.com/MCsumz/cycle-tracker/releases/tag/v99.0.0');
     expect(updates.loading, isNull);
     expect(phone.installed, isEmpty);
+  });
+
+  testWidgets('Protokoll: ansehen, kopieren, leeren', (t) async {
+    String? copied;
+    t.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (c) async {
+      if (c.method == 'Clipboard.setData') {
+        copied = (c.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    await open(t);
+    appLog
+      ..clear()
+      ..add('sync: ok');
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Protokoll'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.text('Protokoll'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Protokoll'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('sync: ok'), findsOneWidget);
+    await t.tap(find.text('Kopieren'));
+    await t.pumpAndSettle();
+    expect(copied, contains('Cycle Tracker $appVersion'));
+    expect(copied, contains('sync: ok'));
+    await t.tap(find.byTooltip('Löschen'));
+    await t.pumpAndSettle();
+    expect(find.text('Noch nichts da.'), findsOneWidget);
   });
 
   testWidgets('Vorschaubild nur ohne App-Sperre', (t) async {

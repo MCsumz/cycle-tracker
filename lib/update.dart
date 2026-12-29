@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pointycastle/export.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'log.dart';
 import 'sync/crypto.dart' show toHex;
 import 'version.dart';
 
@@ -104,44 +106,70 @@ class UpdateClient {
   }
 
   /// Lädt nach [to]. Die Datei gibt es danach nur, wenn Größe und Prüfsumme
-  /// stimmen. [onProgress] bekommt 0 bis 1 und gibt false zum Abbrechen
-  /// zurück.
+  /// stimmen. Nach einer Unterbrechung geht es dort weiter, wo es aufgehört
+  /// hat. [onProgress] bekommt 0 bis 1 und gibt false zum Anhalten zurück.
   Future<bool> download(
       Release r, File to, bool Function(double) onProgress) async {
     final part = File('${to.path}.part');
-    final client = _client();
-    IOSink? sink;
-    try {
-      final request = await client.getUrl(r.file);
-      final response = await request.close().timeout(_timeout);
-      if (response.statusCode != 200) {
-        throw HttpException('${response.statusCode}');
-      }
-      sink = part.openWrite();
-      final hash = SHA256Digest();
-      var received = 0;
-      await for (final chunk in response.timeout(_timeout)) {
-        received += chunk.length;
-        if (received > r.size) throw DamagedFile();
-        final bytes = chunk is Uint8List ? chunk : Uint8List.fromList(chunk);
-        hash.update(bytes, 0, bytes.length);
-        sink.add(bytes);
-        if (!onProgress(received / r.size)) return false;
-      }
-      await sink.close();
-      sink = null;
-      final digest = Uint8List(32);
-      hash.doFinal(digest, 0);
-      if (received != r.size || toHex(digest) != r.sha256) throw DamagedFile();
-      await part.rename(to.path);
-      return true;
-    } finally {
-      client.close(force: true);
-      try {
-        await sink?.close();
-      } catch (_) {}
-      if (part.existsSync()) part.deleteSync();
+    var received = part.existsSync() ? part.lengthSync() : 0;
+    if (received > r.size) {
+      part.deleteSync();
+      received = 0;
     }
+    if (received < r.size) {
+      final client = _client();
+      IOSink? sink;
+      try {
+        final request = await client.getUrl(r.file);
+        if (received > 0) request.headers.set('Range', 'bytes=$received-');
+        final response = await request.close().timeout(_timeout);
+        final resumed = response.statusCode == 206 &&
+            (response.headers.value('content-range') ?? '')
+                .startsWith('bytes $received-');
+        if (!resumed && response.statusCode != 200) {
+          // Passt der Rest nicht, beim nächsten Mal von vorne.
+          if (received > 0 && response.statusCode < 500) part.deleteSync();
+          throw HttpException('${response.statusCode}');
+        }
+        if (!resumed) received = 0;
+        sink = part.openWrite(mode: resumed ? FileMode.append : FileMode.write);
+        await for (final chunk in response.timeout(_timeout)) {
+          received += chunk.length;
+          if (received > r.size) break;
+          sink.add(chunk);
+          if (!onProgress(received / r.size)) return false;
+        }
+      } finally {
+        client.close(force: true);
+        await sink?.close();
+      }
+      if (received < r.size) throw const HttpException('unvollständig');
+    }
+    if (received != r.size || await _hashOf(part.path) != r.sha256) {
+      part.deleteSync();
+      throw DamagedFile();
+    }
+    await part.rename(to.path);
+    return true;
+  }
+
+  /// In einem eigenen Isolate, damit die Anzeige nicht hängt.
+  static Future<String> _hashOf(String path) => Isolate.run(() => _hash(path));
+
+  static String _hash(String path) {
+    final digest = SHA256Digest();
+    final file = File(path).openSync();
+    try {
+      final buffer = Uint8List(1 << 16);
+      for (int n; (n = file.readIntoSync(buffer)) > 0;) {
+        digest.update(buffer, 0, n);
+      }
+    } finally {
+      file.closeSync();
+    }
+    final out = Uint8List(32);
+    digest.doFinal(out, 0);
+    return toHex(out);
   }
 }
 
@@ -185,9 +213,17 @@ class Updater extends ChangeNotifier {
   static const _checkedKey = 'update_checked';
   static const _foundKey = 'update_found';
   static const _laterKey = 'update_later';
+  static const _wantedKey = 'update_wanted';
 
   static const every = Duration(hours: 24);
   static const postpone = Duration(days: 3);
+
+  /// So lange gilt ein Tippen auf Aktualisieren, auch wenn die App dazwischen
+  /// geschlossen wird.
+  static const _wantedFor = Duration(hours: 12);
+
+  /// So oft geht es nach einer Unterbrechung von selbst weiter.
+  static const _retries = 5;
 
   /// Nach einem Fehlschlag, zum Beispiel ohne Internet.
   static const _retry = Duration(hours: 1);
@@ -201,6 +237,7 @@ class Updater extends ChangeNotifier {
   Release? _available;
   DateTime? _failed;
   bool _cancel = false;
+  bool _front = true;
 
   /// Neuere Version, falls es eine gibt.
   Release? get available => _available;
@@ -208,6 +245,9 @@ class Updater extends ChangeNotifier {
 
   /// 0 bis 1 während des Herunterladens.
   double? progress;
+
+  /// Fertig geladen und geprüft, es fehlt nur noch die Installation.
+  bool ready = false;
   UpdateError? error;
 
   bool get auto => prefs.getBool(_autoKey) ?? true;
@@ -259,6 +299,7 @@ class Updater extends ChangeNotifier {
     notifyListeners();
     try {
       final r = await client.latest();
+      if (r?.version != _available?.version) ready = false;
       _available = r != null && r.newerThan(current) ? r : null;
       _failed = null;
       await prefs.setInt(_checkedKey, _now().millisecondsSinceEpoch);
@@ -267,7 +308,9 @@ class Updater extends ChangeNotifier {
       } else {
         await prefs.setString(_foundKey, _available!.encode());
       }
-    } catch (_) {
+      appLog.add('update: newest is ${r?.version}');
+    } catch (e) {
+      appLog.error('update check', e);
       _failed = _now();
       error = UpdateError.offline;
     } finally {
@@ -276,7 +319,23 @@ class Updater extends ChangeNotifier {
     }
   }
 
-  void cancel() => _cancel = true;
+  /// Will man die Installation, und sie ging noch nicht auf?
+  bool get wanted => _within(_time(_wantedKey), _wantedFor);
+
+  Future<void> cancel() async {
+    _cancel = true;
+    appLog.add('update: cancelled');
+    await prefs.remove(_wantedKey);
+  }
+
+  /// Ist die App offen und entsperrt? Aus dem Hintergrund lässt Android die
+  /// Installation nicht aufgehen, und dort bricht auch das Laden oft ab.
+  /// Beides wird beim Zurückkommen nachgeholt.
+  Future<void> setFront(bool front) async {
+    _front = front;
+    final r = _available;
+    if (front && phone.canInstall && r != null && wanted) await _run(r);
+  }
 
   /// Die Seite der neuen Version auf GitHub.
   Future<void> openPage() async {
@@ -296,36 +355,49 @@ class Updater extends ChangeNotifier {
     final r = _available;
     if (r == null || progress != null) return;
     if (!phone.canInstall) return openPage();
-    error = null;
+    await prefs.setInt(_wantedKey, _now().millisecondsSinceEpoch);
+    await _run(r);
+  }
+
+  Future<File> _apk(Release r) async =>
+      File('${(await phone.folder()).path}/Cycle-Tracker-${r.version}.apk');
+
+  Future<void> _run(Release r) async {
+    if (progress != null) return;
     _cancel = false;
+    error = null;
     progress = 0;
     notifyListeners();
     try {
-      final folder = await phone.folder();
-      final apk = File('${folder.path}/Cycle-Tracker-${r.version}.apk');
-      await _tidy(folder, keep: apk.path);
-      if (!apk.existsSync() || apk.lengthSync() != r.size) {
-        var shown = 0;
-        final done = await client.download(r, apk, (p) {
-          // Nur ganze Prozent, sonst baut die Seite dauernd neu.
-          final percent = (p * 100).floor();
-          if (percent != shown) {
-            shown = percent;
-            progress = p;
-            notifyListeners();
-          }
-          return !_cancel;
-        });
-        if (!done || _cancel) return;
+      final apk = await _apk(r);
+      _tidy(apk.parent, keep: apk.path);
+      ready = apk.existsSync();
+      if (!ready) {
+        final part = File('${apk.path}.part');
+        final had = part.existsSync() ? part.lengthSync() : 0;
+        appLog
+            .add('update: download ${r.version} from ${100 * had ~/ r.size}%');
+        ready = await _download(r, apk);
       }
+      if (ready) {
+        appLog.add('update: ${r.version} ready, '
+            '${_front ? 'opening installer' : 'waiting until the app is open'}');
+      }
+      // Im Hintergrund erst beim Zurückkommen, siehe [setFront].
+      if (!ready || _cancel || !_front) return;
       try {
         await phone.install(apk);
-      } catch (_) {
+      } catch (e) {
+        appLog.error('update install', e);
         error = UpdateError.install;
       }
+      await prefs.remove(_wantedKey);
     } on DamagedFile {
+      appLog.add('update: checksum wrong, deleted');
       error = UpdateError.damaged;
+      await prefs.remove(_wantedKey);
     } catch (_) {
+      // Bleibt gewünscht: Beim nächsten Öffnen geht es weiter.
       error = UpdateError.offline;
     } finally {
       progress = null;
@@ -333,23 +405,58 @@ class Updater extends ChangeNotifier {
     }
   }
 
-  /// Nach einem Update liegt die alte Datei sonst weiter herum.
+  /// Lädt und macht nach einer Unterbrechung von selbst weiter.
+  Future<bool> _download(Release r, File apk) async {
+    var shown = -1;
+    var failed = 0;
+    while (true) {
+      try {
+        return await client.download(r, apk, (p) {
+          // Nur ganze Prozent, sonst baut die Seite dauernd neu.
+          final percent = (p * 100).floor();
+          if (percent != shown) {
+            shown = percent;
+            failed = 0;
+            progress = p;
+            notifyListeners();
+          }
+          return !_cancel;
+        });
+      } on DamagedFile {
+        rethrow;
+      } catch (e) {
+        if (_cancel) return false;
+        appLog.error('update download${_front ? '' : ' in background'}', e);
+        if (!_front || ++failed > _retries) rethrow;
+        await Future<void>.delayed(Duration(seconds: failed));
+        if (_cancel) return false;
+      }
+    }
+  }
+
+  /// Beim Start: alte Dateien weg, und schauen, ob schon etwas bereitliegt.
   Future<void> tidy() async {
     if (!phone.canInstall || progress != null) return;
     try {
       final r = _available;
-      final folder = await phone.folder();
-      await _tidy(folder,
-          keep: r == null
-              ? null
-              : '${folder.path}/Cycle-Tracker-${r.version}.apk');
+      if (r == null) {
+        _tidy(await phone.folder());
+      } else {
+        final apk = await _apk(r);
+        if (progress != null) return;
+        _tidy(apk.parent, keep: apk.path);
+        ready = apk.existsSync();
+        notifyListeners();
+      }
     } catch (_) {}
   }
 
-  Future<void> _tidy(Directory folder, {String? keep}) async {
+  void _tidy(Directory folder, {String? keep}) {
     if (!folder.existsSync()) folder.createSync(recursive: true);
     for (final f in folder.listSync()) {
-      if (f.path != keep) f.deleteSync(recursive: true);
+      if (keep == null || (f.path != keep && f.path != '$keep.part')) {
+        f.deleteSync(recursive: true);
+      }
     }
   }
 }

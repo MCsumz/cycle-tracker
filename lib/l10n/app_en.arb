@@ -892,5 +892,14 @@
   "updateAutoSub": "Once a day at GitHub. Your entries are not sent. You decide when to install.",
   "updateIos": "This opens the release on GitHub. Download the IPA there and install it as before.",
   "updateOpen": "Open on GitHub",
-  "updateBrowserFailed": "The browser could not be opened."
+  "updateBrowserFailed": "The browser could not be opened.",
+  "updateInstall": "Install now",
+  "updateLeave": "You can leave this page. If you switch apps, it continues when you come back.",
+  "close": "Close",
+  "log": "Log",
+  "logSub": "For troubleshooting. Technical only, never your entries. Stays on this phone until you copy or share it.",
+  "logEmpty": "Nothing here yet.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "share": "Share"
 }

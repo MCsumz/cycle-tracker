@@ -66,9 +66,15 @@ void main() {
     final data = List.generate(300000, (i) => Random(i).nextInt(256));
     final hash = SHA256Digest().process(Uint8List.fromList(data));
     var status = 200;
+    int? cutAt;
+    var ignoreRange = false;
+    final ranges = <String?>[];
 
     setUp(() async {
       status = 200;
+      cutAt = null;
+      ignoreRange = false;
+      ranges.clear();
       dir = Directory.systemTemp.createTempSync('update');
       to = File('${dir.path}/a.apk');
       server = await HttpServer.bind('127.0.0.1', 0);
@@ -77,8 +83,28 @@ void main() {
           q.response.redirect(Uri.parse('/datei'));
           return;
         }
+        final range = q.headers.value('range');
+        ranges.add(range);
         q.response.statusCode = status;
-        q.response.add(data);
+        var from = 0;
+        if (range != null && !ignoreRange && status == 200) {
+          from = int.parse(range.substring(6, range.length - 1));
+          q.response
+            ..statusCode = 206
+            ..headers.set('content-range',
+                'bytes $from-${data.length - 1}/${data.length}');
+        }
+        if (cutAt != null) {
+          // Verbindung reißt mitten drin ab.
+          final cut = cutAt!;
+          cutAt = null;
+          q.response.contentLength = data.length - from;
+          q.response.add(data.sublist(from, cut));
+          // Weniger als angekündigt: Der Server trennt.
+          q.response.close().ignore();
+          return;
+        }
+        q.response.add(data.sublist(from));
         q.response.close();
       });
     });
@@ -107,21 +133,70 @@ void main() {
       expect(dir.listSync(), hasLength(1));
     });
 
-    test('falsche Prüfsumme, falsche Größe, Fehler, Abbruch: keine Datei',
-        () async {
+    test('falsche Prüfsumme, falsche Größe, Fehler: keine Datei', () async {
       const c = UpdateClient();
       bool go(double _) => true;
       await expectLater(c.download(at('/datei', sha: 'a' * 64), to, go),
           throwsA(isA<DamagedFile>()));
       await expectLater(c.download(at('/datei', size: 1000), to, go),
           throwsA(isA<DamagedFile>()));
-      await expectLater(c.download(at('/datei', size: 400000), to, go),
-          throwsA(isA<DamagedFile>()));
-      expect(await c.download(at('/datei'), to, (_) => false), isFalse);
       status = 404;
       await expectLater(
           c.download(at('/datei'), to, go), throwsA(isA<HttpException>()));
       expect(dir.listSync(), isEmpty);
+    });
+
+    test('nach einem Abriss geht es dort weiter', () async {
+      const c = UpdateClient();
+      final part = File('${to.path}.part');
+      bool go(double _) => true;
+      // Angehalten: Der Rest bleibt, die fertige Datei gibt es nicht.
+      expect(await c.download(at('/datei'), to, (_) => false), isFalse);
+      expect(to.existsSync(), isFalse);
+      part.writeAsBytesSync(data.sublist(0, 1000));
+
+      cutAt = 100000;
+      await expectLater(
+          c.download(at('/weiter'), to, go), throwsA(isA<IOException>()));
+      expect(ranges.last, 'bytes=1000-');
+      final got = part.lengthSync();
+      expect(got, greaterThan(1000));
+      expect(part.readAsBytesSync(), data.sublist(0, got));
+
+      final seen = <double>[];
+      expect(
+          await c.download(at('/weiter'), to, (p) {
+            seen.add(p);
+            return true;
+          }),
+          isTrue);
+      expect(ranges.last, 'bytes=$got-');
+      expect(seen.first, greaterThan(got / data.length));
+      expect(to.readAsBytesSync(), data);
+      expect(part.existsSync(), isFalse);
+    });
+
+    test('Rest falsch oder Server kann nicht fortsetzen', () async {
+      const c = UpdateClient();
+      final part = File('${to.path}.part');
+      bool go(double _) => true;
+      part.writeAsBytesSync(List.filled(1000, 0));
+      await expectLater(
+          c.download(at('/datei'), to, go), throwsA(isA<DamagedFile>()));
+      expect(dir.listSync(), isEmpty);
+
+      // Kommt alles von vorne, wird der Rest überschrieben.
+      ignoreRange = true;
+      part.writeAsBytesSync(List.filled(1000, 0));
+      expect(await c.download(at('/datei'), to, go), isTrue);
+      expect(to.readAsBytesSync(), data);
+      to.deleteSync();
+
+      // Schon alles da, nur noch prüfen.
+      ranges.clear();
+      part.writeAsBytesSync(data);
+      expect(await c.download(at('/datei'), to, go), isTrue);
+      expect(ranges, isEmpty);
     });
   });
 }

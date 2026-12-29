@@ -356,5 +356,14 @@
   "updateAutoSub": "Naponta egyszer a GitHubon. A bejegyzéseid nem kerülnek elküldésre. Te döntöd el, mikor telepíted.",
   "updateIos": "Megnyílik a verzió a GitHubon. Töltsd le onnan az IPA fájlt, és telepítsd úgy, mint eddig.",
   "updateOpen": "Megnyitás a GitHubon",
-  "updateBrowserFailed": "A böngészőt nem sikerült megnyitni."
+  "updateBrowserFailed": "A böngészőt nem sikerült megnyitni.",
+  "updateInstall": "Telepítés most",
+  "updateLeave": "Elhagyhatod ezt az oldalt. Ha másik alkalmazásra váltasz, visszatéréskor folytatódik.",
+  "close": "Bezárás",
+  "log": "Napló",
+  "logSub": "Hibakereséshez. Csak műszaki adatok, soha nem a bejegyzéseid. Ezen a telefonon marad, amíg ki nem másolod vagy meg nem osztod.",
+  "logEmpty": "Még nincs itt semmi.",
+  "copy": "Másolás",
+  "copied": "Kimásolva",
+  "share": "Megosztás"
 }

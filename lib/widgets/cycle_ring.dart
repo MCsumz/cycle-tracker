@@ -69,7 +69,7 @@ class CycleRing extends StatelessWidget {
               Idle(
                 gap: const Duration(milliseconds: 10),
                 builder: (context, seconds) => CustomPaint(
-                    painter: _OrbitPainter(seconds, built, glow,
+                    painter: _OrbitPainter(seconds, built, glow, days.length,
                         Theme.of(context).brightness == Brightness.dark)),
               ),
           ]);
@@ -156,8 +156,9 @@ class _TodayPainter extends CustomPainter {
 /// seine Runden. Es hat dort seine eigene Bahn, ist also immer ganz zu sehen
 /// und verdeckt weder Tage noch Zahlen.
 class _OrbitPainter extends CustomPainter {
-  _OrbitPainter(this.seconds, this.shown, Color color, bool dark)
-      : tint = dark ? Color.lerp(color, Colors.white, .4)! : color,
+  _OrbitPainter(this.seconds, this.shown, Color color, int days, bool dark)
+      : _tail = min(5 / days, .5) * 2 * pi,
+        tint = dark ? Color.lerp(color, Colors.white, .4)! : color,
         core = dark ? Color.lerp(color, Colors.white, .85)! : color,
         super(repaint: Listenable.merge([seconds, shown]));
   final ValueListenable<double> seconds;
@@ -166,7 +167,9 @@ class _OrbitPainter extends CustomPainter {
   final Color core;
 
   static const _round = 20.0;
-  static const _tail = 1.9;
+
+  /// Mit Schweif so lang wie 5 Tage.
+  final double _tail;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,18 +183,12 @@ class _OrbitPainter extends CustomPainter {
     canvas
       ..save()
       ..translate(size.width / 2, size.height / 2)
-      ..drawCircle(
-          Offset.zero,
-          radius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = tint.withValues(alpha: .16 * shown.value))
       ..rotate(-pi / 2 + seconds.value / _round * 2 * pi % (2 * pi) - _tail)
       ..drawArc(
           box,
-          0,
-          _tail,
+          // Ganz am Anfang gäbe es sonst einen Punkt in der Endfarbe.
+          .02,
+          _tail - .02,
           false,
           paint
             ..strokeWidth = 3.5
@@ -199,10 +196,10 @@ class _OrbitPainter extends CustomPainter {
               endAngle: _tail,
               colors: [
                 tint.withValues(alpha: 0),
-                tint.withValues(alpha: .25),
-                tint.withValues(alpha: .9),
+                tint.withValues(alpha: .5),
+                tint.withValues(alpha: .95),
               ],
-              stops: const [0, .5, 1],
+              stops: const [0, .4, 1],
             ).createShader(box));
     final head = Offset(cos(_tail), sin(_tail)) * radius;
     canvas
@@ -225,7 +222,8 @@ class _OrbitPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_OrbitPainter old) => old.tint != tint || old.core != core;
+  bool shouldRepaint(_OrbitPainter old) =>
+      old.tint != tint || old.core != core || old._tail != _tail;
 }
 
 class _RingPainter extends CustomPainter {

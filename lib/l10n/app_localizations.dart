@@ -2241,6 +2241,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The browser could not be opened.'**
   String get updateBrowserFailed;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install now'**
+  String get updateInstall;
+
+  /// No description provided for @updateLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this page. If you switch apps, it continues when you come back.'**
+  String get updateLeave;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @log.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get log;
+
+  /// No description provided for @logSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For troubleshooting. Technical only, never your entries. Stays on this phone until you copy or share it.'**
+  String get logSub;
+
+  /// No description provided for @logEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get logEmpty;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
 }
 
 class _AppLocalizationsDelegate

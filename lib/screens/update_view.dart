@@ -4,7 +4,8 @@ import '../ui.dart';
 import '../update.dart';
 import '../version.dart';
 
-/// Fragt einmal nach einer neuen Version. Wegwischen gilt als Später.
+/// Fragt einmal nach einer neuen Version. Wegwischen gilt als Später, außer
+/// das Update läuft schon.
 Future<void> showUpdateSheet(BuildContext context, Updater updater) async {
   await showModalBottomSheet<void>(
     context: context,
@@ -33,7 +34,7 @@ Future<void> showUpdateSheet(BuildContext context, Updater updater) async {
               UpdateBody(updater: updater, centered: true),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(l.updateLater),
+                child: Text(updater.progress == null ? l.updateLater : l.close),
               ),
             ],
           ),
@@ -41,8 +42,9 @@ Future<void> showUpdateSheet(BuildContext context, Updater updater) async {
       },
     ),
   );
-  updater.cancel();
-  await updater.later();
+  // Läuft es schon, bedeutet Schließen nicht Abbrechen: Es lädt weiter und
+  // öffnet dann die Installation.
+  if (!updater.wanted) await updater.later();
 }
 
 /// Text und Knöpfe zu einer gefundenen Version, im Fenster und unter Mehr.
@@ -76,15 +78,20 @@ class UpdateBody extends StatelessWidget {
           const SizedBox(height: 6),
           Text(l.updateLoading((progress * 100).floor()),
               textAlign: TextAlign.center),
+          Text(l.updateLeave,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall),
           TextButton(onPressed: updater.cancel, child: Text(l.cancel)),
         ] else ...[
           FilledButton.icon(
             onPressed: updater.update,
             icon: Icon(
                 updater.phone.canInstall ? Icons.download : Icons.open_in_new),
-            label: Text(updater.phone.canInstall
-                ? l.updateNow((r.size / (1 << 20)).ceil())
-                : l.updateOpen),
+            label: Text(!updater.phone.canInstall
+                ? l.updateOpen
+                : updater.ready
+                    ? l.updateInstall
+                    : l.updateNow((r.size / (1 << 20)).ceil())),
           ),
           if (updater.phone.canInstall)
             TextButton(onPressed: updater.openPage, child: Text(l.updateNews)),

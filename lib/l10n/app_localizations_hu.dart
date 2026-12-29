@@ -1320,4 +1320,33 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get updateBrowserFailed => 'A böngészőt nem sikerült megnyitni.';
+
+  @override
+  String get updateInstall => 'Telepítés most';
+
+  @override
+  String get updateLeave =>
+      'Elhagyhatod ezt az oldalt. Ha másik alkalmazásra váltasz, visszatéréskor folytatódik.';
+
+  @override
+  String get close => 'Bezárás';
+
+  @override
+  String get log => 'Napló';
+
+  @override
+  String get logSub =>
+      'Hibakereséshez. Csak műszaki adatok, soha nem a bejegyzéseid. Ezen a telefonon marad, amíg ki nem másolod vagy meg nem osztod.';
+
+  @override
+  String get logEmpty => 'Még nincs itt semmi.';
+
+  @override
+  String get copy => 'Másolás';
+
+  @override
+  String get copied => 'Kimásolva';
+
+  @override
+  String get share => 'Megosztás';
 }

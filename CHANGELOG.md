@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.6.2 - 2026-12-29
+
+- Updater: a started update now finishes on its own. It keeps going when you leave the page or close the window, continues where it stopped after switching apps, losing the connection or closing the app, and opens the installer as soon as the app is open and unlocked again.
+- *More > Log*: a technical log to copy or share for troubleshooting. It never contains entries and stays on the phone.
+- The light on the ring is now 5 days long, without the thin track line.
+- The calculation is unchanged.
+
 ## 0.6.1 - 2026-12-29
 
 - The light on the ring now really circles: a small light with a tail on its own track just inside the ring, always visible, about 20 seconds per round.

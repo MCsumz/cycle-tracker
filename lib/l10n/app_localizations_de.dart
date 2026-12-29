@@ -1352,4 +1352,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateBrowserFailed => 'Der Browser konnte nicht geöffnet werden.';
+
+  @override
+  String get updateInstall => 'Jetzt installieren';
+
+  @override
+  String get updateLeave =>
+      'Du kannst diese Seite verlassen. Wechselst du die App, geht es beim Zurückkommen weiter.';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get log => 'Protokoll';
+
+  @override
+  String get logSub =>
+      'Für die Fehlersuche. Nur Technisches, nie deine Einträge. Bleibt auf diesem Handy, bis du es kopierst oder teilst.';
+
+  @override
+  String get logEmpty => 'Noch nichts da.';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get copied => 'Kopiert';
+
+  @override
+  String get share => 'Teilen';
 }

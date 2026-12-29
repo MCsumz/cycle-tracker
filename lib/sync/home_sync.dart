@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../doc.dart';
+import '../log.dart';
 import '../store.dart';
 import 'client.dart';
 import 'crypto.dart';
@@ -47,6 +48,17 @@ class HomeSync extends ChangeNotifier {
   String? get address => store.prefs.getString('sync_address');
   bool get configured => address != null;
   bool get running => _running != null;
+
+  /// Fürs Protokoll, nur wenn sich am Ergebnis etwas ändert.
+  void logChanges() {
+    String? last;
+    addListener(() {
+      if (running || !configured) return;
+      final now = error?.name ?? 'ok';
+      if (now != last) appLog.add('sync: $now');
+      last = now;
+    });
+  }
 
   SyncClient? get _client {
     final a = address == null ? null : SyncClient.parseAddress(address!);

@@ -356,5 +356,14 @@
   "updateAutoSub": "Einmal am Tag bei GitHub. Deine Einträge werden nicht gesendet. Wann installiert wird, entscheidest du.",
   "updateIos": "Es öffnet sich die Version auf GitHub. Dort die IPA laden und wie bisher installieren.",
   "updateOpen": "Auf GitHub öffnen",
-  "updateBrowserFailed": "Der Browser konnte nicht geöffnet werden."
+  "updateBrowserFailed": "Der Browser konnte nicht geöffnet werden.",
+  "updateInstall": "Jetzt installieren",
+  "updateLeave": "Du kannst diese Seite verlassen. Wechselst du die App, geht es beim Zurückkommen weiter.",
+  "close": "Schließen",
+  "log": "Protokoll",
+  "logSub": "Für die Fehlersuche. Nur Technisches, nie deine Einträge. Bleibt auf diesem Handy, bis du es kopierst oder teilst.",
+  "logEmpty": "Noch nichts da.",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "share": "Teilen"
 }

@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
 import 'app_lock.dart';
+import 'log.dart';
 import 'reminders.dart';
 import 'screens/calendar.dart';
 import 'screens/cycles.dart';
@@ -14,22 +16,37 @@ import 'sync/home_sync.dart';
 import 'screens/update_view.dart';
 import 'ui.dart';
 import 'update.dart';
+import 'version.dart';
 import 'widgets/glass_bar.dart';
 import 'widgets/motion.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = await Store.load();
+  appLog.init(store.prefs);
+  appLog.add('start $appVersion');
+  final show = FlutterError.onError;
+  FlutterError.onError = (d) {
+    appLog.error('error', d.exception, d.stack);
+    show?.call(d);
+  };
+  PlatformDispatcher.instance.onError = (e, stack) {
+    appLog.error('error', e, stack);
+    return false;
+  };
+  WidgetsBinding.instance.addTimingsCallback(frames.onTimings);
   final lock = AppLock(store.prefs);
   watchPreview(lock);
   runApp(CycleTrackerApp(
     store: store,
-    sync: HomeSync(store),
+    sync: HomeSync(store)..logChanges(),
     reminders: Reminders(store),
     lock: lock,
     updater: Updater(store.prefs),
   ));
 }
+
+final frames = FrameStats(appLog);
 
 class CycleTrackerApp extends StatelessWidget {
   const CycleTrackerApp(
@@ -112,16 +129,31 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       const Duration(seconds: 30),
       (_) => widget.store.refreshDay(),
     );
-    widget.lock.addListener(_askUpdate);
+    widget.lock.addListener(_onLock);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.updater.tidy();
       _checkUpdate();
     });
   }
 
   bool _asking = false;
 
+  void _onLock() {
+    _tellUpdater();
+    _askUpdate();
+  }
+
+  /// Ein begonnenes Update läuft weiter, sobald die App offen und entsperrt
+  /// ist.
+  void _tellUpdater() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    widget.updater.setFront(!widget.lock.covered &&
+        (state == null || state == AppLifecycleState.resumed));
+  }
+
   Future<void> _checkUpdate() async {
+    await widget.updater.tidy();
+    if (!mounted) return;
+    _tellUpdater();
     await widget.updater.checkIfDue();
     _askUpdate();
   }
@@ -133,6 +165,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         _asking ||
         widget.lock.covered ||
         !widget.updater.shouldAsk ||
+        widget.updater.wanted ||
         !(ModalRoute.of(context)?.isCurrent ?? false)) {
       return;
     }
@@ -144,7 +177,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _clock.cancel();
-    widget.lock.removeListener(_askUpdate);
+    widget.lock.removeListener(_onLock);
     WidgetsBinding.instance.removeObserver(this);
     widget.sync.setForeground(false);
     super.dispose();
@@ -152,6 +185,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _tellUpdater();
     if (state == AppLifecycleState.resumed) {
       widget.store.refreshDay();
       widget.reminders.refresh();
@@ -159,6 +193,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       widget.sync.setForeground(true);
     } else if (state == AppLifecycleState.hidden) {
       widget.sync.setForeground(false);
+      frames.flush();
     }
   }
 
@@ -220,7 +255,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           listenable: widget.updater,
           builder: (context, _) => GlassBar(
                 index: _tab,
-                onSelected: (i) => setState(() => _tab = i),
+                onSelected: (i) {
+                  frames.page =
+                      const ['today', 'calendar', 'cycles', 'more'][i];
+                  setState(() => _tab = i);
+                },
                 tabs: [
                   (
                     icon: Icons.today_outlined,

@@ -1,7 +1,7 @@
 name: cycle_tracker
 description: Cycle calendar with red and green days.
 publish_to: none
-version: 0.6.1+22
+version: 0.6.2+23
 
 environment:
   sdk: ^3.6.0
