@@ -315,7 +315,7 @@ class _Swatch extends StatelessWidget {
 
 /// Seite für freiwillige Spenden. Solange hier nichts steht, zeigt die App
 /// keinen Knopf dafür.
-const donateUrl = '';
+const donateUrl = 'https://www.paypal.me/MCsumzz';
 
 /// Ganz unten: Version, wer die App macht, Probleme melden, Spenden.
 class AboutFooter extends StatelessWidget {

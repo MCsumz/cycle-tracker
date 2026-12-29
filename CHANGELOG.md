@@ -2,6 +2,11 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.7.3 - 2026-12-29
+
+- *More*, at the bottom: *Support the app* opens PayPal in the browser. Voluntary, it unlocks nothing and the app never asks.
+- The calculation is unchanged.
+
 ## 0.7.2 - 2026-12-29
 
 - Tapping a page further away in the menu now slides through all pages in between, and the lens moves in step. More pages take a little longer.

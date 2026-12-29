@@ -743,20 +743,18 @@ void main() {
     await t.pumpAndSettle();
     expect(phone.opened.single.path, '/MCsumz/cycle-tracker/issues/new');
     expect(phone.opened.single.queryParameters['body'], contains(appVersion));
+    await t.tap(find.text('App unterstützen'));
+    await t.pumpAndSettle();
+    expect('${phone.opened.last}', donateUrl);
     // Ohne Seite dafür kein Knopf.
-    expect(find.text('App unterstützen'),
-        donateUrl.isEmpty ? findsNothing : findsOneWidget);
     await t.pumpWidget(MaterialApp(
         locale: const Locale('de'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-            body:
-                AboutFooter(phone: phone, donate: 'https://example.com/me'))));
+        home: Scaffold(body: AboutFooter(phone: phone, donate: ''))));
     await t.pumpAndSettle();
-    await t.tap(find.text('App unterstützen'));
-    await t.pumpAndSettle();
-    expect('${phone.opened.last}', 'https://example.com/me');
+    expect(find.text('Problem melden'), findsOneWidget);
+    expect(find.text('App unterstützen'), findsNothing);
   });
 
   testWidgets('Sprache wechseln', (t) async {

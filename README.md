@@ -119,6 +119,10 @@ Texts are in `lib/l10n/*.arb`. Recreate the screenshots with `flutter test --upd
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
+## Support
+
+The app is free and stays that way, with every feature. If you like it, you can [give something via PayPal](https://www.paypal.me/MCsumzz). This is voluntary and unlocks nothing.
+
 ## License
 
 [MIT](LICENSE). The Roboto fonts in `assets/fonts` have [their own license](assets/fonts/Roboto_LICENSE.txt).
