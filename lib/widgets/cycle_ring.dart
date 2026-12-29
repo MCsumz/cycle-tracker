@@ -129,19 +129,33 @@ class _RingPainter extends CustomPainter {
         _icon(canvas, Icons.egg, at(i, radius + 19), 16 * late, colors.egg);
       }
     }
+    _head(canvas, center, radius, intro);
     final now = days.indexWhere((d) => d.date == today);
     if (now >= 0) {
       final p = at(now, radius);
       final size = grown(.7, .3, Curves.easeOutBack);
       final pulse = (t.value - _intro) / (1 - _intro) * 3;
+      final day = days[now];
+      final glow = day.color == DayColor.none
+          ? theme.colorScheme.onSurface
+          : colors.strong(day.color);
       if (pulse > 0 && pulse < 3) {
         final x = Curves.easeOut.transform(pulse % 1);
-        canvas.drawCircle(
-            p,
-            14 + 16 * x,
-            Paint()
-              ..color =
-                  theme.colorScheme.onSurface.withValues(alpha: .35 * (1 - x)));
+        final fade = 1 - pulse / 3 * .5;
+        canvas
+          ..drawCircle(
+              p,
+              18 + 10 * x,
+              Paint()
+                ..color = glow.withValues(alpha: .7 * (1 - x) * fade)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10))
+          ..drawCircle(
+              p,
+              16 + 22 * x,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 3 * (1 - x) + .5
+                ..color = glow.withValues(alpha: .6 * (1 - x) * fade));
       }
       if (size <= 0) return;
       canvas.drawCircle(
@@ -151,6 +165,57 @@ class _RingPainter extends CustomPainter {
       _number(canvas, now + 1, p, 11 * size, theme.colorScheme.surface);
     }
   }
+
+  /// Ein leuchtender Kopf läuft beim Aufbauen vorneweg, mit Lichtschweif.
+  void _head(Canvas canvas, Offset center, double radius, double intro) {
+    final turns = min(1.0, intro / .62);
+    final fade = 1 - _part(intro, .62, .8);
+    if (turns <= 0 || fade <= 0) return;
+    final sweep = 2 * pi * turns;
+    final a = -pi / 2 + sweep;
+    final head = center + Offset(cos(a), sin(a)) * radius;
+    final i = min(days.length - 1, (turns * days.length).floor());
+    final color = days[i].color == DayColor.none
+        ? theme.colorScheme.onSurface
+        : colors.strong(days[i].color);
+    final length = min(sweep, 1.2);
+    if (length > .01) {
+      final box = Rect.fromCircle(center: center, radius: radius);
+      canvas.drawArc(
+          box,
+          a - length,
+          length,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 12
+            ..strokeCap = StrokeCap.round
+            ..shader = SweepGradient(
+              endAngle: length,
+              colors: [
+                Colors.white.withValues(alpha: 0),
+                Colors.white.withValues(alpha: .6 * fade),
+              ],
+              transform: GradientRotation(a - length),
+            ).createShader(box));
+    }
+    canvas
+      ..drawCircle(
+          head,
+          22,
+          Paint()
+            ..color = color.withValues(alpha: .8 * fade)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13))
+      ..drawCircle(
+          head,
+          6,
+          Paint()
+            ..color = Colors.white.withValues(alpha: .95 * fade)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+  }
+
+  static double _part(double t, double from, double to) =>
+      ((t - from) / (to - from)).clamp(0.0, 1.0);
 
   void _number(Canvas canvas, int n, Offset p, double size, Color c) {
     if (size <= 0) return;

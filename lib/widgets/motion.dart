@@ -322,3 +322,77 @@ class _SpinState extends State<Spin> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) =>
       RotationTransition(turns: _run, child: widget.child);
 }
+
+/// Die Seiten der Leiste unten: Beim Wechsel schiebt die neue die alte zur
+/// Seite, von rechts, wenn sie weiter rechts liegt.
+class SlidingTabs extends StatefulWidget {
+  const SlidingTabs({super.key, required this.index, required this.builder});
+  final int index;
+  final Widget Function(int index) builder;
+
+  @override
+  State<SlidingTabs> createState() => _SlidingTabsState();
+}
+
+class _SlidingTabsState extends State<SlidingTabs>
+    with SingleTickerProviderStateMixin {
+  late final _run = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 340), value: 1)
+    ..addStatusListener((s) {
+      if (s.isCompleted && _leaving != null) setState(() => _leaving = null);
+    });
+  late final _t = CurvedAnimation(parent: _run, curve: Curves.easeInOutCubic);
+  int? _leaving;
+
+  @override
+  void didUpdateWidget(SlidingTabs old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    if (motionOff(context)) {
+      _leaving = null;
+      return;
+    }
+    _leaving = old.index;
+    _run.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+
+  double _offset(int i) {
+    final leaving = _leaving;
+    if (leaving == null) return 0;
+    final side = widget.index > leaving ? 1.0 : -1.0;
+    return i == widget.index ? side * (1 - _t.value) : -side * _t.value;
+  }
+
+  Widget _page(int i) => KeyedSubtree(
+        key: ValueKey(i),
+        child: IgnorePointer(
+          ignoring: i != widget.index,
+          child: ExcludeSemantics(
+            excluding: i != widget.index,
+            child: AnimatedBuilder(
+              animation: _t,
+              builder: (context, child) => FractionalTranslation(
+                  translation: Offset(_offset(i), 0), child: child),
+              child: RepaintBoundary(child: widget.builder(i)),
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_leaving != null) _page(_leaving!),
+            _page(widget.index),
+          ],
+        ),
+      );
+}

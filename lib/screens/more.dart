@@ -18,7 +18,7 @@ import '../widgets/motion.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 
-const appVersion = '0.5.0';
+const appVersion = '0.5.1';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});

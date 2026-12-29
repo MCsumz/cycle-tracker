@@ -7,6 +7,7 @@ import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
 import '../widgets/cycle_ring.dart';
+import '../widgets/glow.dart';
 import '../widgets/motion.dart';
 import 'day_sheet.dart';
 import 'sync_screen.dart';
@@ -188,6 +189,15 @@ class _StatusCard extends StatelessWidget {
         : colors.strong(info.color);
     final fg = none ? Theme.of(context).colorScheme.onSurface : Colors.white;
     final text = Theme.of(context).textTheme;
+    return GlowCard(
+      color: none ? Colors.transparent : bg,
+      radius: 24,
+      child: _content(context, l, bg, fg, text),
+    );
+  }
+
+  Widget _content(BuildContext context, AppLocalizations l, Color bg, Color fg,
+      TextTheme text) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration:

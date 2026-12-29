@@ -5,6 +5,7 @@ import '../models.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
+import '../widgets/glow.dart';
 import '../widgets/motion.dart';
 import 'day_sheet.dart';
 import 'sync_screen.dart';
@@ -144,6 +145,19 @@ class MonthGrid extends StatelessWidget {
 
   Widget _cell(BuildContext context, DateTime date) {
     if (date.month != month.month) return const SizedBox.expand();
+    final cell = _dayCell(context, date);
+    if (wave == null || date != store.today) return cell;
+    final info = store.engine.info(date);
+    return GlowPulse(
+      color: info.color == DayColor.none
+          ? Theme.of(context).colorScheme.onSurface
+          : AppColors.of(context).strong(info.color),
+      radius: 12,
+      child: cell,
+    );
+  }
+
+  Widget _dayCell(BuildContext context, DateTime date) {
     return DayCell(
       info: store.engine.info(date),
       log: store.log(date),

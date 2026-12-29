@@ -1,3 +1,4 @@
+import 'package:cycle_tracker/widgets/glow.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,4 +106,83 @@ void main() {
             .value,
         0);
   });
+
+  testWidgets('Seiten schieben sich von der richtigen Seite herein', (t) async {
+    var built = 0;
+    Widget tabs(int i) => host(SlidingTabs(
+        index: i, builder: (i) => _Page(i, onBuild: () => built++)));
+    double x(String s) => t.getTopLeft(find.text(s)).dx;
+
+    await t.pumpWidget(tabs(0));
+    await t.pumpWidget(tabs(2));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(x('Seite 2'), greaterThan(0));
+    expect(x('Seite 0'), lessThan(0));
+    // Nur die neue Seite nimmt Berührungen an.
+    await t.tapAt(const Offset(780, 300));
+    expect(_Page.taps, [2]);
+    await t.pumpAndSettle();
+    expect(x('Seite 2'), 0);
+    expect(find.text('Seite 0'), findsNothing);
+
+    // Zurück kommt sie von links, die alte behält dabei ihren Zustand.
+    final before = built;
+    await t.pumpWidget(tabs(1));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(x('Seite 1'), lessThan(0));
+    expect(x('Seite 2'), greaterThan(0));
+    expect(built - before, 1);
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('ohne Animationen wechselt die Seite sofort', (t) async {
+    Widget tabs(int i) =>
+        host(SlidingTabs(index: i, builder: (i) => _Page(i)), still: true);
+    await t.pumpWidget(tabs(0));
+    await t.pumpWidget(tabs(3));
+    expect(find.text('Seite 0'), findsNothing);
+    expect(t.getTopLeft(find.text('Seite 3')).dx, 0);
+  });
+
+  testWidgets('Leuchten spielt einmal und ist dann fertig', (t) async {
+    await t.pumpWidget(host(const Column(children: [
+      GlowCard(color: Colors.green, radius: 24, child: Text('Karte')),
+      GlowPulse(color: Colors.red, radius: 12, child: Text('Heute')),
+      NavPop(color: Colors.pink, child: Icon(Icons.today)),
+    ])));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(t.hasRunningAnimations, isTrue);
+    await t.pumpAndSettle();
+    expect(t.hasRunningAnimations, isFalse);
+    expect(find.text('Karte'), findsOneWidget);
+    expect(find.text('Heute'), findsOneWidget);
+  });
+}
+
+class _Page extends StatefulWidget {
+  const _Page(this.i, {this.onBuild});
+  final int i;
+
+  /// Beim Anlegen, nicht bei jedem Neuaufbau.
+  final VoidCallback? onBuild;
+  static final taps = <int>[];
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onBuild?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _Page.taps.add(widget.i),
+        child: Align(
+            alignment: Alignment.topLeft, child: Text('Seite ${widget.i}')),
+      );
 }

@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.5.1 - 2026-12-29
+
+- Switching tabs slides the pages sideways, and the selected icon pops with a short glow and a light tick.
+- The ring builds up behind a glowing head with a trail of light, then today's day glows in its color.
+- The status card glows in its color and a band of light runs across it once. Today's day in the calendar glows briefly.
+- The calculation is unchanged.
+
 ## 0.5.0 - 2026-12-29
 
 - Animations: the ring builds up day by day, calendar days pop up in a wave, charts draw themselves, cards slide in. Colors are right from the first moment. Off when the phone's "remove animations" setting is on.
