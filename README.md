@@ -1,14 +1,14 @@
-<img src="assets/icon.png" width="96" align="left" alt="">
+<p align="center"><img src="assets/icon.png" width="96" alt=""></p>
 
-# Cycle Tracker
+<h1 align="center">Cycle Tracker</h1>
 
-A period calendar for Android and iPhone that colors each day red or green.<br>
-Free, no account, no ads, no tracking. In English, German and Hungarian.<br clear="left">
+<p align="center">A period calendar for Android and iPhone that colors each day red or green.<br>
+Free, no account, no ads, no tracking. In English, German and Hungarian.</p>
 
 > [!WARNING]
 > **This is not an effective method of contraception. It is only better than nothing.** The app is a hobby project, not a medical device. No doctor, authority or study has checked it, and a green day can be wrong.
 >
-> | Out of 100 women, pregnant in the first year of typical use | |
+> | Method | Pregnant per 100 women in the first year of typical use |
 > |---|---|
 > | No contraception | about 85 |
 > | **Calendar method comparable to this app** (Standard Days) | **about 13** |
@@ -21,16 +21,22 @@ Free, no account, no ads, no tracking. In English, German and Hungarian.<br clea
 >
 > <sub>Sources: CDC, [no contraception](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr6304a5.htm), [Standard Days Method](https://www.cdc.gov/contraception/hcp/usspr/standard-days-method.html), [pill and IUD](https://www.cdc.gov/contraception/about/index.html).</sub>
 
-<p>
+<p align="center">
 <img src="docs/screens/today-green.png" width="200" alt="Today">
 <img src="docs/screens/calendar.png" width="200" alt="Calendar">
 <img src="docs/screens/cycles.png" width="200" alt="Cycles">
 <img src="docs/screens/day.png" width="200" alt="Log a day">
 </p>
+<p align="center">
+<img src="docs/screens/today-dark.png" width="200" alt="Today in dark mode">
+<img src="docs/screens/colors.png" width="200" alt="App colors">
+<img src="docs/screens/update.png" width="200" alt="Update with what is new">
+<img src="docs/screens/changes.png" width="200" alt="What's new">
+</p>
 
 ## What the colors mean
 
-| | |
+| Color | Meaning |
 |---|---|
 | 🟥 **Red** | You can get pregnant. Only with protection. |
 | 🟩 **Green** | Pregnancy is *unlikely* by the app's rules. **Unlikely, not impossible.** |

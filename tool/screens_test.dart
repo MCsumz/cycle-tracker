@@ -10,6 +10,7 @@ import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/report.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
+import 'package:cycle_tracker/ui.dart' show Accent;
 import 'package:cycle_tracker/update.dart';
 import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
@@ -88,6 +89,25 @@ class _NoUpdates extends UpdateClient {
   Future<Release?> latest() async => null;
 }
 
+/// Eine neue Version mit Text, wie sie im Fenster erscheint.
+class _Found extends UpdateClient {
+  @override
+  Future<Release?> latest() async => Release(
+      '0.9.0',
+      Uri.parse('https://example.com/Cycle-Tracker-0.9.0.apk'),
+      60 << 20,
+      'a' * 64,
+      '**This is not an effective method of contraception.** Use a proven '
+      'one.\n\n'
+          '**New**\n\n'
+          '- **Liquid glass menu:** the page shines through the menu.\n'
+          '- **Colors:** seven app colors, light or dark. Red and green days '
+          'keep their colors.\n\n'
+          '**Changed**\n\n'
+          '- Tapping a page further away slides through all pages in between.\n\n'
+          'The calculation and the home server are unchanged.');
+}
+
 class _Phone extends UpdatePhone {
   @override
   bool get canInstall => true;
@@ -104,6 +124,7 @@ void main() {
       bool dark = false,
       Future<void> Function()? act,
       HomeSync? sync,
+      UpdateClient? updates,
       bool settle = true}) async {
     t.view.physicalSize = const Size(390 * 2, 844 * 2);
     t.view.devicePixelRatio = 2;
@@ -117,7 +138,8 @@ void main() {
         sync: sync ?? HomeSync(s),
         reminders: Reminders(s),
         lock: AppLock(s.prefs),
-        updater: Updater(s.prefs, client: _NoUpdates(), phone: _Phone())));
+        updater: Updater(s.prefs,
+            client: updates ?? _NoUpdates(), phone: _Phone())));
     await t.pumpAndSettle();
     if (tab != null) {
       await t.tap(find.text(tab));
@@ -154,6 +176,37 @@ void main() {
           shot(t, await demo(18, temps: true), 'cycles', tab: 'Cycles'));
   testWidgets(
       'more', (t) async => shot(t, await demo(12), 'more', tab: 'More'));
+  testWidgets('update', (t) async {
+    final s = await demo(18, temps: true);
+    await shot(t, s, 'update', updates: _Found());
+  });
+  testWidgets('changes', (t) async {
+    final s = await demo(12);
+    await shot(t, s, 'changes', tab: 'More', dark: true, act: () async {
+      await t.scrollUntilVisible(find.text("What's new"), 300,
+          scrollable: find.byType(Scrollable).first);
+      await Scrollable.ensureVisible(t.element(find.text("What's new")),
+          alignment: .5);
+      await t.pumpAndSettle();
+      await t.runAsync(() async {
+        await t.tap(find.text("What's new"));
+        await t.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await t.pumpAndSettle();
+    });
+  });
+  testWidgets('colors', (t) async {
+    final s = await demo(18, temps: true);
+    await s.setAccent(Accent.violet);
+    await shot(t, s, 'colors', tab: 'More', act: () async {
+      await t.scrollUntilVisible(find.byTooltip('Violet'), 300,
+          scrollable: find.byType(Scrollable).first);
+      await Scrollable.ensureVisible(t.element(find.byTooltip('Violet')),
+          alignment: .45);
+      await t.pumpAndSettle();
+    });
+  });
   testWidgets('start', (t) async {
     final s = await demo(12, accepted: false);
     await shot(t, s, 'start');
