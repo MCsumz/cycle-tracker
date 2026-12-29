@@ -1381,4 +1381,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get share => 'Teilen';
+
+  @override
+  String get look => 'Darstellung';
+
+  @override
+  String get lookLight => 'Hell';
+
+  @override
+  String get lookDark => 'Dunkel';
+
+  @override
+  String get accent => 'Farbe';
+
+  @override
+  String get accentSub => 'Rote und grüne Tage behalten immer ihre Farben.';
+
+  @override
+  String accentName(String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      name,
+      {
+        'rose': 'Rosenrot',
+        'plum': 'Pflaume',
+        'violet': 'Violett',
+        'blue': 'Blau',
+        'ocean': 'Ozean',
+        'copper': 'Kupfer',
+        'other': 'Graphit',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String developedBy(String name) {
+    return 'Entwickelt von $name';
+  }
+
+  @override
+  String get reportProblem => 'Problem melden';
+
+  @override
+  String get reportHint =>
+      'Meldungen sind auf GitHub öffentlich, also bitte keine persönlichen Daten oder Einträge hineinschreiben.';
+
+  @override
+  String get donate => 'App unterstützen';
 }

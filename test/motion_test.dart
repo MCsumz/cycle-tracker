@@ -138,6 +138,95 @@ void main() {
     await t.pumpAndSettle();
   });
 
+  testWidgets('Seiten und Leiste bewegen sich zusammen', (t) async {
+    final picked = <int>[];
+    await t.pumpWidget(_Both.host(picked));
+    double x(int i) => t
+        .getTopLeft(find.descendant(
+            of: find.byType(SlidingTabs), matching: find.text('Seite $i')))
+        .dx;
+    bool shown(int i) => t.any(find.descendant(
+        of: find.byType(SlidingTabs), matching: find.text('Seite $i')));
+    Offset tab(int i) => t.getCenter(find.descendant(
+        of: find.byType(GlassBar), matching: find.text('Tab $i')));
+    TabDrag drag() => t.state<_BothState>(find.byType(_Both)).drag;
+
+    // Linse ziehen: Die Seiten laufen schon vor dem Loslassen mit.
+    var g = await t.startGesture(tab(0));
+    final step = (tab(1).dx - tab(0).dx) / 10;
+    for (var i = 0; i < 8; i++) {
+      await g.moveBy(Offset(step, 0));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(picked, isEmpty);
+    expect(x(0), lessThan(0));
+    expect(x(1), greaterThan(0));
+    expect(x(1) - x(0), moreOrLessEquals(800));
+    // Bis zur dritten und zurück, die erste ist noch dieselbe.
+    for (var i = 0; i < 40; i++) {
+      await g.moveBy(Offset(i < 20 ? step : -step, 0));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(drag().at, isNull);
+    final now = picked.isEmpty ? 0 : picked.last;
+    expect(x(now), 0);
+    expect([for (var i = 0; i < 4; i++) i].where(shown), [now]);
+
+    // Seite ziehen: genau am Finger, die Linse geht mit.
+    await t.tapAt(tab(1));
+    await t.pumpAndSettle();
+    picked.clear();
+    g = await t.startGesture(const Offset(600, 200));
+    await g.moveBy(const Offset(-30, 0));
+    await g.moveBy(const Offset(-200, 0));
+    await t.pump();
+    final before = x(1);
+    expect(before, lessThan(-150));
+    await g.moveBy(const Offset(-100, 0));
+    await t.pump();
+    expect(x(1), moreOrLessEquals(before - 100));
+    // Weiter als eine Seite geht es mit einem Wisch nicht.
+    await g.moveBy(const Offset(-1500, 0));
+    await t.pump();
+    expect(x(2), 0);
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(picked, [2]);
+    expect(x(2), 0);
+
+    // Nur ein Stück: zurück. Ein schneller Wisch reicht aber.
+    g = await t.startGesture(const Offset(300, 200));
+    await g.moveBy(const Offset(30, 0));
+    await g.moveBy(const Offset(100, 0));
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(picked, [2]);
+    expect(x(2), 0);
+    await t.flingFrom(const Offset(300, 200), const Offset(120, 0), 1000);
+    await t.pumpAndSettle();
+    expect(picked, [2, 1]);
+    expect(x(1), 0);
+
+    // Am Rand bleibt sie stehen.
+    await t.tapAt(tab(3));
+    await t.pumpAndSettle();
+    await t.flingFrom(const Offset(600, 200), const Offset(-300, 0), 1000);
+    await t.pumpAndSettle();
+    expect(picked.last, 3);
+    expect(x(3), 0);
+
+    // Mit Schwung über mehrere Seiten.
+    await t.flingFrom(tab(3), Offset(tab(0).dx - tab(3).dx, 0), 3000);
+    await t.pumpAndSettle();
+    expect(picked.last, 0);
+    expect(x(0), 0);
+  });
+
   testWidgets('ohne Animationen wechselt die Seite sofort', (t) async {
     Widget tabs(int i) =>
         host(SlidingTabs(index: i, builder: (i) => _Page(i)), still: true);
@@ -413,6 +502,50 @@ class _PageState extends State<_Page> {
         onTap: () => _Page.taps.add(widget.i),
         child: Align(
             alignment: Alignment.topLeft, child: Text('Seite ${widget.i}')),
+      );
+}
+
+/// Seiten und Leiste wie in der App.
+class _Both extends StatefulWidget {
+  const _Both(this.picked);
+  final List<int> picked;
+
+  static Widget host(List<int> picked) => MaterialApp(home: _Both(picked));
+
+  @override
+  State<_Both> createState() => _BothState();
+}
+
+class _BothState extends State<_Both> {
+  final drag = TabDrag(4);
+  var index = 0;
+
+  void _select(int i) {
+    widget.picked.add(i);
+    setState(() => index = i);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SlidingTabs(
+            index: index,
+            drag: drag,
+            onSelected: _select,
+            builder: (i) => _Page(i)),
+        bottomNavigationBar: GlassBar(
+          index: index,
+          drag: drag,
+          onSelected: _select,
+          tabs: [
+            for (var i = 0; i < 4; i++)
+              (
+                icon: Icons.circle_outlined,
+                selected: Icons.circle,
+                label: 'Tab $i',
+                badge: null
+              ),
+          ],
+        ),
       );
 }
 

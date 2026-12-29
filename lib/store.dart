@@ -1,9 +1,10 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'doc.dart';
 import 'engine.dart';
 import 'models.dart';
+import 'ui.dart' show Accent;
 
 /// Hält alle Daten, speichert sie lokal auf dem Gerät und rechnet neu.
 class Store extends ChangeNotifier {
@@ -15,6 +16,8 @@ class Store extends ChangeNotifier {
   static const _brokenKey = 'data_broken';
   static const _acceptedKey = 'accepted';
   static const _languageKey = 'language';
+  static const _accentKey = 'accent';
+  static const _themeKey = 'theme';
   static const _emergencyKey = 'emergency_read';
 
   static Future<Store> load({DateTime? today, int Function()? now}) async {
@@ -90,6 +93,24 @@ class Store extends ChangeNotifier {
     code == null
         ? await prefs.remove(_languageKey)
         : await prefs.setString(_languageKey, code);
+    notifyListeners();
+  }
+
+  /// Aussehen, gilt nur für dieses Handy.
+  Accent get accent =>
+      Accent.values.asNameMap()[prefs.getString(_accentKey)] ?? Accent.rose;
+
+  Future<void> setAccent(Accent a) async {
+    await prefs.setString(_accentKey, a.name);
+    notifyListeners();
+  }
+
+  ThemeMode get themeMode =>
+      ThemeMode.values.asNameMap()[prefs.getString(_themeKey)] ??
+      ThemeMode.system;
+
+  Future<void> setThemeMode(ThemeMode m) async {
+    await prefs.setString(_themeKey, m.name);
     notifyListeners();
   }
 

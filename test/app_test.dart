@@ -689,6 +689,73 @@ void main() {
     expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
   });
 
+  testWidgets('Farbe und hell oder dunkel', (t) async {
+    final s = await open(t);
+    ThemeData theme() => Theme.of(t.element(find.byType(GlassBar)));
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.byTooltip('Blau'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(t.element(find.byTooltip('Blau')),
+        alignment: .5);
+    await t.pumpAndSettle();
+    final green = AppColors.of(t.element(find.byType(GlassBar))).green;
+    await t.tap(find.byTooltip('Blau'));
+    await t.pumpAndSettle();
+    expect(s.accent, Accent.blue);
+    expect(theme().colorScheme.primary, Accent.blue.color);
+    expect(AppColors.of(t.element(find.byType(GlassBar))).green, green);
+    await s.setThemeMode(ThemeMode.dark);
+    await t.pumpAndSettle();
+    expect(theme().brightness, Brightness.dark);
+    // Nur für dieses Handy, nicht im Abgleich.
+    expect(s.doc.encode(), isNot(contains('blue')));
+    // Beschriftungen bleiben in jeder Farbe lesbar.
+    for (final a in Accent.values) {
+      for (final b in Brightness.values) {
+        final c = buildTheme(b, a);
+        for (final (x, y) in [
+          (c.colorScheme.primary, c.scaffoldBackgroundColor),
+          (c.colorScheme.primary, c.colorScheme.onPrimary),
+          (Accent.values[a.index].color, Colors.white),
+        ]) {
+          final l = [x.computeLuminance(), y.computeLuminance()]..sort();
+          expect((l[1] + .05) / (l[0] + .05), greaterThan(4.5),
+              reason: '$a $b');
+        }
+      }
+    }
+  });
+
+  testWidgets('Problem melden und spenden', (t) async {
+    await open(t);
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Problem melden'), 400,
+        scrollable: find.byType(Scrollable).first);
+    await t.drag(find.byType(ListView).first, const Offset(0, -600));
+    await t.pumpAndSettle();
+    expect(find.text('Entwickelt von Marcell Marko'), findsOneWidget);
+    await t.tap(find.text('Problem melden'));
+    await t.pumpAndSettle();
+    expect(phone.opened.single.path, '/MCsumz/cycle-tracker/issues/new');
+    expect(phone.opened.single.queryParameters['body'], contains(appVersion));
+    // Ohne Seite dafür kein Knopf.
+    expect(find.text('App unterstützen'),
+        donateUrl.isEmpty ? findsNothing : findsOneWidget);
+    await t.pumpWidget(MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+            body:
+                AboutFooter(phone: phone, donate: 'https://example.com/me'))));
+    await t.pumpAndSettle();
+    await t.tap(find.text('App unterstützen'));
+    await t.pumpAndSettle();
+    expect('${phone.opened.last}', 'https://example.com/me');
+  });
+
   testWidgets('Sprache wechseln', (t) async {
     final s = await open(t);
     await s.setLanguage('en');

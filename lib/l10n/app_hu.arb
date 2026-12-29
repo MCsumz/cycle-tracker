@@ -365,5 +365,15 @@
   "logEmpty": "Még nincs itt semmi.",
   "copy": "Másolás",
   "copied": "Kimásolva",
-  "share": "Megosztás"
+  "share": "Megosztás",
+  "look": "Megjelenés",
+  "lookLight": "Világos",
+  "lookDark": "Sötét",
+  "accent": "Szín",
+  "accentSub": "A piros és zöld napok színe mindig ugyanaz marad.",
+  "accentName": "{name, select, rose{Rózsa} plum{Szilva} violet{Ibolya} blue{Kék} ocean{Óceán} copper{Réz} other{Grafit}}",
+  "developedBy": "Fejlesztette: {name}",
+  "reportProblem": "Hiba bejelentése",
+  "reportHint": "A bejelentések nyilvánosak a GitHubon, ezért kérjük, ne írj bele személyes adatot vagy bejegyzést.",
+  "donate": "Az app támogatása"
 }

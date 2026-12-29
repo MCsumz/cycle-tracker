@@ -365,5 +365,15 @@
   "logEmpty": "Noch nichts da.",
   "copy": "Kopieren",
   "copied": "Kopiert",
-  "share": "Teilen"
+  "share": "Teilen",
+  "look": "Darstellung",
+  "lookLight": "Hell",
+  "lookDark": "Dunkel",
+  "accent": "Farbe",
+  "accentSub": "Rote und grüne Tage behalten immer ihre Farben.",
+  "accentName": "{name, select, rose{Rosenrot} plum{Pflaume} violet{Violett} blue{Blau} ocean{Ozean} copper{Kupfer} other{Graphit}}",
+  "developedBy": "Entwickelt von {name}",
+  "reportProblem": "Problem melden",
+  "reportHint": "Meldungen sind auf GitHub öffentlich, also bitte keine persönlichen Daten oder Einträge hineinschreiben.",
+  "donate": "App unterstützen"
 }

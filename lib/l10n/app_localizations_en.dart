@@ -1375,4 +1375,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get share => 'Share';
+
+  @override
+  String get look => 'Appearance';
+
+  @override
+  String get lookLight => 'Light';
+
+  @override
+  String get lookDark => 'Dark';
+
+  @override
+  String get accent => 'Color';
+
+  @override
+  String get accentSub => 'Red and green days always keep their colors.';
+
+  @override
+  String accentName(String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      name,
+      {
+        'rose': 'Rose',
+        'plum': 'Plum',
+        'violet': 'Violet',
+        'blue': 'Blue',
+        'ocean': 'Ocean',
+        'copper': 'Copper',
+        'other': 'Graphite',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String developedBy(String name) {
+    return 'Developed by $name';
+  }
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String get reportHint =>
+      'Reports are public on GitHub, so please don\'t include any personal data or cycle entries.';
+
+  @override
+  String get donate => 'Support the app';
 }

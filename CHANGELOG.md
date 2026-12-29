@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.7.0 - 2026-12-29
+
+- Pages follow the finger: sliding the lens in the menu moves the pages along in real time, and swiping a page sideways moves the lens. In the calendar, swiping the days still changes the month.
+- *More > This phone only*: seven app colors and a light, dark or system appearance. Red and green days keep their colors.
+- *More*, at the bottom: who develops the app and a link to report a problem on GitHub.
+- The calculation is unchanged.
+
 ## 0.6.2 - 2026-12-29
 
 - Updater: a started update now finishes on its own. It keeps going when you leave the page or close the window, continues where it stopped after switching apps, losing the connection or closing the app, and opens the installer as soon as the app is open and unlocked again.

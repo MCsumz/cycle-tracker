@@ -1349,4 +1349,51 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get share => 'Megosztás';
+
+  @override
+  String get look => 'Megjelenés';
+
+  @override
+  String get lookLight => 'Világos';
+
+  @override
+  String get lookDark => 'Sötét';
+
+  @override
+  String get accent => 'Szín';
+
+  @override
+  String get accentSub => 'A piros és zöld napok színe mindig ugyanaz marad.';
+
+  @override
+  String accentName(String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      name,
+      {
+        'rose': 'Rózsa',
+        'plum': 'Szilva',
+        'violet': 'Ibolya',
+        'blue': 'Kék',
+        'ocean': 'Óceán',
+        'copper': 'Réz',
+        'other': 'Grafit',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String developedBy(String name) {
+    return 'Fejlesztette: $name';
+  }
+
+  @override
+  String get reportProblem => 'Hiba bejelentése';
+
+  @override
+  String get reportHint =>
+      'A bejelentések nyilvánosak a GitHubon, ezért kérjük, ne írj bele személyes adatot vagy bejegyzést.';
+
+  @override
+  String get donate => 'Az app támogatása';
 }

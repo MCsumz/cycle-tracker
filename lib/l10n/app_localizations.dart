@@ -2295,6 +2295,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share'**
   String get share;
+
+  /// No description provided for @look.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get look;
+
+  /// No description provided for @lookLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lookLight;
+
+  /// No description provided for @lookDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get lookDark;
+
+  /// No description provided for @accent.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get accent;
+
+  /// No description provided for @accentSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Red and green days always keep their colors.'**
+  String get accentSub;
+
+  /// No description provided for @accentName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name, select, rose{Rose} plum{Plum} violet{Violet} blue{Blue} ocean{Ocean} copper{Copper} other{Graphite}}'**
+  String accentName(String name);
+
+  /// No description provided for @developedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by {name}'**
+  String developedBy(String name);
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get reportProblem;
+
+  /// No description provided for @reportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports are public on GitHub, so please don\'t include any personal data or cycle entries.'**
+  String get reportHint;
+
+  /// No description provided for @donate.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the app'**
+  String get donate;
 }
 
 class _AppLocalizationsDelegate

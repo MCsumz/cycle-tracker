@@ -23,7 +23,11 @@ class GlassBar extends StatefulWidget {
       {super.key,
       required this.tabs,
       required this.index,
-      required this.onSelected});
+      required this.onSelected,
+      this.drag});
+
+  /// Damit sich die Seiten mit der Linse bewegen und umgekehrt.
+  final TabDrag? drag;
   final List<GlassTab> tabs;
   final int index;
   final ValueChanged<int> onSelected;
@@ -54,11 +58,29 @@ class _GlassBarState extends State<GlassBar>
   void initState() {
     super.initState();
     _ticker = createTicker(_tick);
+    widget.drag?.addListener(_onDrag);
+    _lens.addListener(() {
+      if (_lens.held) widget.drag?.move(_lens.center);
+    });
+  }
+
+  /// Der Finger verschiebt die Seite, die Linse geht mit.
+  void _onDrag() {
+    if (_lens.held) return;
+    final drag = widget.drag!;
+    _lens
+      ..follows = drag.at != null
+      ..target = drag.at ?? drag.to.toDouble();
+    _move();
   }
 
   @override
   void didUpdateWidget(GlassBar old) {
     super.didUpdateWidget(old);
+    if (old.drag != widget.drag) {
+      old.drag?.removeListener(_onDrag);
+      widget.drag?.addListener(_onDrag);
+    }
     if (old.index != widget.index && !_lens.held) {
       _lens.target = widget.index.toDouble();
       _move();
@@ -67,6 +89,7 @@ class _GlassBarState extends State<GlassBar>
 
   @override
   void dispose() {
+    widget.drag?.removeListener(_onDrag);
     _ticker.dispose();
     _lens.dispose();
     super.dispose();
@@ -120,6 +143,7 @@ class _GlassBarState extends State<GlassBar>
     _lens.held = false;
     final to = (_lens.target + velocity / _width * .08).round().clamp(0, _end);
     _lens.target = to.toDouble();
+    widget.drag?.release(to);
     _press(false);
     _select(to);
   }
@@ -128,6 +152,7 @@ class _GlassBarState extends State<GlassBar>
     _lens
       ..held = false
       ..target = widget.index.toDouble();
+    widget.drag?.release(widget.index);
     _press(false);
   }
 
@@ -198,19 +223,22 @@ class _GlassBarState extends State<GlassBar>
     ]);
   }
 
-  BoxDecoration _tint(bool dark, double inDark, double inLight) =>
+  BoxDecoration _tint(Color accent, bool dark, double inDark, double inLight) =>
       BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: dark
               ? [
-                  const Color(0xFF453A3E).withValues(alpha: inDark),
-                  const Color(0xFF292124).withValues(alpha: inDark),
+                  Color.lerp(const Color(0xFF403C3E), accent, .05)!
+                      .withValues(alpha: inDark),
+                  Color.lerp(const Color(0xFF252223), accent, .03)!
+                      .withValues(alpha: inDark),
                 ]
               : [
                   Colors.white.withValues(alpha: inLight),
-                  const Color(0xFFFFEFF2).withValues(alpha: inLight),
+                  Color.lerp(Colors.white, accent, .07)!
+                      .withValues(alpha: inLight),
                 ],
         ),
       );
@@ -241,12 +269,14 @@ class _GlassBarState extends State<GlassBar>
             borderRadius: radius,
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: DecoratedBox(decoration: _tint(dark, .62, .7)),
+              child: DecoratedBox(
+                  decoration: _tint(scheme.primary, dark, .62, .7)),
             ),
           )
         else
           DecoratedBox(
-              decoration: _tint(dark, 1, 1).copyWith(borderRadius: radius)),
+              decoration: _tint(scheme.primary, dark, 1, 1)
+                  .copyWith(borderRadius: radius)),
         CustomPaint(painter: _RimPainter(dark)),
         // Unter der Linse steht nichts, dort zeigt sie es selbst.
         ClipPath(
@@ -358,6 +388,9 @@ class _Lens extends ChangeNotifier {
   bool held = false;
   bool pressed = false;
 
+  /// Hängt an einer Seite unter dem Finger, daher straffer.
+  bool follows = false;
+
   double get center => (left + right - 1) / 2;
 
   void jump() {
@@ -373,8 +406,9 @@ class _Lens extends ChangeNotifier {
     final h = dt / steps;
     for (var i = 0; i < steps; i++) {
       final toRight = target >= center;
-      final lead = held ? 900.0 : 300.0;
-      final trail = held ? 520.0 : 150.0;
+      final tight = held || follows;
+      final lead = tight ? 900.0 : 300.0;
+      final trail = tight ? 520.0 : 150.0;
       double pull(double x, double v, double to, double k, double damping) =>
           k * (to - x) - 2 * damping * sqrt(k) * v;
       _vLeft += h * pull(left, _vLeft, target, toRight ? trail : lead, .92);

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
@@ -18,8 +19,8 @@ import '../ui.dart';
 import '../update.dart';
 import '../version.dart';
 import '../widgets/motion.dart';
-import 'qr_screens.dart';
 import 'log_screen.dart';
+import 'qr_screens.dart';
 import 'sync_screen.dart';
 import 'update_view.dart';
 
@@ -218,6 +219,159 @@ class LanguagePicker extends StatelessWidget {
       );
 }
 
+/// Hell oder dunkel und die Farbe der App.
+class LookPicker extends StatelessWidget {
+  const LookPicker({super.key, required this.store});
+  final Store store;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.brightness_6_outlined),
+            const SizedBox(width: 14),
+            Expanded(child: Text(l.look)),
+            DropdownButton<ThemeMode>(
+              value: store.themeMode,
+              underline: const SizedBox.shrink(),
+              onChanged: (m) => store.setThemeMode(m!),
+              items: [
+                DropdownMenuItem(
+                    value: ThemeMode.system, child: Text(l.languageSystem)),
+                DropdownMenuItem(
+                    value: ThemeMode.light, child: Text(l.lookLight)),
+                DropdownMenuItem(
+                    value: ThemeMode.dark, child: Text(l.lookDark)),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            const Icon(Icons.palette_outlined),
+            const SizedBox(width: 14),
+            Expanded(child: Text(l.accent)),
+          ],
+        ),
+        Row(
+          children: [
+            for (final a in Accent.values)
+              Expanded(
+                child: _Swatch(
+                  accent: a,
+                  selected: a == store.accent,
+                  onTap: () => store.setAccent(a),
+                ),
+              ),
+          ],
+        ),
+        Text(l.accentSub, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch(
+      {required this.accent, required this.selected, required this.onTap});
+  final Accent accent;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: IconButton(
+          tooltip: context.l.accentName(accent.name),
+          padding: EdgeInsets.zero,
+          onPressed: onTap,
+          icon: AnimatedContainer(
+            duration: Duration(milliseconds: motionOff(context) ? 0 : 220),
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: accent.color,
+              shape: BoxShape.circle,
+              border: Border.all(
+                  width: selected ? 3 : 0,
+                  color: selected
+                      ? Theme.of(context).colorScheme.onSurface
+                      : accent.color),
+            ),
+            child: selected
+                ? const Icon(Icons.check, size: 18, color: Colors.white)
+                : null,
+          ),
+        ),
+      );
+}
+
+/// Seite für freiwillige Spenden. Solange hier nichts steht, zeigt die App
+/// keinen Knopf dafür.
+const donateUrl = '';
+
+/// Ganz unten: Version, wer die App macht, Probleme melden, Spenden.
+class AboutFooter extends StatelessWidget {
+  const AboutFooter({super.key, required this.phone, this.donate = donateUrl});
+  final UpdatePhone phone;
+  final String donate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Column(
+      children: [
+        Text('Cycle Tracker $appVersion', style: small),
+        const SizedBox(height: 4),
+        Text(l.developedBy('Marcell Marko'), style: small),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: () => _open(
+                  context,
+                  Uri.https('github.com', '/MCsumz/cycle-tracker/issues/new', {
+                    'body': '${l.reportHint}\n\n\n\n'
+                        'Cycle Tracker $appVersion, '
+                        '${Platform.isIOS ? 'iPhone' : 'Android'}',
+                  })),
+              icon: const Icon(Icons.bug_report_outlined, size: 18),
+              label: Text(l.reportProblem),
+            ),
+            if (donate.isNotEmpty)
+              TextButton.icon(
+                onPressed: () => _open(context, Uri.parse(donate)),
+                icon: const Icon(Icons.favorite_border, size: 18),
+                label: Text(l.donate),
+              ),
+          ],
+        ),
+        Text(l.reportHint, textAlign: TextAlign.center, style: small),
+      ],
+    );
+  }
+
+  Future<void> _open(BuildContext context, Uri uri) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await phone.open(uri);
+    } catch (e) {
+      appLog.error('open link', e);
+      messenger
+          .showSnackBar(SnackBar(content: Text('${uri.replace(query: '')}')));
+    }
+  }
+}
+
 /// Einstellungen, die nur für dieses Handy gelten.
 class PhoneSettings extends StatelessWidget {
   const PhoneSettings(
@@ -293,6 +447,7 @@ class PhoneSettings extends StatelessWidget {
                   ),
                 const Divider(),
                 LanguagePicker(store: store),
+                LookPicker(store: store),
               ],
             ),
           );
@@ -465,9 +620,7 @@ class MoreScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Cycle Tracker $appVersion',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall),
+        AboutFooter(phone: updater.phone),
       ]),
     );
   }

@@ -68,8 +68,9 @@ class CycleTrackerApp extends StatelessWidget {
         builder: (context, _) => MaterialApp(
           title: 'Cycle Tracker',
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(Brightness.light),
-          darkTheme: buildTheme(Brightness.dark),
+          theme: buildTheme(Brightness.light, store.accent),
+          darkTheme: buildTheme(Brightness.dark, store.accent),
+          themeMode: store.themeMode,
           locale: store.language == null ? null : Locale(store.language!),
           // Die Länder bestimmen Datumsformat und Wochenbeginn. Englisch
           // steht vorne und gilt damit für alle anderen Handy-Sprachen.
@@ -116,6 +117,12 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
   int _tab = 0;
+  final _drag = TabDrag(4);
+
+  void _select(int i) {
+    frames.page = const ['today', 'calendar', 'cycles', 'more'][i];
+    setState(() => _tab = i);
+  }
 
   // Bleibt die App über Mitternacht offen, muss die Farbe mitwechseln.
   late final Timer _clock;
@@ -177,6 +184,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _clock.cancel();
+    _drag.dispose();
     widget.lock.removeListener(_onLock);
     WidgetsBinding.instance.removeObserver(this);
     widget.sync.setForeground(false);
@@ -206,31 +214,38 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       // Der Inhalt läuft unter der Leiste durch.
       extendBody: true,
       appBar: AppBar(
-        title: AnimatedSwitcher(
-          duration: Duration(milliseconds: motionOff(context) ? 0 : 360),
-          // Erst geht der alte Titel, dann kommt der neue.
-          switchInCurve: const Interval(.45, 1),
-          switchOutCurve: const Interval(.45, 1),
-          transitionBuilder: (child, t) => FadeTransition(
-            opacity: t,
-            child: SlideTransition(
-              position: Tween(begin: const Offset(0, .4), end: Offset.zero)
-                  .animate(
-                      CurvedAnimation(parent: t, curve: Curves.easeOutCubic)),
-              child: child,
-            ),
-          ),
-          layoutBuilder: (current, previous) => Stack(
-              alignment: AlignmentDirectional.centerStart,
-              children: [...previous, if (current != null) current]),
-          child: Text(
-              key: ValueKey(_tab),
-              [
-                'Cycle Tracker',
-                l.tabCalendar,
-                l.tabCycles,
-                l.tabMore,
-              ][_tab]),
+        // Wechselt schon beim Ziehen, sobald mehr von der neuen zu sehen ist.
+        title: ListenableBuilder(
+          listenable: _drag,
+          builder: (context, _) {
+            final tab = _drag.at?.round() ?? _tab;
+            return AnimatedSwitcher(
+              duration: Duration(milliseconds: motionOff(context) ? 0 : 360),
+              // Erst geht der alte Titel, dann kommt der neue.
+              switchInCurve: const Interval(.45, 1),
+              switchOutCurve: const Interval(.45, 1),
+              transitionBuilder: (child, t) => FadeTransition(
+                opacity: t,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, .4), end: Offset.zero)
+                      .animate(CurvedAnimation(
+                          parent: t, curve: Curves.easeOutCubic)),
+                  child: child,
+                ),
+              ),
+              layoutBuilder: (current, previous) => Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [...previous, if (current != null) current]),
+              child: Text(
+                  key: ValueKey(tab),
+                  [
+                    'Cycle Tracker',
+                    l.tabCalendar,
+                    l.tabCycles,
+                    l.tabMore,
+                  ][tab]),
+            );
+          },
         ),
       ),
       body: SafeArea(
@@ -238,6 +253,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         bottom: false,
         child: SlidingTabs(
           index: _tab,
+          drag: _drag,
+          onSelected: _select,
           builder: (tab) => switch (tab) {
             0 => HomeScreen(store: store, sync: sync),
             1 => CalendarScreen(store: store, sync: sync),
@@ -255,11 +272,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           listenable: widget.updater,
           builder: (context, _) => GlassBar(
                 index: _tab,
-                onSelected: (i) {
-                  frames.page =
-                      const ['today', 'calendar', 'cycles', 'more'][i];
-                  setState(() => _tab = i);
-                },
+                drag: _drag,
+                onSelected: _select,
                 tabs: [
                   (
                     icon: Icons.today_outlined,

@@ -14,7 +14,20 @@ import 'models.dart';
 
 export 'l10n/app_localizations.dart';
 
-const rose = Color(0xFFD92B5E);
+/// Farbe der App, für jedes Handy eigens wählbar. Kein Grün: Rot und Grün
+/// sagen etwas über die Tage, die bleiben in jeder Farbe gleich.
+enum Accent {
+  rose(Color(0xFFD92B5E)),
+  plum(Color(0xFF9C3587)),
+  violet(Color(0xFF6A4BC4)),
+  blue(Color(0xFF2F62C9)),
+  ocean(Color(0xFF00758F)),
+  copper(Color(0xFFA85A1C)),
+  graphite(Color(0xFF5B6068));
+
+  const Accent(this.color);
+  final Color color;
+}
 
 class AppColors {
   const AppColors(this.dark);
@@ -47,11 +60,23 @@ class AppColors {
       };
 }
 
-ThemeData buildTheme(Brightness b) {
+final _themes = <(Brightness, Accent), ThemeData>{};
+
+ThemeData buildTheme(Brightness b, [Accent accent = Accent.rose]) =>
+    _themes[(b, accent)] ??= _build(b, accent);
+
+ThemeData _build(Brightness b, Accent accent) {
   final scheme = ColorScheme.fromSeed(
-      seedColor: rose,
+      seedColor: accent.color,
       brightness: b,
-      primary: b == Brightness.light ? const Color(0xFFBF2354) : null);
+      dynamicSchemeVariant: accent == Accent.graphite
+          ? DynamicSchemeVariant.neutral
+          : DynamicSchemeVariant.tonalSpot,
+      primary: b == Brightness.dark
+          ? null
+          : accent == Accent.rose
+              ? const Color(0xFFBF2354)
+              : accent.color);
   return ThemeData(
     colorScheme: scheme,
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
@@ -59,8 +84,11 @@ ThemeData buildTheme(Brightness b) {
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    scaffoldBackgroundColor:
-        b == Brightness.light ? const Color(0xFFFFF8F9) : null,
+    scaffoldBackgroundColor: b == Brightness.light
+        ? accent == Accent.rose
+            ? const Color(0xFFFFF8F9)
+            : Color.lerp(Colors.white, accent.color, .04)
+        : null,
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,

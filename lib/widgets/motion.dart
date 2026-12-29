@@ -316,12 +316,47 @@ class _SpinState extends State<Spin> with SingleTickerProviderStateMixin {
       RotationTransition(turns: _run, child: widget.child);
 }
 
+/// Verbindet Seiten und Leiste, solange der Finger eine davon verschiebt: Die
+/// andere bewegt sich mit.
+class TabDrag extends ChangeNotifier {
+  TabDrag(this.count);
+  final int count;
+
+  /// Wo der Finger gerade ist, in Seiten. null = kein Finger.
+  double? get at => _at;
+  double? _at;
+
+  /// Dorthin geht es nach dem Loslassen.
+  int get to => _to;
+  int _to = 0;
+
+  void move(double at) {
+    _at = at.clamp(0.0, count - 1.0);
+    notifyListeners();
+  }
+
+  void release(int to) {
+    if (_at == null) return;
+    _at = null;
+    _to = to;
+    notifyListeners();
+  }
+}
+
 /// Die Seiten der Leiste unten: Beim Wechsel schiebt die neue die alte zur
-/// Seite, von rechts, wenn sie weiter rechts liegt.
+/// Seite, von rechts, wenn sie weiter rechts liegt. Mit [drag] folgen sie dem
+/// Finger, auf der Seite selbst oder auf der Leiste.
 class SlidingTabs extends StatefulWidget {
-  const SlidingTabs({super.key, required this.index, required this.builder});
+  const SlidingTabs(
+      {super.key,
+      required this.index,
+      required this.builder,
+      this.drag,
+      this.onSelected});
   final int index;
   final Widget Function(int index) builder;
+  final TabDrag? drag;
+  final ValueChanged<int>? onSelected;
 
   @override
   State<SlidingTabs> createState() => _SlidingTabsState();
@@ -329,65 +364,182 @@ class SlidingTabs extends StatefulWidget {
 
 class _SlidingTabsState extends State<SlidingTabs>
     with SingleTickerProviderStateMixin {
-  late final _run = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 340), value: 1)
-    ..addStatusListener((s) {
-      if (s.isCompleted && _leaving != null) setState(() => _leaving = null);
-    });
-  late final _t = CurvedAnimation(parent: _run, curve: Curves.easeInOutCubic);
-  int? _leaving;
+  /// Zu sehen sind [_left] und [_right], 0 zeigt ganz die linke, 1 ganz die
+  /// rechte. In Ruhe sind beide dieselbe Seite.
+  late final _part = AnimationController(vsync: this);
+  late int _left = widget.index;
+  late int _right = widget.index;
+  late int _target = widget.index;
+
+  /// Beim Ziehen über mehrere Seiten bleiben alle bis zum Ende bestehen, sonst
+  /// finge eine Seite beim Zurückziehen von vorne an.
+  late final _kept = <int>{widget.index};
+
+  /// Wo der Finger auf der Seite angefangen hat.
+  int _from = 0;
+
+  double get _at => _left + (_right - _left) * _part.value;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.drag?.addListener(_onDrag);
+  }
 
   @override
   void didUpdateWidget(SlidingTabs old) {
     super.didUpdateWidget(old);
-    if (old.index == widget.index) return;
-    if (motionOff(context)) {
-      _leaving = null;
-      return;
+    if (old.drag != widget.drag) {
+      old.drag?.removeListener(_onDrag);
+      widget.drag?.addListener(_onDrag);
     }
-    _leaving = old.index;
-    _run.forward(from: 0);
+    if (widget.index == _target || widget.drag?.at != null) return;
+    // Direkt hin, ohne die Seiten dazwischen.
+    final from = _part.value < .5 ? _left : _right;
+    _target = widget.index;
+    if (_target != _left && _target != _right) {
+      _left = min(from, _target);
+      _right = max(from, _target);
+      _kept.addAll([_left, _right]);
+      _part.value = from == _left ? 0 : 1;
+    }
+    _settle(const Duration(milliseconds: 340), Curves.easeInOutCubic);
   }
 
   @override
   void dispose() {
-    _run.dispose();
+    widget.drag?.removeListener(_onDrag);
+    _part.dispose();
     super.dispose();
   }
 
-  double _offset(int i) {
-    final leaving = _leaving;
-    if (leaving == null) return 0;
-    final side = widget.index > leaving ? 1.0 : -1.0;
-    return i == widget.index ? side * (1 - _t.value) : -side * _t.value;
+  void _onDrag() {
+    final at = widget.drag!.at;
+    if (at == null) {
+      final to = widget.drag!.to;
+      setState(() {
+        // Mit Schwung über die Nachbarseite hinaus: Sie macht Platz für das
+        // Ziel, die andere bleibt, wo sie gerade ist.
+        if (to > _right) _right = to;
+        if (to < _left) _left = to;
+        _kept.add(to);
+        _target = to;
+        _settle(const Duration(milliseconds: 300), Curves.easeOutCubic);
+      });
+      return;
+    }
+    if (_left == _right && at == _left) return;
+    // Genau auf einer Seite bleibt das Paar, wie es ist.
+    final left = _left < _right && _right - _left == 1 && at == _right
+        ? _left
+        : min(at.floor(), widget.drag!.count - 2);
+    if (left != _left || left + 1 != _right) {
+      setState(() {
+        _left = left;
+        _right = left + 1;
+        _kept.addAll([_left, _right]);
+      });
+    }
+    _part.value = at - _left;
   }
 
-  Widget _page(int i) => KeyedSubtree(
-        key: ValueKey(i),
-        child: IgnorePointer(
-          ignoring: i != widget.index,
-          child: ExcludeSemantics(
-            excluding: i != widget.index,
-            child: AnimatedBuilder(
-              animation: _t,
-              builder: (context, child) => FractionalTranslation(
-                  translation: Offset(_offset(i), 0), child: child),
-              child: RepaintBoundary(child: widget.builder(i)),
+  /// Nur aus [setState] oder vor dem Bauen aufrufen.
+  void _settle(Duration duration, Curve curve) {
+    void rest() {
+      _left = _right = _target;
+      _kept
+        ..clear()
+        ..add(_target);
+    }
+
+    final end = _target == _left ? 0.0 : 1.0;
+    if (motionOff(context) || _left == _right || _part.value == end) {
+      _part.stop();
+      rest();
+      return;
+    }
+    _part.animateTo(end, duration: duration, curve: curve).then((_) {
+      if (mounted) setState(rest);
+    });
+  }
+
+  void _dragStart(DragStartDetails d) {
+    // Noch unterwegs über mehrere Seiten: vom Ziel aus weiter.
+    final at = _right - _left > 1 ? _target.toDouble() : _at;
+    _from = at.round();
+    widget.drag!.move(at);
+  }
+
+  void _dragUpdate(DragUpdateDetails d) {
+    final at = widget.drag!.at;
+    if (at == null) return;
+    widget.drag!.move((at - d.primaryDelta! / context.size!.width)
+        .clamp(_from - 1.0, _from + 1.0));
+  }
+
+  void _dragEnd(double velocity) {
+    final drag = widget.drag!;
+    final at = drag.at;
+    if (at == null) return;
+    // Ein Wisch reicht, sonst zählt, was mehr zu sehen ist.
+    final to = velocity.abs() > 300
+        ? (velocity < 0 ? at.ceil() : at.floor())
+        : at.round();
+    drag.release(to);
+    if (to != widget.index) widget.onSelected?.call(to);
+  }
+
+  Widget _page(int i) {
+    final shown = i == _left || i == _right;
+    return KeyedSubtree(
+      key: ValueKey(i),
+      child: Offstage(
+        offstage: !shown,
+        child: TickerMode(
+          enabled: shown,
+          child: IgnorePointer(
+            ignoring: i != _target,
+            child: ExcludeSemantics(
+              excluding: i != _target,
+              child: AnimatedBuilder(
+                animation: _part,
+                builder: (context, child) => FractionalTranslation(
+                    translation: Offset(
+                        _left == _right
+                            ? 0
+                            : i == _left
+                                ? -_part.value
+                                : 1 - _part.value,
+                        0),
+                    child: child),
+                child: RepaintBoundary(child: widget.builder(i)),
+              ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (_leaving != null) _page(_leaving!),
-            _page(widget.index),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final pages = ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [for (final i in _kept) _page(i)],
+      ),
+    );
+    if (widget.drag == null) return pages;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onHorizontalDragStart: _dragStart,
+      onHorizontalDragUpdate: _dragUpdate,
+      onHorizontalDragEnd: (d) => _dragEnd(d.velocity.pixelsPerSecond.dx),
+      onHorizontalDragCancel: () => _dragEnd(0),
+      child: pages,
+    );
+  }
 }
 
 /// Ob Dauerbewegungen wie [Idle] laufen. In den Tests aus, denn die

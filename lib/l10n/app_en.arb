@@ -901,5 +901,17 @@
   "logEmpty": "Nothing here yet.",
   "copy": "Copy",
   "copied": "Copied",
-  "share": "Share"
+  "share": "Share",
+  "look": "Appearance",
+  "lookLight": "Light",
+  "lookDark": "Dark",
+  "accent": "Color",
+  "accentSub": "Red and green days always keep their colors.",
+  "accentName": "{name, select, rose{Rose} plum{Plum} violet{Violet} blue{Blue} ocean{Ocean} copper{Copper} other{Graphite}}",
+  "@accentName": {"placeholders": {"name": {"type": "String"}}},
+  "developedBy": "Developed by {name}",
+  "@developedBy": {"placeholders": {"name": {"type": "String"}}},
+  "reportProblem": "Report a problem",
+  "reportHint": "Reports are public on GitHub, so please don't include any personal data or cycle entries.",
+  "donate": "Support the app"
 }
