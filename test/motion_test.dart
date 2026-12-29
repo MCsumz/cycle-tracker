@@ -157,6 +157,45 @@ void main() {
     expect(find.text('Karte'), findsOneWidget);
     expect(find.text('Heute'), findsOneWidget);
   });
+
+  testWidgets('atmet, solange es zu sehen ist, und ohne Animationen nicht',
+      (t) async {
+    standingMotion = true;
+    addTearDown(() => standingMotion = false);
+    var taps = 0;
+    late Animation<double> breath;
+    Widget app({required bool still, bool visible = true}) => host(
+        TickerMode(
+          enabled: visible,
+          child: Column(children: [
+            Breathe(builder: (context, v) {
+              breath = v;
+              return const SizedBox();
+            }),
+            Halo(
+                color: Colors.red,
+                radius: 12,
+                child: TextButton(
+                    onPressed: () => taps++, child: const Text('Heute'))),
+          ]),
+        ),
+        still: still);
+
+    await t.pumpWidget(app(still: false));
+    await t.pump(const Duration(milliseconds: 2400));
+    expect(breath.value, closeTo(1, .01));
+    await t.pump(const Duration(milliseconds: 2400));
+    expect(breath.value, closeTo(0, .01));
+    await t.tap(find.text('Heute'));
+    expect(taps, 1);
+    // Verdeckt, zum Beispiel von der App-Sperre, steht es still.
+    await t.pumpWidget(app(still: false, visible: false));
+    await t.pumpAndSettle();
+
+    await t.pumpWidget(app(still: true));
+    await t.pumpAndSettle();
+    expect(breath.value, 0);
+  });
 }
 
 class _Page extends StatefulWidget {

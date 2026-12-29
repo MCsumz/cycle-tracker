@@ -10,6 +10,7 @@ import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/report.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
+import 'package:cycle_tracker/widgets/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +83,7 @@ Future<Store> demo(int cycleDay,
 
 void main() {
   setUpAll(fonts);
+  standingMotion = false;
 
   Future<void> shot(WidgetTester t, Store s, String name,
       {String? tab,

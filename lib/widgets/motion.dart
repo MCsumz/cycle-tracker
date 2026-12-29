@@ -396,3 +396,43 @@ class _SlidingTabsState extends State<SlidingTabs>
         ),
       );
 }
+
+/// Ob Dauerbewegungen wie [Breathe] laufen. In den Tests aus, denn die
+/// warten, bis sich nichts mehr bewegt.
+var standingMotion = true;
+
+/// Atmet ruhig zwischen 0 und 1, solange es zu sehen ist. Ohne Animationen
+/// bleibt es bei 0. Neu gemalt wird dabei nur, was hier gebaut wird.
+class Breathe extends StatefulWidget {
+  const Breathe({super.key, required this.builder});
+  final Widget Function(BuildContext context, Animation<double> t) builder;
+
+  @override
+  State<Breathe> createState() => _BreatheState();
+}
+
+class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
+  late final _run = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2400));
+  late final _t = _run.drive(CurveTween(curve: Curves.easeInOutSine));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!standingMotion || motionOff(context)) {
+      _run.value = 0;
+    } else if (!_run.isAnimating) {
+      _run.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      IgnorePointer(child: RepaintBoundary(child: widget.builder(context, _t)));
+}

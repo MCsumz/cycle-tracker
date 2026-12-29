@@ -24,6 +24,20 @@ class CycleRing extends StatelessWidget {
         days.add(engine.info(addDays(c.start, i)));
       }
     }
+    final colors = AppColors.of(context);
+    final now = days.indexWhere((d) => d.date == engine.today);
+    final glow = now < 0 || days[now].color == DayColor.none
+        ? Theme.of(context).colorScheme.onSurface
+        : colors.strong(days[now].color);
+    Widget breath(Animation<double> t, {required bool behind}) =>
+        Positioned.fill(
+          child: Breathe(
+            builder: (context, breath) => CustomPaint(
+              painter:
+                  _BreathPainter(breath, t, glow, now, days.length, behind),
+            ),
+          ),
+        );
     return AspectRatio(
       aspectRatio: 1,
       // Mit einer neuen Periode baut sich der Ring neu auf.
@@ -31,27 +45,83 @@ class CycleRing extends StatelessWidget {
         key: ValueKey(c?.start),
         delay: const Duration(milliseconds: 120),
         duration: const Duration(milliseconds: 3000),
-        builder: (context, t) => CustomPaint(
-          painter: _RingPainter(
-              days, engine.today, AppColors.of(context), Theme.of(context), t),
-          child: Center(
-            child: FractionallySizedBox(
-              widthFactor: .58,
-              child: FadeTransition(
-                opacity: part(t, .08, .25),
-                alwaysIncludeSemantics: true,
-                child: ScaleTransition(
-                  scale: Tween(begin: .6, end: 1.0)
-                      .animate(part(t, .08, .35, Curves.easeOutBack)),
-                  child: child,
+        builder: (context, t) => Stack(fit: StackFit.expand, children: [
+          if (now >= 0) breath(t, behind: true),
+          RepaintBoundary(
+              child: CustomPaint(
+            painter:
+                _RingPainter(days, engine.today, colors, Theme.of(context), t),
+            child: Center(
+              child: FractionallySizedBox(
+                widthFactor: .58,
+                child: FadeTransition(
+                  opacity: part(t, .08, .25),
+                  alwaysIncludeSemantics: true,
+                  child: ScaleTransition(
+                    scale: Tween(begin: .6, end: 1.0)
+                        .animate(part(t, .08, .35, Curves.easeOutBack)),
+                    child: child,
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          )),
+          if (now >= 0) breath(t, behind: false),
+        ]),
       ),
     );
   }
+}
+
+/// Ruhiges Leuchten in der Farbe von heute, sobald der Ring steht: hinter dem
+/// ganzen Ring schwach, vorne rund um den heutigen Tag. Die Tagesfarben und
+/// Zahlen selbst übermalt es nicht.
+class _BreathPainter extends CustomPainter {
+  _BreathPainter(
+      this.breath, this.intro, this.color, this.now, this.count, this.behind)
+      : super(repaint: Listenable.merge([breath, intro]));
+  final Animation<double> breath;
+  final Animation<double> intro;
+  final Color color;
+  final int now;
+  final int count;
+  final bool behind;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = breath.value * ((intro.value - .85) / .15).clamp(0.0, 1.0);
+    if (v <= 0) return;
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - 26;
+    if (behind) {
+      canvas.drawCircle(
+          center,
+          radius,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 26
+            ..color = color.withValues(alpha: .4 * v)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+      return;
+    }
+    final a = -pi / 2 + (now + .5) * 2 * pi / count;
+    final p = center + Offset(cos(a), sin(a)) * radius;
+    canvas
+      ..clipPath(Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Offset.zero & size)
+        ..addOval(Rect.fromCircle(center: p, radius: 13)))
+      ..drawCircle(
+          p,
+          15 + 3 * v,
+          Paint()
+            ..color = color.withValues(alpha: .9 * v)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+  }
+
+  @override
+  bool shouldRepaint(_BreathPainter old) =>
+      old.color != color || old.now != now || old.count != count;
 }
 
 class _RingPainter extends CustomPainter {

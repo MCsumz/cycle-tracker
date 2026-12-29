@@ -207,3 +207,53 @@ class _IconGlow extends CustomPainter {
   @override
   bool shouldRepaint(_IconGlow old) => old.g != g || old.color != color;
 }
+
+/// Leuchtet hinter seinem Kind ruhig auf und ab, solange es zu sehen ist.
+class Halo extends StatelessWidget {
+  const Halo(
+      {super.key,
+      required this.color,
+      required this.radius,
+      required this.child});
+  final Color color;
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: Breathe(
+              builder: (context, t) =>
+                  CustomPaint(painter: _HaloPainter(t, color, radius)),
+            ),
+          ),
+          child,
+        ],
+      );
+}
+
+class _HaloPainter extends CustomPainter {
+  _HaloPainter(this.t, this.color, this.radius) : super(repaint: t);
+  final Animation<double> t;
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t.value <= 0) return;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius((Offset.zero & size).inflate(1 + 2 * t.value),
+          Radius.circular(radius)),
+      Paint()
+        ..color = color.withValues(alpha: .8 * t.value)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HaloPainter old) =>
+      old.color != color || old.radius != radius;
+}

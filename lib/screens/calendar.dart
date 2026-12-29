@@ -146,15 +146,14 @@ class MonthGrid extends StatelessWidget {
   Widget _cell(BuildContext context, DateTime date) {
     if (date.month != month.month) return const SizedBox.expand();
     final cell = _dayCell(context, date);
-    if (wave == null || date != store.today) return cell;
+    if (date != store.today) return cell;
     final info = store.engine.info(date);
-    return GlowPulse(
-      color: info.color == DayColor.none
-          ? Theme.of(context).colorScheme.onSurface
-          : AppColors.of(context).strong(info.color),
-      radius: 12,
-      child: cell,
-    );
+    final color = info.color == DayColor.none
+        ? Theme.of(context).colorScheme.onSurface
+        : AppColors.of(context).strong(info.color);
+    final halo = Halo(color: color, radius: 12, child: cell);
+    if (wave == null) return halo;
+    return GlowPulse(color: color, radius: 12, child: halo);
   }
 
   Widget _dayCell(BuildContext context, DateTime date) {
