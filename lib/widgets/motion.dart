@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Kleine Animationen. Sie ändern nur, wie etwas erscheint, nie was dasteht:
 /// Eine Tagesfarbe ist vom ersten Bild an die richtige. Sind Animationen am
@@ -71,21 +74,11 @@ class _RevealState extends State<Reveal>
     _checking = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checking = false;
-      if (!mounted || _started || !_inView()) return;
+      if (!mounted || _started || !inView(context)) return;
       _started = true;
       _scroll?.removeListener(_onScroll);
       _run.forward(from: scrolled ? _begin : 0);
     });
-  }
-
-  bool _inView() {
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize) return false;
-    final view = RenderAbstractViewport.maybeOf(box);
-    if (view is! RenderBox) return true;
-    final size = (view as RenderBox).size;
-    final top = box.localToGlobal(Offset.zero, ancestor: view).dy;
-    return top < size.height && top + box.size.height > 0;
   }
 
   @override
@@ -397,61 +390,81 @@ class _SlidingTabsState extends State<SlidingTabs>
       );
 }
 
-/// Ob Dauerbewegungen wie [Breathe] laufen. In den Tests aus, denn die
+/// Ob Dauerbewegungen wie [Idle] laufen. In den Tests aus, denn die
 /// warten, bis sich nichts mehr bewegt.
 var standingMotion = true;
 
-/// Ob [Breathe] hier stillsteht.
+/// Ob [Idle] hier stillsteht.
 bool standingStill(BuildContext context) =>
     !standingMotion || motionOff(context);
 
-/// Atmet ruhig zwischen 0 und 1, solange es zu sehen ist, oder läuft mit
-/// [round] immer wieder gleichmäßig von 0 bis 1. Ohne Animationen bleibt es
-/// bei 0. Neu gemalt wird dabei nur, was hier gebaut wird.
-class Breathe extends StatefulWidget {
-  const Breathe(
-      {super.key,
-      required this.builder,
-      this.duration = const Duration(milliseconds: 2400),
-      this.round = false});
-  final Widget Function(BuildContext context, Animation<double> t) builder;
-  final Duration duration;
-  final bool round;
+/// Zeit für Dauerbewegungen, in Sekunden. Sie läuft für alle gleich weiter,
+/// daher springt nichts, wenn eine Seite neu gebaut wird.
+///
+/// Ein normaler Ticker lässt das Handy bei 120 Hz die ganze Seite 120-mal in
+/// der Sekunde neu zeichnen. Hier liegen mindestens [gap] dazwischen, und was
+/// nicht zu sehen ist, hält ganz an. Ohne Animationen bleibt es bei 0.
+class Idle extends StatefulWidget {
+  const Idle({super.key, required this.gap, required this.builder});
+  final Duration gap;
+  final Widget Function(BuildContext context, ValueListenable<double> seconds)
+      builder;
 
   @override
-  State<Breathe> createState() => _BreatheState();
+  State<Idle> createState() => _IdleState();
 }
 
-class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
-  late final _run = AnimationController(vsync: this, duration: widget.duration);
-  late final _t = _run.drive(
-      CurveTween(curve: widget.round ? Curves.linear : Curves.easeInOutSine));
+class _IdleState extends State<Idle> {
+  final _seconds = ValueNotifier(0.0);
+  bool _on = false;
+  Timer? _wait;
+  int? _frame;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (standingStill(context)) {
-      _run.value = 0;
-    } else if (!_run.isAnimating) {
-      _run.repeat(reverse: !widget.round);
+    final on = TickerMode.valuesOf(context).enabled && !standingStill(context);
+    if (on == _on) return;
+    _on = on;
+    on ? _next() : _stop();
+  }
+
+  void _next() =>
+      _frame = SchedulerBinding.instance.scheduleFrameCallback((now) {
+        _frame = null;
+        final visible = inView(context);
+        if (visible) _seconds.value = now.inMicroseconds / 1e6;
+        _wait = Timer(
+            visible ? widget.gap : const Duration(milliseconds: 400), _next);
+      });
+
+  void _stop() {
+    _wait?.cancel();
+    if (_frame != null) {
+      SchedulerBinding.instance.cancelFrameCallbackWithId(_frame!);
+      _frame = null;
     }
   }
 
   @override
   void dispose() {
-    _run.dispose();
+    _stop();
+    _seconds.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) =>
-      IgnorePointer(child: RepaintBoundary(child: widget.builder(context, _t)));
+  Widget build(BuildContext context) => IgnorePointer(
+      child: RepaintBoundary(child: widget.builder(context, _seconds)));
 }
 
-/// Beide zugleich, zum Beispiel Einblenden und Atmen.
-class Times extends CompoundAnimation<double> {
-  Times(Animation<double> a, Animation<double> b) : super(first: a, next: b);
-
-  @override
-  double get value => first.value * next.value;
+/// Liegt etwas davon im sichtbaren Teil der Liste?
+bool inView(BuildContext context) {
+  final box = context.findRenderObject();
+  if (box is! RenderBox || !box.hasSize) return false;
+  final view = RenderAbstractViewport.maybeOf(box);
+  if (view is! RenderBox) return true;
+  final size = (view as RenderBox).size;
+  final top = box.localToGlobal(Offset.zero, ancestor: view).dy;
+  return top < size.height && top + box.size.height > 0;
 }

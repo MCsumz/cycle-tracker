@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
@@ -158,8 +159,8 @@ class Halo extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: Breathe(
-              duration: const Duration(milliseconds: 5000),
+            child: Idle(
+              gap: const Duration(milliseconds: 45),
               builder: (context, t) =>
                   CustomPaint(painter: _HaloPainter(t, color, radius)),
             ),
@@ -171,13 +172,14 @@ class Halo extends StatelessWidget {
 
 class _HaloPainter extends CustomPainter {
   _HaloPainter(this.t, this.color, this.radius) : super(repaint: t);
-  final Animation<double> t;
+  final ValueListenable<double> t;
   final Color color;
   final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final v = .4 + .6 * t.value;
+    // Ein Atemzug dauert 10 Sekunden.
+    final v = .7 - .3 * cos(t.value * 2 * pi / 10);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
           (Offset.zero & size).inflate(1 + 2 * v), Radius.circular(radius)),

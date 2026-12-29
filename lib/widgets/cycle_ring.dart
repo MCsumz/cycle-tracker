@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../engine.dart';
@@ -29,15 +30,6 @@ class CycleRing extends StatelessWidget {
     final glow = now < 0 || days[now].color == DayColor.none
         ? Theme.of(context).colorScheme.onSurface
         : colors.strong(days[now].color);
-    Widget light(Animation<double> opacity, {required _Light kind}) =>
-        FadeTransition(
-          opacity: opacity,
-          child: RepaintBoundary(
-            child: CustomPaint(
-                size: Size.infinite,
-                painter: _LightPainter(kind, glow, now, days.length)),
-          ),
-        );
     Widget ring(BuildContext context, Animation<double> t) => RepaintBoundary(
           child: CustomPaint(
             painter:
@@ -67,105 +59,173 @@ class CycleRing extends StatelessWidget {
         duration: const Duration(milliseconds: 3000),
         builder: (context, t) {
           if (now < 0) return ring(context, t);
-          // Steht der Ring, atmet sein Licht langsam, und ein heller Bogen
-          // wandert in der Farbe von heute rundherum. Der Ring selbst bleibt
-          // ruhig: Schon ein wenig größer und kleiner lässt die Zahlen
-          // zittern. Gemalt wird das Licht nur einmal, danach nur noch
-          // gedreht und ein- und ausgeblendet.
           final built = part(t, .7, 1, Curves.easeInOutSine);
-          return Breathe(
-            duration: const Duration(milliseconds: 5000),
-            builder: (context, breath) {
-              final glowing =
-                  Times(Tween(begin: .5, end: 1.0).animate(breath), built);
-              return Stack(fit: StackFit.expand, children: [
-                light(glowing, kind: _Light.halo),
-                if (!standingStill(context))
-                  Breathe(
-                    round: true,
-                    duration: const Duration(seconds: 24),
-                    builder: (context, turn) => RotationTransition(
-                      turns: turn,
-                      child: light(built, kind: _Light.wander),
-                    ),
-                  ),
-                ring(context, t),
-                light(glowing, kind: _Light.today),
-              ]);
-            },
-          );
+          return Stack(fit: StackFit.expand, children: [
+            CustomPaint(painter: _HaloPainter(built, glow)),
+            ring(context, t),
+            CustomPaint(
+                painter: _TodayPainter(built, glow, (now + .5) / days.length)),
+            if (!standingStill(context))
+              Idle(
+                gap: const Duration(milliseconds: 10),
+                builder: (context, seconds) => CustomPaint(
+                    painter: _OrbitPainter(seconds, built, glow,
+                        Theme.of(context).brightness == Brightness.dark)),
+              ),
+          ]);
         },
       ),
     );
   }
 }
 
-enum _Light {
-  /// Schwach hinter dem ganzen Ring.
-  halo,
+// Weiches Licht in der Farbe von heute. Es besteht aus Farbverläufen und
+// nicht aus Unschärfe: Die wird bei jedem Bild neu berechnet, auch wenn sich
+// dort nichts ändert.
 
-  /// Ein heller Bogen hinter dem Ring, der rundherum wandert.
-  wander,
+double _ringRadius(Size size) => size.width / 2 - 26;
 
-  /// Vorne rund um den heutigen Tag.
-  today,
-}
-
-/// Licht in der Farbe von heute. Die Tagesfarben und Zahlen selbst übermalt
-/// es nicht.
-class _LightPainter extends CustomPainter {
-  _LightPainter(this.kind, this.color, this.now, this.count);
-  final _Light kind;
+/// Schwach und ruhig hinter dem ganzen Ring.
+class _HaloPainter extends CustomPainter {
+  _HaloPainter(this.shown, this.color) : super(repaint: shown);
+  final Animation<double> shown;
   final Color color;
-  final int now;
-  final int count;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (shown.value <= 0) return;
     final center = size.center(Offset.zero);
-    final radius = size.width / 2 - 26;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 26
-      ..color = color.withValues(alpha: .4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-    switch (kind) {
-      case _Light.halo:
-        canvas.drawCircle(center, radius, paint);
-      case _Light.wander:
-        canvas.drawCircle(
-            center,
-            radius,
-            paint
-              ..strokeWidth = 32
-              ..color = Colors.black
-              ..shader = SweepGradient(
-                colors: [
-                  for (final a in const [0.0, .0, .25, .85, .25, .0, .0])
-                    color.withValues(alpha: a)
-                ],
-                stops: const [0, .22, .36, .5, .64, .78, 1],
-              ).createShader(Rect.fromCircle(center: center, radius: radius)));
-      case _Light.today:
-        final a = -pi / 2 + (now + .5) * 2 * pi / count;
-        final p = center + Offset(cos(a), sin(a)) * radius;
-        canvas
-          ..clipPath(Path()
-            ..fillType = PathFillType.evenOdd
-            ..addRect(Offset.zero & size)
-            ..addOval(Rect.fromCircle(center: p, radius: 13)))
-          ..drawCircle(
-              p,
-              18,
-              Paint()
-                ..color = color.withValues(alpha: .9)
-                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-    }
+    final radius = _ringRadius(size);
+    const reach = 26.0;
+    final edge = radius + reach;
+    canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * reach
+          ..shader = RadialGradient(
+            colors: [
+              for (final a in const [0.0, .09, .32, .32, .09, .0])
+                color.withValues(alpha: a * shown.value),
+            ],
+            stops: [
+              for (final r in const [-reach, -18, -11, 11, 18, reach])
+                (radius + r) / edge,
+            ],
+          ).createShader(Rect.fromCircle(center: center, radius: edge)));
   }
 
   @override
-  bool shouldRepaint(_LightPainter old) =>
-      old.color != color || old.now != now || old.count != count;
+  bool shouldRepaint(_HaloPainter old) => old.color != color;
+}
+
+/// Rund um den heutigen Tag, [at] ist seine Stelle am Ring von 0 bis 1.
+class _TodayPainter extends CustomPainter {
+  _TodayPainter(this.shown, this.color, this.at) : super(repaint: shown);
+  final Animation<double> shown;
+  final Color color;
+  final double at;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (shown.value <= 0) return;
+    final a = -pi / 2 + at * 2 * pi;
+    final p =
+        size.center(Offset.zero) + Offset(cos(a), sin(a)) * _ringRadius(size);
+    const reach = 25.0;
+    canvas.drawCircle(
+        p,
+        reach,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              for (final a in const [0.0, .8, .3, .0])
+                color.withValues(alpha: a * shown.value),
+            ],
+            // Der Tag selbst bleibt frei.
+            stops: const [15 / reach, 16 / reach, 20 / reach, 1],
+          ).createShader(Rect.fromCircle(center: p, radius: reach)));
+  }
+
+  @override
+  bool shouldRepaint(_TodayPainter old) => old.color != color || old.at != at;
+}
+
+/// Ein kleines Licht mit Schweif zieht innen am Ring entlang gleichmäßig
+/// seine Runden. Es hat dort seine eigene Bahn, ist also immer ganz zu sehen
+/// und verdeckt weder Tage noch Zahlen.
+class _OrbitPainter extends CustomPainter {
+  _OrbitPainter(this.seconds, this.shown, Color color, bool dark)
+      : tint = dark ? Color.lerp(color, Colors.white, .4)! : color,
+        core = dark ? Color.lerp(color, Colors.white, .85)! : color,
+        super(repaint: Listenable.merge([seconds, shown]));
+  final ValueListenable<double> seconds;
+  final Animation<double> shown;
+  final Color tint;
+  final Color core;
+
+  static const _round = 20.0;
+  static const _tail = 1.9;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (shown.value <= 0) return;
+    final radius = _ringRadius(size) - 18;
+    final box = Rect.fromCircle(center: Offset.zero, radius: radius);
+    // Beim Einblenden wird nur diese Deckkraft kleiner.
+    final paint = Paint()
+      ..color = Colors.black.withValues(alpha: shown.value)
+      ..style = PaintingStyle.stroke;
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..drawCircle(
+          Offset.zero,
+          radius,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = tint.withValues(alpha: .16 * shown.value))
+      ..rotate(-pi / 2 + seconds.value / _round * 2 * pi % (2 * pi) - _tail)
+      ..drawArc(
+          box,
+          0,
+          _tail,
+          false,
+          paint
+            ..strokeWidth = 3.5
+            ..shader = SweepGradient(
+              endAngle: _tail,
+              colors: [
+                tint.withValues(alpha: 0),
+                tint.withValues(alpha: .25),
+                tint.withValues(alpha: .9),
+              ],
+              stops: const [0, .5, 1],
+            ).createShader(box));
+    final head = Offset(cos(_tail), sin(_tail)) * radius;
+    canvas
+      ..drawCircle(
+          head,
+          12,
+          Paint()
+            ..color = Colors.black.withValues(alpha: shown.value)
+            ..shader = RadialGradient(
+              colors: [
+                tint.withValues(alpha: .6),
+                tint.withValues(alpha: .18),
+                tint.withValues(alpha: 0),
+              ],
+              stops: const [.25, .6, 1],
+            ).createShader(Rect.fromCircle(center: head, radius: 12)))
+      ..drawCircle(
+          head, 3.8, Paint()..color = core.withValues(alpha: shown.value))
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_OrbitPainter old) => old.tint != tint || old.core != core;
 }
 
 class _RingPainter extends CustomPainter {

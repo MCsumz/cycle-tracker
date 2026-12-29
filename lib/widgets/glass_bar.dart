@@ -184,7 +184,9 @@ class _GlassBarState extends State<GlassBar>
                       onHorizontalDragEnd: (d) =>
                           _dragEnd(d.velocity.pixelsPerSecond.dx),
                       onHorizontalDragCancel: _dragCancel,
-                      child: RepaintBoundary(child: _glass(scheme, dark)),
+                      child: RepaintBoundary(
+                          child: _glass(scheme, dark,
+                              blurred: theme.platform == TargetPlatform.iOS)),
                     ),
                   );
                 }),
@@ -196,7 +198,26 @@ class _GlassBarState extends State<GlassBar>
     ]);
   }
 
-  Widget _glass(ColorScheme scheme, bool dark) {
+  BoxDecoration _tint(bool dark, double inDark, double inLight) =>
+      BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? [
+                  const Color(0xFF453A3E).withValues(alpha: inDark),
+                  const Color(0xFF292124).withValues(alpha: inDark),
+                ]
+              : [
+                  Colors.white.withValues(alpha: inLight),
+                  const Color(0xFFFFEFF2).withValues(alpha: inLight),
+                ],
+        ),
+      );
+
+  /// Die echte Unschärfe dahinter berechnet das Handy bei jedem Bild neu, das
+  /// macht viele Android-Handys langsam. Dort scheint nichts durch.
+  Widget _glass(ColorScheme scheme, bool dark, {required bool blurred}) {
     const radius = BorderRadius.all(Radius.circular(_height / 2));
     return Stack(
       fit: StackFit.expand,
@@ -215,29 +236,17 @@ class _GlassBarState extends State<GlassBar>
             ],
           ),
         ),
-        ClipRRect(
-          borderRadius: radius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: dark
-                      ? [
-                          const Color(0xFF4A3F43).withValues(alpha: .62),
-                          const Color(0xFF2A2225).withValues(alpha: .62),
-                        ]
-                      : [
-                          Colors.white.withValues(alpha: .74),
-                          const Color(0xFFFFEFF2).withValues(alpha: .62),
-                        ],
-                ),
-              ),
+        if (blurred)
+          ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: DecoratedBox(decoration: _tint(dark, .62, .7)),
             ),
-          ),
-        ),
+          )
+        else
+          DecoratedBox(
+              decoration: _tint(dark, 1, 1).copyWith(borderRadius: radius)),
         CustomPaint(painter: _RimPainter(dark)),
         // Unter der Linse steht nichts, dort zeigt sie es selbst.
         ClipPath(

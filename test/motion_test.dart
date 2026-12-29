@@ -2,6 +2,7 @@ import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:cycle_tracker/widgets/glow.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
 import 'package:cycle_tracker/widgets/pull_to_sync.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -159,43 +160,71 @@ void main() {
     expect(find.text('Heute'), findsOneWidget);
   });
 
-  testWidgets('atmet, solange es zu sehen ist, und ohne Animationen nicht',
+  testWidgets('läuft gleichmäßig weiter und hält an, wenn man es nicht sieht',
       (t) async {
     standingMotion = true;
     addTearDown(() => standingMotion = false);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
     var taps = 0;
-    late Animation<double> breath;
-    Widget app({required bool still, bool visible = true}) => host(
-        TickerMode(
-          enabled: visible,
-          child: Column(children: [
-            Breathe(builder: (context, v) {
-              breath = v;
-              return const SizedBox();
-            }),
-            Halo(
-                color: Colors.red,
-                radius: 12,
-                child: TextButton(
-                    onPressed: () => taps++, child: const Text('Heute'))),
-          ]),
-        ),
-        still: still);
+    late ValueListenable<double> time;
+    Widget app({bool still = false, bool visible = true, int build = 0}) =>
+        host(
+            TickerMode(
+              enabled: visible,
+              child: ListView(controller: scroll, children: [
+                Idle(
+                    key: ValueKey(build),
+                    gap: const Duration(milliseconds: 10),
+                    builder: (context, v) {
+                      time = v;
+                      return const SizedBox(height: 10);
+                    }),
+                Halo(
+                    color: Colors.red,
+                    radius: 12,
+                    child: TextButton(
+                        onPressed: () => taps++, child: const Text('Heute'))),
+                const SizedBox(height: 3000),
+              ]),
+            ),
+            still: still);
+    Future<void> frames(int n) async {
+      for (var i = 0; i < n; i++) {
+        await t.pump(const Duration(milliseconds: 20));
+      }
+    }
 
-    await t.pumpWidget(app(still: false));
-    await t.pump(const Duration(milliseconds: 2400));
-    expect(breath.value, closeTo(1, .01));
-    await t.pump(const Duration(milliseconds: 2400));
-    expect(breath.value, closeTo(0, .01));
+    await t.pumpWidget(app());
+    await frames(5);
+    final a = time.value;
+    await frames(50);
+    expect(time.value - a, closeTo(1, .03));
     await t.tap(find.text('Heute'));
     expect(taps, 1);
-    // Verdeckt, zum Beispiel von der App-Sperre, steht es still.
-    await t.pumpWidget(app(still: false, visible: false));
-    await t.pumpAndSettle();
 
-    await t.pumpWidget(app(still: true));
+    // Neu gebaut geht es an derselben Stelle weiter.
+    final before = time.value;
+    await t.pumpWidget(app(build: 1));
+    await frames(3);
+    expect(time.value - before, inInclusiveRange(0, .1));
+
+    // Weggescrollt und unter der Sperre steht es.
+    scroll.jumpTo(200);
+    await frames(2);
+    final hidden = time.value;
+    await frames(20);
+    expect(time.value, hidden);
+    scroll.jumpTo(0);
+    await frames(30);
+    expect(time.value, greaterThan(hidden));
+    await t.pumpWidget(app(build: 1, visible: false));
     await t.pumpAndSettle();
-    expect(breath.value, 0);
+    expect(t.binding.transientCallbackCount, 0);
+
+    await t.pumpWidget(app(build: 2, still: true));
+    await t.pumpAndSettle();
+    expect(time.value, 0);
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {

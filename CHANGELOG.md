@@ -2,6 +2,12 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.6.1 - 2026-12-29
+
+- The light on the ring now really circles: a small light with a tail on its own track just inside the ring, always visible, about 20 seconds per round.
+- Less work for the graphics chip: soft light is drawn without blur, the menu on Android no longer blurs the page behind it, and slow animations no longer redraw at the full 120 Hz and stop when they are out of sight.
+- The calculation is unchanged.
+
 ## 0.6.0 - 2026-12-29
 
 - Updates: once a day the app looks for a new version on GitHub and tells you. *Later* asks again after 3 days. Android downloads the update, checks its SHA-256 and opens the installer, the iPhone opens the release on GitHub. Can be turned off under *More > Updates*.

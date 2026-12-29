@@ -263,8 +263,11 @@ class DayCell extends StatelessWidget {
                     ? BorderSide(color: scheme.onSurface, width: 2.5)
                     : BorderSide.none,
               ),
-              clipBehavior: Clip.antiAlias,
+              // Zuschneiden kostet bei jedem Bild, nur der goldene Streifen
+              // unten braucht es.
+              clipBehavior: fertile ? Clip.antiAlias : Clip.none,
               child: InkWell(
+                borderRadius: BorderRadius.circular(12),
                 onTap: onTap,
                 child: Container(
                   constraints: const BoxConstraints.expand(),
