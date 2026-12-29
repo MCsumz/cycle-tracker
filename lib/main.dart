@@ -18,6 +18,7 @@ import 'ui.dart';
 import 'update.dart';
 import 'version.dart';
 import 'widgets/glass_bar.dart';
+import 'widgets/liquid_glass.dart';
 import 'widgets/motion.dart';
 
 Future<void> main() async {
@@ -35,6 +36,11 @@ Future<void> main() async {
     return false;
   };
   WidgetsBinding.instance.addTimingsCallback(frames.onTimings);
+  // Lädt nebenbei, bis dahin ist das Menü deckend.
+  GlassShader.load(
+      onError: (e) =>
+          appLog.error('glass', e)).then((_) => appLog.add(
+      'glass: ${GlassShader.program.value != null ? 'ready' : 'not supported'}'));
   final lock = AppLock(store.prefs);
   watchPreview(lock);
   runApp(CycleTrackerApp(
@@ -273,6 +279,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           builder: (context, _) => GlassBar(
                 index: _tab,
                 drag: _drag,
+                glass: widget.store.glassMenu,
                 onSelected: _select,
                 tabs: [
                   (

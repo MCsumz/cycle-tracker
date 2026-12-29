@@ -22,6 +22,7 @@ import 'package:file_picker_platform_interface/file_picker_platform_interface.da
 import 'package:cycle_tracker/update.dart';
 import 'package:cycle_tracker/version.dart';
 import 'package:cycle_tracker/widgets/glass_bar.dart';
+import 'package:cycle_tracker/widgets/liquid_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -690,6 +691,21 @@ void main() {
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
     await t.pumpAndSettle();
     expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
+  });
+
+  testWidgets('Menü aus Glas: Einstellung und ohne Impeller deckend',
+      (t) async {
+    final s = await open(t);
+    expect(s.glassMenu, isTrue);
+    expect(t.widget<GlassBar>(find.byType(GlassBar)).glass, isTrue);
+    // In den Tests gibt es kein Impeller, also bleibt es deckend.
+    expect(GlassShader.supported, isFalse);
+    expect(find.byType(GlassBackdrop), findsNothing);
+    expect(find.text('Menü aus Glas'), findsNothing);
+    await s.setGlassMenu(false);
+    await t.pumpAndSettle();
+    expect(t.widget<GlassBar>(find.byType(GlassBar)).glass, isFalse);
+    expect((await Store.load()).glassMenu, isFalse);
   });
 
   testWidgets('Farbe und hell oder dunkel', (t) async {

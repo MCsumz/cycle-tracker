@@ -18,6 +18,7 @@ import '../sync/home_sync.dart';
 import '../ui.dart';
 import '../update.dart';
 import '../version.dart';
+import '../widgets/liquid_glass.dart';
 import '../widgets/motion.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
@@ -271,6 +272,14 @@ class LookPicker extends StatelessWidget {
         ),
         Text(l.accentSub, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 8),
+        if (GlassShader.supported)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.glassMenu),
+            subtitle: Text(l.glassMenuSub),
+            value: store.glassMenu,
+            onChanged: store.setGlassMenu,
+          ),
       ],
     );
   }

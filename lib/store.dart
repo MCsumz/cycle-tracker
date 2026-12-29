@@ -18,6 +18,7 @@ class Store extends ChangeNotifier {
   static const _languageKey = 'language';
   static const _accentKey = 'accent';
   static const _themeKey = 'theme';
+  static const _glassKey = 'glass_menu';
   static const _emergencyKey = 'emergency_read';
 
   static Future<Store> load({DateTime? today, int Function()? now}) async {
@@ -102,6 +103,14 @@ class Store extends ChangeNotifier {
 
   Future<void> setAccent(Accent a) async {
     await prefs.setString(_accentKey, a.name);
+    notifyListeners();
+  }
+
+  /// Menü aus durchsichtigem Glas, wo das Handy es kann.
+  bool get glassMenu => prefs.getBool(_glassKey) ?? true;
+
+  Future<void> setGlassMenu(bool on) async {
+    await prefs.setBool(_glassKey, on);
     notifyListeners();
   }
 

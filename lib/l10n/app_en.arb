@@ -921,5 +921,7 @@
   "changesSub": "What changed in each version",
   "changesInstalled": "Installed",
   "changesEnglish": "These texts are in English.",
-  "logTile": "For troubleshooting, to copy or share"
+  "logTile": "For troubleshooting, to copy or share",
+  "glassMenu": "Glass menu",
+  "glassMenuSub": "See-through like glass. Turn it off if the app feels slow."
 }

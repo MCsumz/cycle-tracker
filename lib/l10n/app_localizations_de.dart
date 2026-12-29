@@ -1451,4 +1451,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logTile => 'Für die Fehlersuche, zum Kopieren oder Teilen';
+
+  @override
+  String get glassMenu => 'Menü aus Glas';
+
+  @override
+  String get glassMenuSub =>
+      'Durchsichtig wie Glas. Ausschalten, falls die App ruckelt.';
 }

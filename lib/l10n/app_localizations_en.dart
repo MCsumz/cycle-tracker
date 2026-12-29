@@ -1445,4 +1445,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logTile => 'For troubleshooting, to copy or share';
+
+  @override
+  String get glassMenu => 'Glass menu';
+
+  @override
+  String get glassMenuSub =>
+      'See-through like glass. Turn it off if the app feels slow.';
 }

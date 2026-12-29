@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import 'liquid_glass.dart';
 import 'motion.dart';
 
 /// Eine Seite in der [GlassBar]. Mit [badge] bekommt sie einen Punkt, der
@@ -24,7 +25,11 @@ class GlassBar extends StatefulWidget {
       required this.tabs,
       required this.index,
       required this.onSelected,
-      this.drag});
+      this.drag,
+      this.glass = true});
+
+  /// Durchsichtig wie Glas, wo das Handy es kann. Sonst deckend.
+  final bool glass;
 
   /// Damit sich die Seiten mit der Linse bewegen und umgekehrt.
   final TabDrag? drag;
@@ -95,6 +100,37 @@ class _GlassBarState extends State<GlassBar>
     _move();
   }
 
+  ModalRoute<Object?>? _route;
+
+  /// Gleitet die Seite gerade weg oder herein, stimmt die Lage für das Glas
+  /// nicht, dann ist es solange deckend.
+  bool _moving = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == _route) return;
+    _route?.animation?.removeStatusListener(_onRoute);
+    _route?.secondaryAnimation?.removeStatusListener(_onRoute);
+    _route = route;
+    route?.animation?.addStatusListener(_onRoute);
+    route?.secondaryAnimation?.addStatusListener(_onRoute);
+    _moving = _routeMoving;
+  }
+
+  bool get _routeMoving {
+    final route = _route;
+    if (route == null) return false;
+    return !(route.animation?.isCompleted ?? true) ||
+        !(route.secondaryAnimation?.isDismissed ?? true);
+  }
+
+  void _onRoute(AnimationStatus _) {
+    final moving = _routeMoving;
+    if (moving != _moving) setState(() => _moving = moving);
+  }
+
   @override
   void didUpdateWidget(GlassBar old) {
     super.didUpdateWidget(old);
@@ -110,6 +146,8 @@ class _GlassBarState extends State<GlassBar>
 
   @override
   void dispose() {
+    _route?.animation?.removeStatusListener(_onRoute);
+    _route?.secondaryAnimation?.removeStatusListener(_onRoute);
     _unlisten(widget.drag);
     _ticker.dispose();
     _lens.dispose();
@@ -186,6 +224,20 @@ class _GlassBarState extends State<GlassBar>
     final bottom =
         max(12.0, theme.platform == TargetPlatform.iOS ? safe - 12 : safe + 6);
     final page = theme.scaffoldBackgroundColor;
+    return ValueListenableBuilder(
+      valueListenable: GlassShader.program,
+      builder: (context, program, _) {
+        final glass = widget.glass &&
+            program != null &&
+            !_moving &&
+            !MediaQuery.highContrastOf(context);
+        return _bar(theme, scheme, dark, bottom, page, glass ? program : null);
+      },
+    );
+  }
+
+  Widget _bar(ThemeData theme, ColorScheme scheme, bool dark, double bottom,
+      Color page, FragmentProgram? program) {
     return Stack(children: [
       // Der Inhalt läuft zum Rand hin aus.
       Positioned.fill(
@@ -195,7 +247,10 @@ class _GlassBarState extends State<GlassBar>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [page.withValues(alpha: 0), page.withValues(alpha: .9)],
+                colors: [
+                  page.withValues(alpha: 0),
+                  page.withValues(alpha: program == null ? .9 : .5)
+                ],
               ),
             ),
           ),
@@ -232,6 +287,7 @@ class _GlassBarState extends State<GlassBar>
                       onHorizontalDragCancel: _dragCancel,
                       child: RepaintBoundary(
                           child: _glass(scheme, dark,
+                              program: program,
                               blurred: theme.platform == TargetPlatform.iOS)),
                     ),
                   );
@@ -266,7 +322,8 @@ class _GlassBarState extends State<GlassBar>
 
   /// Die echte Unschärfe dahinter berechnet das Handy bei jedem Bild neu, das
   /// macht viele Android-Handys langsam. Dort scheint nichts durch.
-  Widget _glass(ColorScheme scheme, bool dark, {required bool blurred}) {
+  Widget _glass(ColorScheme scheme, bool dark,
+      {required bool blurred, FragmentProgram? program}) {
     const radius = BorderRadius.all(Radius.circular(_height / 2));
     return Stack(
       fit: StackFit.expand,
@@ -285,7 +342,18 @@ class _GlassBarState extends State<GlassBar>
             ],
           ),
         ),
-        if (blurred)
+        if (program != null)
+          GlassBackdrop(
+            program: program,
+            radius: _height / 2,
+            repaint: _lens,
+            lens: (size) => (shape: _lens.shape(size), lift: _lens.lift),
+            tint: dark
+                ? Color.lerp(const Color(0xFF221E20), scheme.primary, .05)!
+                : Color.lerp(Colors.white, scheme.primary, .05)!,
+            tintAmount: dark ? .5 : .42,
+          )
+        else if (blurred)
           ClipRRect(
             borderRadius: radius,
             child: BackdropFilter(
@@ -302,7 +370,9 @@ class _GlassBarState extends State<GlassBar>
         // Unter der Linse steht nichts, dort zeigt sie es selbst.
         ClipPath(
           clipper: _LensClip(_lens, outside: true),
-          child: _row(scheme.onSurfaceVariant, inLens: false),
+          child: _row(
+              program == null ? scheme.onSurfaceVariant : scheme.onSurface,
+              inLens: false),
         ),
         IgnorePointer(
           child: ExcludeSemantics(
@@ -310,7 +380,9 @@ class _GlassBarState extends State<GlassBar>
               fit: StackFit.expand,
               clipBehavior: Clip.none,
               children: [
-                CustomPaint(painter: _LensPainter(_lens, scheme.primary, dark)),
+                CustomPaint(
+                    painter: _LensPainter(_lens, scheme.primary, dark,
+                        clear: program != null)),
                 ClipPath(
                   clipper: _LensClip(_lens),
                   child: AnimatedBuilder(
@@ -520,10 +592,14 @@ class _RimPainter extends CustomPainter {
 }
 
 class _LensPainter extends CustomPainter {
-  _LensPainter(this.lens, this.color, this.dark) : super(repaint: lens);
+  _LensPainter(this.lens, this.color, this.dark, {this.clear = false})
+      : super(repaint: lens);
   final _Lens lens;
   final Color color;
   final bool dark;
+
+  /// Auf Glas: selbst durchsichtiger, das Glas darunter vergrößert schon.
+  final bool clear;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -544,12 +620,12 @@ class _LensPainter extends CustomPainter {
               end: Alignment.bottomCenter,
               colors: dark
                   ? [
-                      Colors.white.withValues(alpha: .2),
-                      color.withValues(alpha: .14),
+                      Colors.white.withValues(alpha: clear ? .12 : .2),
+                      color.withValues(alpha: clear ? .16 : .14),
                     ]
                   : [
-                      Colors.white.withValues(alpha: .9),
-                      color.withValues(alpha: .16),
+                      Colors.white.withValues(alpha: clear ? .5 : .9),
+                      color.withValues(alpha: clear ? .12 : .16),
                     ],
             ).createShader(box))
       ..drawRRect(shape.deflate(.6), _rim(box, dark, 1.2));
@@ -557,5 +633,8 @@ class _LensPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LensPainter old) =>
-      old.lens != lens || old.color != color || old.dark != dark;
+      old.lens != lens ||
+      old.color != color ||
+      old.dark != dark ||
+      old.clear != clear;
 }

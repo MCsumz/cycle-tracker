@@ -382,5 +382,7 @@
   "changesSub": "Was sich in jeder Version geändert hat",
   "changesInstalled": "Installiert",
   "changesEnglish": "Diese Texte gibt es nur auf Englisch.",
-  "logTile": "Für die Fehlersuche, zum Kopieren oder Teilen"
+  "logTile": "Für die Fehlersuche, zum Kopieren oder Teilen",
+  "glassMenu": "Menü aus Glas",
+  "glassMenuSub": "Durchsichtig wie Glas. Ausschalten, falls die App ruckelt."
 }

@@ -2,6 +2,12 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.0 - 2026-12-29
+
+- The menu is now real liquid glass on Android and iPhone: the page shines through, softly blurred, the edge bends the light like curved glass and the lens magnifies what is under it. One shader does all of it in a single step, so it stays light for the phone.
+- *More > This phone only > Glass menu* turns it off. Phones without the needed graphics (older Android) keep the solid menu.
+- The calculation is unchanged.
+
 ## 0.7.4 - 2026-12-29
 
 - Updater: skipping a version deletes its download right away instead of keeping about 60 MB until the next version.

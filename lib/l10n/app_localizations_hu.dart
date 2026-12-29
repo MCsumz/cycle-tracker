@@ -1419,4 +1419,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get logTile => 'Hibakereséshez, másolható és megosztható';
+
+  @override
+  String get glassMenu => 'Üveg menü';
+
+  @override
+  String get glassMenuSub =>
+      'Átlátszó, mint az üveg. Kapcsold ki, ha az app akadozik.';
 }

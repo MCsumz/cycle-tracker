@@ -382,5 +382,7 @@
   "changesSub": "Mi változott az egyes verziókban",
   "changesInstalled": "Telepítve",
   "changesEnglish": "Ezek a szövegek csak angolul érhetők el.",
-  "logTile": "Hibakereséshez, másolható és megosztható"
+  "logTile": "Hibakereséshez, másolható és megosztható",
+  "glassMenu": "Üveg menü",
+  "glassMenuSub": "Átlátszó, mint az üveg. Kapcsold ki, ha az app akadozik."
 }

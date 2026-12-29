@@ -66,7 +66,7 @@ The exact rules and their limits: [docs/METHOD.md](docs/METHOD.md)
 - **Reminders** with neutral wording, and an **app lock** with PIN, fingerprint or Face ID
 - **Two phones,** Android and iPhone mixed, kept the same at home or by QR code
 - **Backup** as a file
-- **Your look:** seven app colors, light or dark. Red and green days always keep their colors
+- **Your look:** seven app colors, light or dark, and a menu of liquid glass. Red and green days always keep their colors
 
 ## Install
 

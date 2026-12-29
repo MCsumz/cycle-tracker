@@ -2397,6 +2397,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For troubleshooting, to copy or share'**
   String get logTile;
+
+  /// No description provided for @glassMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass menu'**
+  String get glassMenu;
+
+  /// No description provided for @glassMenuSub.
+  ///
+  /// In en, this message translates to:
+  /// **'See-through like glass. Turn it off if the app feels slow.'**
+  String get glassMenuSub;
 }
 
 class _AppLocalizationsDelegate
