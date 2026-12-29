@@ -293,7 +293,8 @@ class Updater extends ChangeNotifier {
       !skipped &&
       !_within(_time(_laterKey), postpone);
 
-  /// Diese Version auslassen. Unter Mehr gibt es sie weiterhin.
+  /// Diese Version auslassen. Unter Mehr gibt es sie weiterhin, aber die
+  /// geladene Datei braucht nur Platz.
   bool get skipped =>
       _available != null && prefs.getString(_skippedKey) == _available!.version;
 
@@ -301,7 +302,9 @@ class Updater extends ChangeNotifier {
     final r = _available;
     if (r == null) return;
     await prefs.setString(_skippedKey, r.version);
+    await prefs.remove(_wantedKey);
     notifyListeners();
+    await tidy();
   }
 
   Future<void> later() async {
@@ -382,6 +385,8 @@ class Updater extends ChangeNotifier {
     final r = _available;
     if (r == null || progress != null) return;
     if (!phone.canInstall) return openPage();
+    // Doch nicht ausgelassen, sonst räumte [tidy] die Datei gleich weg.
+    await prefs.remove(_skippedKey);
     await prefs.setInt(_wantedKey, _now().millisecondsSinceEpoch);
     await _run(r);
   }
@@ -466,8 +471,12 @@ class Updater extends ChangeNotifier {
     if (!phone.canInstall || progress != null) return;
     try {
       final r = _available;
-      if (r == null) {
-        _tidy(await phone.folder());
+      if (r == null || skipped) {
+        final folder = await phone.folder();
+        if (progress != null) return;
+        _tidy(folder);
+        ready = false;
+        notifyListeners();
       } else {
         final apk = await _apk(r);
         if (progress != null) return;

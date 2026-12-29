@@ -1072,6 +1072,67 @@ void main() {
     expect(phone.installed, hasLength(1));
   });
 
+  group('Update: Aufräumen', () {
+    late SharedPreferences prefs;
+    late File apk;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+      apk = File('${phone.dir.path}/Cycle-Tracker-99.0.0.apk')
+        ..writeAsBytesSync([1]);
+      File('${apk.path}.part').writeAsBytesSync([1]);
+      // Die Version ist gefunden, wie nach dem Suchen.
+      await prefs.setString('update_found', release('99.0.0').encode());
+    });
+
+    Updater start([String current = '98.0.0']) => Updater(prefs,
+        client: updates, phone: phone, current: current, now: () => clock);
+
+    test('nach dem Update ist beim ersten Start alles weg', () async {
+      final before = start();
+      await before.tidy();
+      expect(before.ready, isTrue);
+      expect(apk.existsSync(), isTrue);
+
+      final after = start('99.0.0');
+      expect(after.available, isNull);
+      await after.tidy();
+      expect(phone.dir.listSync(), isEmpty);
+      expect(after.ready, isFalse);
+    });
+
+    test('Auslassen löscht gleich und auch beim nächsten Start', () async {
+      final updater = start();
+      await updater.tidy();
+      await prefs.setInt('update_wanted', clock.millisecondsSinceEpoch);
+      await updater.skip();
+      expect(phone.dir.listSync(), isEmpty);
+      expect(updater.ready, isFalse);
+      expect(updater.wanted, isFalse);
+      expect(updater.available, isNotNull);
+
+      apk.writeAsBytesSync([1]);
+      await start().tidy();
+      expect(phone.dir.listSync(), isEmpty);
+    });
+
+    test('ausgelassen und doch geladen bleibt es liegen', () async {
+      final updater = start();
+      await updater.skip();
+      final run = updater.update();
+      await pumpEventQueue();
+      expect(updater.skipped, isFalse);
+      updates.loading!.complete(true);
+      await run;
+      expect(phone.installed, hasLength(1));
+      // Zurück aus der Installation von Android, sie braucht die Datei noch.
+      await updater.tidy();
+      await start().tidy();
+      expect(apk.existsSync(), isTrue);
+    });
+  });
+
   testWidgets('Update: gesperrt erst nach dem Entsperren', (t) async {
     updates.release = release('99.0.0');
     biometrics.ok = false;
