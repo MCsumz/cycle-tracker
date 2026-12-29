@@ -58,6 +58,7 @@ ThemeData buildTheme(Brightness b) {
       TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     scaffoldBackgroundColor:
         b == Brightness.light ? const Color(0xFFFFF8F9) : null,
     cardTheme: CardThemeData(

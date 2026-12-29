@@ -67,32 +67,32 @@ class CycleRing extends StatelessWidget {
         duration: const Duration(milliseconds: 3000),
         builder: (context, t) {
           if (now < 0) return ring(context, t);
-          // Steht der Ring, atmet er langsam, und ein Licht wandert in der
-          // Farbe von heute rundherum. Gemalt wird das Licht nur einmal,
-          // danach nur noch gedreht und ein- und ausgeblendet.
-          final built = part(t, .85, 1);
+          // Steht der Ring, atmet sein Licht langsam, und ein heller Bogen
+          // wandert in der Farbe von heute rundherum. Der Ring selbst bleibt
+          // ruhig: Schon ein wenig größer und kleiner lässt die Zahlen
+          // zittern. Gemalt wird das Licht nur einmal, danach nur noch
+          // gedreht und ein- und ausgeblendet.
+          final built = part(t, .7, 1, Curves.easeInOutSine);
           return Breathe(
-            duration: const Duration(milliseconds: 3800),
-            builder: (context, breath) => ScaleTransition(
-              scale: Tween(begin: 1.0, end: 1.02).animate(Times(breath, built)),
-              child: Stack(fit: StackFit.expand, children: [
-                light(Times(breath, built), kind: _Light.halo),
+            duration: const Duration(milliseconds: 5000),
+            builder: (context, breath) {
+              final glowing =
+                  Times(Tween(begin: .5, end: 1.0).animate(breath), built);
+              return Stack(fit: StackFit.expand, children: [
+                light(glowing, kind: _Light.halo),
                 if (!standingStill(context))
                   Breathe(
                     round: true,
-                    duration: const Duration(seconds: 15),
+                    duration: const Duration(seconds: 24),
                     builder: (context, turn) => RotationTransition(
                       turns: turn,
-                      child: light(
-                          Times(Tween(begin: .55, end: 1.0).animate(breath),
-                              built),
-                          kind: _Light.wander),
+                      child: light(built, kind: _Light.wander),
                     ),
                   ),
                 ring(context, t),
-                light(Times(breath, built), kind: _Light.today),
-              ]),
-            ),
+                light(glowing, kind: _Light.today),
+              ]);
+            },
           );
         },
       ),

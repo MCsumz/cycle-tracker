@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.6.0 - 2026-12-29
+
+- Updates: once a day the app looks for a new version on GitHub and tells you. *Later* asks again after 3 days. Android downloads the update, checks its SHA-256 and opens the installer, the iPhone opens the release on GitHub. Can be turned off under *More > Updates*.
+- New menu made of glass: slide the lens with your finger or tap. The page runs through under it.
+- The ring keeps still, only its light breathes slowly and wanders around. It no longer fades out completely.
+- The calculation is unchanged.
+
 ## 0.5.3 - 2026-12-29
 
 - Pull to sync can be cancelled: push back up a little before letting go. The button is filled with color while letting go would sync.

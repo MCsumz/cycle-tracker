@@ -10,6 +10,8 @@ import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/report.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
+import 'package:cycle_tracker/update.dart';
+import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,6 +83,18 @@ Future<Store> demo(int cycleDay,
   return s;
 }
 
+class _NoUpdates extends UpdateClient {
+  @override
+  Future<Release?> latest() async => null;
+}
+
+class _Phone extends UpdatePhone {
+  @override
+  bool get canInstall => true;
+  @override
+  Future<Directory> folder() async => Directory.systemTemp.createTempSync();
+}
+
 void main() {
   setUpAll(fonts);
   standingMotion = false;
@@ -102,7 +116,8 @@ void main() {
         store: s,
         sync: sync ?? HomeSync(s),
         reminders: Reminders(s),
-        lock: AppLock(s.prefs)));
+        lock: AppLock(s.prefs),
+        updater: Updater(s.prefs, client: _NoUpdates(), phone: _Phone())));
     await t.pumpAndSettle();
     if (tab != null) {
       await t.tap(find.text(tab));
@@ -226,7 +241,7 @@ void main() {
   });
   Future<void> tap(WidgetTester t) async {
     await t.tap(find.descendant(
-        of: find.byType(NavigationBar), matching: find.text('Zyklen')));
+        of: find.byType(GlassBar), matching: find.text('Zyklen')));
     await t.pumpAndSettle();
     // Von der vorigen Aufnahme kann noch gescrollt sein.
     await t.drag(find.byType(Scrollable).first, const Offset(0, 9000));

@@ -68,6 +68,8 @@ Download the newest version from [Releases](../../releases/latest):
 - **Android:** open the APK on the phone and allow installation from unknown sources.
 - **iPhone:** the IPA is unsigned. You have to install it with your own Apple ID, for example with AltStore or Sideloadly.
 
+**Updates:** the app looks for a new version once a day and tells you. You can always choose *Later*. On Android it downloads the update, checks it and opens the installer. On the iPhone it opens the release on GitHub, and you install the new IPA yourself as above.
+
 ## Two phones
 
 **By QR code, no network needed:** on one phone *More > Show data as QR code*, on the other *More > Scan QR code*. Then the other way round. Longer histories are shown as a sequence of codes, just keep the camera on them.
@@ -91,7 +93,7 @@ It asks for a passphrase and prints the address. Enter both on the first phone u
 
 ## Privacy
 
-Everything stays on your phone. The app connects to nothing except the home server you enter yourself, if you use one. Android's cloud backup is turned off for the app, so make your own backup with *More > Save as file*. That file is not encrypted, so keep it private.
+Everything stays on your phone. The app connects to only two things: the home server you enter yourself, if you use one, and GitHub, once a day, to look for a new version. Your entries are never part of that, but GitHub sees your IP address like any website. You can turn it off under *More > Updates*. Android's cloud backup is turned off for the app, so make your own backup with *More > Save as file*. That file is not encrypted, so keep it private.
 
 ## Disclaimer
 

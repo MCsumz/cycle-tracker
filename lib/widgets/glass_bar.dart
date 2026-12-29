@@ -1,0 +1,497 @@
+import 'dart:math';
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import 'motion.dart';
+
+/// Eine Seite in der [GlassBar]. Mit [badge] bekommt sie einen Punkt, der
+/// Text ist für die Sprachausgabe.
+typedef GlassTab = ({
+  IconData icon,
+  IconData selected,
+  String label,
+  String? badge
+});
+
+/// Leiste aus Glas über dem Inhalt. Die Linse zeigt die gewählte Seite, sie
+/// lässt sich mit dem Finger verschieben und fließt sonst weich dorthin.
+class GlassBar extends StatefulWidget {
+  const GlassBar(
+      {super.key,
+      required this.tabs,
+      required this.index,
+      required this.onSelected});
+  final List<GlassTab> tabs;
+  final int index;
+  final ValueChanged<int> onSelected;
+
+  @override
+  State<GlassBar> createState() => _GlassBarState();
+}
+
+const _height = 64.0;
+const _inset = 4.0;
+
+class _GlassBarState extends State<GlassBar>
+    with SingleTickerProviderStateMixin {
+  late final _lens = _Lens(widget.index.toDouble(), widget.tabs.length);
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+
+  /// Breite einer Seite in Bildpunkten.
+  double _width = 1;
+
+  /// Abstand der Linse vom Finger beim Anfassen, verschwindet beim Ziehen.
+  double _grab = 0;
+  int _near = 0;
+
+  int get _end => widget.tabs.length - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick);
+  }
+
+  @override
+  void didUpdateWidget(GlassBar old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !_lens.held) {
+      _lens.target = widget.index.toDouble();
+      _move();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _lens.dispose();
+    super.dispose();
+  }
+
+  void _move() {
+    if (motionOff(context)) {
+      _lens.jump();
+    } else if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  void _tick(Duration now) {
+    final dt = (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    if (_lens.advance(min(dt, .05))) _ticker.stop();
+  }
+
+  void _press(bool down) {
+    _lens.pressed = down;
+    _move();
+  }
+
+  void _select(int i) {
+    if (i != widget.index) widget.onSelected(i);
+  }
+
+  double _under(Offset p) => (p.dx - _inset) / _width - .5;
+
+  void _dragStart(DragStartDetails d) {
+    _lens.held = true;
+    _grab = _lens.center - _under(d.localPosition);
+    _near = _lens.center.round().clamp(0, _end);
+  }
+
+  void _dragUpdate(DragUpdateDetails d) {
+    _grab *= .85;
+    _lens.target =
+        (_under(d.localPosition) + _grab).clamp(-.1, _end + .1).toDouble();
+    final near = _lens.target.round().clamp(0, _end);
+    if (near != _near) {
+      _near = near;
+      HapticFeedback.selectionClick();
+    }
+    _move();
+  }
+
+  void _dragEnd(double velocity) {
+    _lens.held = false;
+    final to = (_lens.target + velocity / _width * .08).round().clamp(0, _end);
+    _lens.target = to.toDouble();
+    _press(false);
+    _select(to);
+  }
+
+  void _dragCancel() {
+    _lens
+      ..held = false
+      ..target = widget.index.toDouble();
+    _press(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final safe = MediaQuery.viewPaddingOf(context).bottom;
+    final bottom =
+        max(12.0, theme.platform == TargetPlatform.iOS ? safe - 12 : safe + 6);
+    final page = theme.scaffoldBackgroundColor;
+    return Stack(children: [
+      // Der Inhalt läuft zum Rand hin aus.
+      Positioned.fill(
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [page.withValues(alpha: 0), page.withValues(alpha: .9)],
+              ),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(16, 10, 16, bottom),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SizedBox(
+              height: _height,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: LayoutBuilder(builder: (context, box) {
+                  _width = (box.maxWidth - 2 * _inset) / widget.tabs.length;
+                  return Listener(
+                    onPointerDown: (_) => _press(true),
+                    onPointerUp: (_) => _press(false),
+                    onPointerCancel: (_) => _press(false),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTapUp: (d) {
+                        final i = _under(d.localPosition).round();
+                        if (i != widget.index) HapticFeedback.selectionClick();
+                        _select(i.clamp(0, _end));
+                      },
+                      onHorizontalDragStart: _dragStart,
+                      onHorizontalDragUpdate: _dragUpdate,
+                      onHorizontalDragEnd: (d) =>
+                          _dragEnd(d.velocity.pixelsPerSecond.dx),
+                      onHorizontalDragCancel: _dragCancel,
+                      child: RepaintBoundary(child: _glass(scheme, dark)),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _glass(ColorScheme scheme, bool dark) {
+    const radius = BorderRadius.all(Radius.circular(_height / 2));
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? .5 : .16),
+                blurRadius: 22,
+                offset: const Offset(0, 6),
+                blurStyle: BlurStyle.outer,
+              ),
+            ],
+          ),
+        ),
+        ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: dark
+                      ? [
+                          const Color(0xFF4A3F43).withValues(alpha: .62),
+                          const Color(0xFF2A2225).withValues(alpha: .62),
+                        ]
+                      : [
+                          Colors.white.withValues(alpha: .74),
+                          const Color(0xFFFFEFF2).withValues(alpha: .62),
+                        ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        CustomPaint(painter: _RimPainter(dark)),
+        // Unter der Linse steht nichts, dort zeigt sie es selbst.
+        ClipPath(
+          clipper: _LensClip(_lens, outside: true),
+          child: _row(scheme.onSurfaceVariant, inLens: false),
+        ),
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                CustomPaint(painter: _LensPainter(_lens, scheme.primary, dark)),
+                ClipPath(
+                  clipper: _LensClip(_lens),
+                  child: AnimatedBuilder(
+                    animation: _lens,
+                    builder: (context, child) => Transform.scale(
+                      scale: 1.05 + .1 * _lens.lift,
+                      origin: Offset(
+                          (_lens.center + .5 - widget.tabs.length / 2) * _width,
+                          0),
+                      child: child,
+                    ),
+                    child: _row(scheme.primary, inLens: true),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(Color color, {required bool inLens}) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _inset),
+        child: Row(children: [
+          for (final (i, tab) in widget.tabs.indexed)
+            Expanded(
+              child: inLens
+                  ? _cell(tab, color, inLens: true)
+                  : Semantics(
+                      container: true,
+                      button: true,
+                      inMutuallyExclusiveGroup: true,
+                      selected: i == widget.index,
+                      label: [tab.label, if (tab.badge != null) tab.badge]
+                          .join(', '),
+                      excludeSemantics: true,
+                      onTap: () => _select(i),
+                      child: _cell(tab, color, inLens: false),
+                    ),
+            ),
+        ]),
+      );
+
+  /// In der Linse stehen Symbol und Beschriftung ein zweites Mal, gleich
+  /// angeordnet, aber gefüllt und in Farbe.
+  Widget _cell(GlassTab tab, Color color, {required bool inLens}) {
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: color, fontWeight: FontWeight.w600, letterSpacing: .1);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Badge(
+          isLabelVisible: tab.badge != null,
+          smallSize: 9,
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          child: Icon(inLens ? tab.selected : tab.icon, size: 24, color: color),
+        ),
+        const SizedBox(height: 2),
+        if (inLens)
+          RichText(
+              text: TextSpan(text: tab.label, style: style),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis)
+        else
+          Text(tab.label,
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+      ],
+    );
+  }
+}
+
+/// Die Linse als Tropfen: Linker und rechter Rand hängen an je einer Feder.
+/// Der vordere zieht schneller, dadurch streckt sie sich unterwegs und läuft
+/// am Ziel wieder zusammen. Es gibt nur diese eine Bewegung, auch beim
+/// Ziehen mit dem Finger, daher nie einen Sprung.
+class _Lens extends ChangeNotifier {
+  _Lens(this.target, this.count)
+      : left = target,
+        right = target + 1;
+
+  final int count;
+
+  /// Ränder in Seiten, von links gezählt.
+  double left;
+  double right;
+  double _vLeft = 0;
+  double _vRight = 0;
+
+  /// 0 liegt auf, 1 vom Finger angehoben.
+  double lift = 0;
+  double _vLift = 0;
+
+  double target;
+  bool held = false;
+  bool pressed = false;
+
+  double get center => (left + right - 1) / 2;
+
+  void jump() {
+    left = target;
+    right = target + 1;
+    lift = _vLeft = _vRight = _vLift = 0;
+    notifyListeners();
+  }
+
+  /// Gibt true zurück, wenn alles zur Ruhe gekommen ist.
+  bool advance(double dt) {
+    final steps = max(1, (dt * 240).ceil());
+    final h = dt / steps;
+    for (var i = 0; i < steps; i++) {
+      final toRight = target >= center;
+      final lead = held ? 900.0 : 300.0;
+      final trail = held ? 520.0 : 150.0;
+      double pull(double x, double v, double to, double k, double damping) =>
+          k * (to - x) - 2 * damping * sqrt(k) * v;
+      _vLeft += h * pull(left, _vLeft, target, toRight ? trail : lead, .92);
+      _vRight +=
+          h * pull(right, _vRight, target + 1, toRight ? lead : trail, .92);
+      _vLift += h * pull(lift, _vLift, pressed || held ? 1 : 0, 260, .9);
+      left += h * _vLeft;
+      right += h * _vRight;
+      lift += h * _vLift;
+    }
+    final still = !held &&
+        !pressed &&
+        (left - target).abs() < .001 &&
+        (right - target - 1).abs() < .001 &&
+        lift.abs() < .002 &&
+        _vLeft.abs() < .01 &&
+        _vRight.abs() < .01 &&
+        _vLift.abs() < .01;
+    if (still) {
+      jump();
+    } else {
+      notifyListeners();
+    }
+    return still;
+  }
+
+  RRect shape(Size size) {
+    final w = (size.width - 2 * _inset) / count;
+    final up = lift.clamp(0.0, 1.2);
+    final squash = ((right - left - 1).abs() * 5).clamp(0.0, 7.0);
+    final box = Rect.fromLTRB(
+      _inset + left * w - 3 * up,
+      _inset - 5 * up + squash,
+      _inset + right * w + 3 * up,
+      size.height - _inset + 5 * up - squash,
+    );
+    return RRect.fromRectAndRadius(box, Radius.circular(box.height / 2));
+  }
+}
+
+class _LensClip extends CustomClipper<Path> {
+  _LensClip(this.lens, {this.outside = false}) : super(reclip: lens);
+  final _Lens lens;
+  final bool outside;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()..addRRect(lens.shape(size));
+    return outside
+        ? (path
+          ..addRect((Offset.zero & size).inflate(20))
+          ..fillType = PathFillType.evenOdd)
+        : path;
+  }
+
+  @override
+  bool shouldReclip(_LensClip old) => old.lens != lens;
+}
+
+Paint _rim(Rect box, bool dark, double strength) => Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = 1.2
+  ..shader = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      for (final a in dark ? const [.5, .1, .06, .3] : const [1.0, .5, .3, .9])
+        Colors.white.withValues(alpha: min(1, a * strength)),
+    ],
+    stops: const [0, .35, .65, 1],
+  ).createShader(box);
+
+/// Lichtkante der Leiste.
+class _RimPainter extends CustomPainter {
+  _RimPainter(this.dark);
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = (Offset.zero & size).deflate(.6);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(box, Radius.circular(box.height / 2)),
+        _rim(box, dark, .8));
+  }
+
+  @override
+  bool shouldRepaint(_RimPainter old) => old.dark != dark;
+}
+
+class _LensPainter extends CustomPainter {
+  _LensPainter(this.lens, this.color, this.dark) : super(repaint: lens);
+  final _Lens lens;
+  final Color color;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = lens.shape(size);
+    final box = shape.outerRect;
+    final up = lens.lift.clamp(0.0, 1.0);
+    canvas
+      ..drawRRect(
+          shape,
+          Paint()
+            ..color = color.withValues(alpha: .22 + .28 * up)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 9))
+      ..drawRRect(
+          shape,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark
+                  ? [
+                      Colors.white.withValues(alpha: .2),
+                      color.withValues(alpha: .14),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: .9),
+                      color.withValues(alpha: .16),
+                    ],
+            ).createShader(box))
+      ..drawRRect(shape.deflate(.6), _rim(box, dark, 1.2));
+  }
+
+  @override
+  bool shouldRepaint(_LensPainter old) =>
+      old.lens != lens || old.color != color || old.dark != dark;
+}

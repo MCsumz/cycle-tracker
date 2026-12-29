@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'app_lock.dart';
 import 'reminders.dart';
@@ -12,8 +11,10 @@ import 'screens/more.dart';
 import 'screens/onboarding.dart';
 import 'store.dart';
 import 'sync/home_sync.dart';
+import 'screens/update_view.dart';
 import 'ui.dart';
-import 'widgets/glow.dart';
+import 'update.dart';
+import 'widgets/glass_bar.dart';
 import 'widgets/motion.dart';
 
 Future<void> main() async {
@@ -26,6 +27,7 @@ Future<void> main() async {
     sync: HomeSync(store),
     reminders: Reminders(store),
     lock: lock,
+    updater: Updater(store.prefs),
   ));
 }
 
@@ -35,11 +37,13 @@ class CycleTrackerApp extends StatelessWidget {
       required this.store,
       required this.sync,
       required this.reminders,
-      required this.lock});
+      required this.lock,
+      required this.updater});
   final Store store;
   final HomeSync sync;
   final Reminders reminders;
   final AppLock lock;
+  final Updater updater;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -65,7 +69,11 @@ class CycleTrackerApp extends StatelessWidget {
           ),
           home: store.data.accepted
               ? Shell(
-                  store: store, sync: sync, reminders: reminders, lock: lock)
+                  store: store,
+                  sync: sync,
+                  reminders: reminders,
+                  lock: lock,
+                  updater: updater)
               : Onboarding(store: store, sync: sync),
         ),
       );
@@ -77,11 +85,13 @@ class Shell extends StatefulWidget {
       required this.store,
       required this.sync,
       required this.reminders,
-      required this.lock});
+      required this.lock,
+      required this.updater});
   final Store store;
   final HomeSync sync;
   final Reminders reminders;
   final AppLock lock;
+  final Updater updater;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -102,11 +112,39 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       const Duration(seconds: 30),
       (_) => widget.store.refreshDay(),
     );
+    widget.lock.addListener(_askUpdate);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.updater.tidy();
+      _checkUpdate();
+    });
+  }
+
+  bool _asking = false;
+
+  Future<void> _checkUpdate() async {
+    await widget.updater.checkIfDue();
+    _askUpdate();
+  }
+
+  /// Fragt nur, wenn gerade nichts anderes offen ist, und nie über der
+  /// Sperre. Sonst bleibt der Punkt bei Mehr, bis es passt.
+  Future<void> _askUpdate() async {
+    if (!mounted ||
+        _asking ||
+        widget.lock.covered ||
+        !widget.updater.shouldAsk ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
+    _asking = true;
+    await showUpdateSheet(context, widget.updater);
+    _asking = false;
   }
 
   @override
   void dispose() {
     _clock.cancel();
+    widget.lock.removeListener(_askUpdate);
     WidgetsBinding.instance.removeObserver(this);
     widget.sync.setForeground(false);
     super.dispose();
@@ -117,6 +155,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       widget.store.refreshDay();
       widget.reminders.refresh();
+      _checkUpdate();
       widget.sync.setForeground(true);
     } else if (state == AppLifecycleState.hidden) {
       widget.sync.setForeground(false);
@@ -128,11 +167,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final store = widget.store;
     final sync = widget.sync;
     final l = context.l;
-    final scheme = Theme.of(context).colorScheme;
-    Widget pop(IconData icon) => NavPop(
-        color: scheme.primary,
-        child: Icon(icon, color: scheme.onSecondaryContainer));
     return Scaffold(
+      // Der Inhalt läuft unter der Leiste durch.
+      extendBody: true,
       appBar: AppBar(
         title: AnimatedSwitcher(
           duration: Duration(milliseconds: motionOff(context) ? 0 : 360),
@@ -163,6 +200,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: SlidingTabs(
           index: _tab,
           builder: (tab) => switch (tab) {
@@ -173,35 +211,45 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 store: store,
                 sync: sync,
                 reminders: widget.reminders,
-                lock: widget.lock),
+                lock: widget.lock,
+                updater: widget.updater),
           },
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          if (i != _tab) HapticFeedback.selectionClick();
-          setState(() => _tab = i);
-        },
-        destinations: [
-          NavigationDestination(
-              icon: const Icon(Icons.today_outlined),
-              selectedIcon: pop(Icons.today),
-              label: l.tabToday),
-          NavigationDestination(
-              icon: const Icon(Icons.calendar_month_outlined),
-              selectedIcon: pop(Icons.calendar_month),
-              label: l.tabCalendar),
-          NavigationDestination(
-              icon: const Icon(Icons.insights_outlined),
-              selectedIcon: pop(Icons.insights),
-              label: l.tabCycles),
-          NavigationDestination(
-              icon: const Icon(Icons.more_horiz),
-              selectedIcon: pop(Icons.more_horiz),
-              label: l.tabMore),
-        ],
-      ),
+      bottomNavigationBar: ListenableBuilder(
+          listenable: widget.updater,
+          builder: (context, _) => GlassBar(
+                index: _tab,
+                onSelected: (i) => setState(() => _tab = i),
+                tabs: [
+                  (
+                    icon: Icons.today_outlined,
+                    selected: Icons.today,
+                    label: l.tabToday,
+                    badge: null
+                  ),
+                  (
+                    icon: Icons.calendar_month_outlined,
+                    selected: Icons.calendar_month,
+                    label: l.tabCalendar,
+                    badge: null
+                  ),
+                  (
+                    icon: Icons.insights_outlined,
+                    selected: Icons.insights,
+                    label: l.tabCycles,
+                    badge: null
+                  ),
+                  (
+                    icon: Icons.more_horiz,
+                    selected: Icons.more_horiz,
+                    label: l.tabMore,
+                    badge: widget.updater.available == null
+                        ? null
+                        : l.updateFound(widget.updater.available!.version)
+                  ),
+                ],
+              )),
     );
   }
 }

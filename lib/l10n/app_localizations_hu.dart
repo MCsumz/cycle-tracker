@@ -1242,4 +1242,82 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get uploadsOldServer =>
       'Ehhez frissíteni kell az otthoni szervert: futtasd újra az install.sh fájlt a „server” mappából.';
+
+  @override
+  String get updates => 'Frissítések';
+
+  @override
+  String updateNever(String version) {
+    return 'A telefonodon a $version verzió van.';
+  }
+
+  @override
+  String updateNone(String version, String date, String time) {
+    return 'A telefonodon a $version verzió van. Nincs újabb (ellenőrizve: $date, $time).';
+  }
+
+  @override
+  String get updateCheck => 'Keresés most';
+
+  @override
+  String get updateChecking => 'Keresés…';
+
+  @override
+  String updateFound(String version) {
+    return 'Elérhető a $version verzió';
+  }
+
+  @override
+  String updateFoundText(String version) {
+    return 'A telefonodon a $version van. A bejegyzéseid megmaradnak. Kérlek, mindkét telefont frissítsd.';
+  }
+
+  @override
+  String get updateAndroid =>
+      'Az Android a telepítés előtt még egyszer rákérdez. Első alkalommal engedélyezned kell, hogy a Cycle Tracker alkalmazást telepítsen.';
+
+  @override
+  String updateNow(int size) {
+    return 'Frissítés ($size MB)';
+  }
+
+  @override
+  String get updateLater => 'Később';
+
+  @override
+  String get updateNews => 'Újdonságok';
+
+  @override
+  String updateLoading(int percent) {
+    return 'Letöltés… $percent%';
+  }
+
+  @override
+  String get updateOffline =>
+      'A GitHub most nem érhető el. Kérlek, próbáld újra később.';
+
+  @override
+  String get updateDamaged =>
+      'A letöltött fájl nem a közzétett fájl. Törölve lett, nem települt.';
+
+  @override
+  String get updateInstallFailed =>
+      'A telepítést nem sikerült megnyitni. A frissítést a GitHubról is letöltheted.';
+
+  @override
+  String get updateAuto => 'Automatikus keresés';
+
+  @override
+  String get updateAutoSub =>
+      'Naponta egyszer a GitHubon. A bejegyzéseid nem kerülnek elküldésre. Te döntöd el, mikor telepíted.';
+
+  @override
+  String get updateIos =>
+      'Megnyílik a verzió a GitHubon. Töltsd le onnan az IPA fájlt, és telepítsd úgy, mint eddig.';
+
+  @override
+  String get updateOpen => 'Megnyitás a GitHubon';
+
+  @override
+  String get updateBrowserFailed => 'A böngészőt nem sikerült megnyitni.';
 }

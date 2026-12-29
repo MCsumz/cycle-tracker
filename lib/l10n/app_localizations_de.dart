@@ -1274,4 +1274,82 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get uploadsOldServer =>
       'Dafür braucht der Heimserver ein Update: install.sh aus dem Ordner „server“ noch einmal ausführen.';
+
+  @override
+  String get updates => 'Updates';
+
+  @override
+  String updateNever(String version) {
+    return 'Du hast Version $version.';
+  }
+
+  @override
+  String updateNone(String version, String date, String time) {
+    return 'Du hast Version $version. Keine neuere gefunden (geprüft am $date, $time).';
+  }
+
+  @override
+  String get updateCheck => 'Jetzt suchen';
+
+  @override
+  String get updateChecking => 'Suche läuft…';
+
+  @override
+  String updateFound(String version) {
+    return 'Version $version ist da';
+  }
+
+  @override
+  String updateFoundText(String version) {
+    return 'Du hast $version. Deine Einträge bleiben erhalten. Bitte beide Handys aktualisieren.';
+  }
+
+  @override
+  String get updateAndroid =>
+      'Android fragt vor der Installation noch einmal nach. Beim ersten Mal musst du Cycle Tracker das Installieren erlauben.';
+
+  @override
+  String updateNow(int size) {
+    return 'Aktualisieren ($size MB)';
+  }
+
+  @override
+  String get updateLater => 'Später';
+
+  @override
+  String get updateNews => 'Was ist neu';
+
+  @override
+  String updateLoading(int percent) {
+    return 'Wird geladen… $percent %';
+  }
+
+  @override
+  String get updateOffline =>
+      'GitHub ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
+
+  @override
+  String get updateDamaged =>
+      'Die geladene Datei ist nicht die veröffentlichte. Sie wurde gelöscht und nicht installiert.';
+
+  @override
+  String get updateInstallFailed =>
+      'Die Installation konnte nicht geöffnet werden. Du kannst das Update auch auf GitHub herunterladen.';
+
+  @override
+  String get updateAuto => 'Automatisch suchen';
+
+  @override
+  String get updateAutoSub =>
+      'Einmal am Tag bei GitHub. Deine Einträge werden nicht gesendet. Wann installiert wird, entscheidest du.';
+
+  @override
+  String get updateIos =>
+      'Es öffnet sich die Version auf GitHub. Dort die IPA laden und wie bisher installieren.';
+
+  @override
+  String get updateOpen => 'Auf GitHub öffnen';
+
+  @override
+  String get updateBrowserFailed => 'Der Browser konnte nicht geöffnet werden.';
 }

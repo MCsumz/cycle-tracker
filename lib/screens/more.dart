@@ -14,11 +14,12 @@ import '../save_file.dart';
 import '../store.dart';
 import '../sync/home_sync.dart';
 import '../ui.dart';
+import '../update.dart';
+import '../version.dart';
 import '../widgets/motion.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
-
-const appVersion = '0.5.3';
+import 'update_view.dart';
 
 class FactList extends StatelessWidget {
   const FactList({super.key});
@@ -324,11 +325,13 @@ class MoreScreen extends StatelessWidget {
       required this.store,
       required this.sync,
       required this.reminders,
-      required this.lock});
+      required this.lock,
+      required this.updater});
   final Store store;
   final HomeSync sync;
   final Reminders reminders;
   final AppLock lock;
+  final Updater updater;
 
   @override
   Widget build(BuildContext context) {
@@ -336,7 +339,8 @@ class MoreScreen extends StatelessWidget {
     void open(Widget screen) => Navigator.push(
         context, MaterialPageRoute<void>(builder: (_) => screen));
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(
+          16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
       children: staggered([
         Section(
           title: l.twoPhones,
@@ -390,6 +394,8 @@ class MoreScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         PhoneSettings(store: store, reminders: reminders, lock: lock),
+        const SizedBox(height: 12),
+        UpdateSection(updater: updater),
         const SizedBox(height: 12),
         Section(
           title: l.backup,

@@ -824,5 +824,73 @@
   },
   "uploads": "Last uploads",
   "uploadsText": "The last 5 at most. A phone only uploads when something was changed on it. What was changed is encrypted, so the server cannot show it.",
-  "uploadsOldServer": "The home server needs an update for this: run install.sh from the “server” folder again."
+  "uploadsOldServer": "The home server needs an update for this: run install.sh from the “server” folder again.",
+  "updates": "Updates",
+  "updateNever": "You have version {version}.",
+  "@updateNever": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNone": "You have version {version}. No newer one found (checked {date}, {time}).",
+  "@updateNone": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheck": "Check now",
+  "updateChecking": "Checking…",
+  "updateFound": "Version {version} is available",
+  "@updateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFoundText": "You have {version}. Your entries are kept. Please update both phones.",
+  "@updateFoundText": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAndroid": "Android asks once more before installing. The first time you have to allow Cycle Tracker to install apps.",
+  "updateNow": "Update ({size} MB)",
+  "@updateNow": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "updateLater": "Later",
+  "updateNews": "What's new",
+  "updateLoading": "Downloading… {percent}%",
+  "@updateLoading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateOffline": "GitHub cannot be reached right now. Please try again later.",
+  "updateDamaged": "The downloaded file is not the published one. It was deleted and not installed.",
+  "updateInstallFailed": "The installation could not be opened. You can also download the update from GitHub.",
+  "updateAuto": "Check automatically",
+  "updateAutoSub": "Once a day at GitHub. Your entries are not sent. You decide when to install.",
+  "updateIos": "This opens the release on GitHub. Download the IPA there and install it as before.",
+  "updateOpen": "Open on GitHub",
+  "updateBrowserFailed": "The browser could not be opened."
 }

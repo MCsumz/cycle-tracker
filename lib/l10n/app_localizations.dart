@@ -2121,6 +2121,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The home server needs an update for this: run install.sh from the “server” folder again.'**
   String get uploadsOldServer;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @updateNever.
+  ///
+  /// In en, this message translates to:
+  /// **'You have version {version}.'**
+  String updateNever(String version);
+
+  /// No description provided for @updateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have version {version}. No newer one found (checked {date}, {time}).'**
+  String updateNone(String version, String date, String time);
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheck;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updateChecking;
+
+  /// No description provided for @updateFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available'**
+  String updateFound(String version);
+
+  /// No description provided for @updateFoundText.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {version}. Your entries are kept. Please update both phones.'**
+  String updateFoundText(String version);
+
+  /// No description provided for @updateAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks once more before installing. The first time you have to allow Cycle Tracker to install apps.'**
+  String get updateAndroid;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ({size} MB)'**
+  String updateNow(int size);
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateNews.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateNews;
+
+  /// No description provided for @updateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String updateLoading(int percent);
+
+  /// No description provided for @updateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot be reached right now. Please try again later.'**
+  String get updateOffline;
+
+  /// No description provided for @updateDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not the published one. It was deleted and not installed.'**
+  String get updateDamaged;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The installation could not be opened. You can also download the update from GitHub.'**
+  String get updateInstallFailed;
+
+  /// No description provided for @updateAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Check automatically'**
+  String get updateAuto;
+
+  /// No description provided for @updateAutoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day at GitHub. Your entries are not sent. You decide when to install.'**
+  String get updateAutoSub;
+
+  /// No description provided for @updateIos.
+  ///
+  /// In en, this message translates to:
+  /// **'This opens the release on GitHub. Download the IPA there and install it as before.'**
+  String get updateIos;
+
+  /// No description provided for @updateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get updateOpen;
+
+  /// No description provided for @updateBrowserFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser could not be opened.'**
+  String get updateBrowserFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:cycle_tracker/widgets/glow.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
 import 'package:cycle_tracker/widgets/pull_to_sync.dart';
@@ -149,7 +150,6 @@ void main() {
     await t.pumpWidget(host(const Column(children: [
       GlowCard(color: Colors.green, radius: 24, child: Text('Karte')),
       GlowPulse(color: Colors.red, radius: 12, child: Text('Heute')),
-      NavPop(color: Colors.pink, child: Icon(Icons.today)),
     ])));
     await t.pump(const Duration(milliseconds: 600));
     expect(t.hasRunningAnimations, isTrue);
@@ -285,6 +285,78 @@ void main() {
       });
     }
   }
+
+  testWidgets('Leiste: tippen, ziehen, abbrechen', (t) async {
+    final picked = <int>[];
+    await t.pumpWidget(_Bar._host(false));
+    final bar = t.state<_BarState>(find.byType(_Bar));
+    bar.onPicked = picked.add;
+    final box = t.getRect(find.byKey(const Key('leiste')));
+    Offset at(int i) => t.getCenter(find.text('Seite $i'));
+
+    await t.tapAt(at(2));
+    await t.pumpAndSettle();
+    expect(picked, [2]);
+
+    // Mit dem Finger verschieben: gilt erst beim Loslassen.
+    var g = await t.startGesture(at(2));
+    for (var i = 0; i < 20; i++) {
+      await g.moveBy(Offset((at(0).dx - at(2).dx - 20) / 20, 0));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(picked, [2]);
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(picked, [2, 0]);
+
+    // Über den Rand hinaus bleibt es bei der letzten Seite.
+    g = await t.startGesture(at(0));
+    for (var i = 0; i < 20; i++) {
+      await g.moveBy(Offset(box.width / 10, 0));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(picked, [2, 0, 3]);
+
+    // Zurück auf dieselbe Seite wechselt nichts.
+    g = await t.startGesture(at(3));
+    await g.moveBy(const Offset(-60, 0));
+    await t.pump(const Duration(milliseconds: 300));
+    await g.moveBy(const Offset(60, 0));
+    await t.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await t.pumpAndSettle();
+    expect(picked, [2, 0, 3]);
+
+    // Schließen, während sie sich noch bewegt.
+    await t.tapAt(at(1));
+    await t.pump(const Duration(milliseconds: 50));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Leiste: für die Sprachausgabe und ohne Animationen', (t) async {
+    final handle = t.ensureSemantics();
+    await t.pumpWidget(_Bar._host(true));
+    expect(
+        t.getSemantics(find.text('Seite 0')),
+        matchesSemantics(
+            label: 'Seite 0',
+            isButton: true,
+            isSelected: true,
+            hasSelectedState: true,
+            isInMutuallyExclusiveGroup: true,
+            hasTapAction: true));
+    await t.tap(find.text('Seite 1'));
+    await t.pump();
+    await t.pump();
+    expect(t.hasRunningAnimations, isFalse);
+    expect(t.getSemantics(find.text('Seite 1')),
+        isSemantics(label: 'Seite 1', isSelected: true));
+    handle.dispose();
+  });
 }
 
 class _Page extends StatefulWidget {
@@ -312,5 +384,40 @@ class _PageState extends State<_Page> {
         onTap: () => _Page.taps.add(widget.i),
         child: Align(
             alignment: Alignment.topLeft, child: Text('Seite ${widget.i}')),
+      );
+}
+
+class _Bar extends StatefulWidget {
+  const _Bar();
+
+  static Widget _host(bool still) =>
+      host(const Align(alignment: Alignment.bottomCenter, child: _Bar()),
+          still: still);
+
+  @override
+  State<_Bar> createState() => _BarState();
+}
+
+class _BarState extends State<_Bar> {
+  var index = 0;
+  ValueChanged<int>? onPicked;
+
+  @override
+  Widget build(BuildContext context) => GlassBar(
+        key: const Key('leiste'),
+        index: index,
+        onSelected: (i) {
+          onPicked?.call(i);
+          setState(() => index = i);
+        },
+        tabs: [
+          for (var i = 0; i < 4; i++)
+            (
+              icon: Icons.circle_outlined,
+              badge: null,
+              selected: Icons.circle,
+              label: 'Seite $i'
+            ),
+        ],
       );
 }

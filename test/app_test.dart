@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'dart:convert';
@@ -17,6 +18,9 @@ import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:cycle_tracker/sync/qr_transfer.dart';
 import 'package:cycle_tracker/ui.dart';
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
+import 'package:cycle_tracker/update.dart';
+import 'package:cycle_tracker/version.dart';
+import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,6 +137,49 @@ class FakeBiometrics implements Biometrics {
   }
 }
 
+class FakeUpdates implements UpdateClient {
+  Release? release;
+  bool offline = false;
+  int asked = 0;
+  Completer<bool>? loading;
+  bool Function(double)? onProgress;
+
+  @override
+  Future<Release?> latest() async {
+    asked++;
+    if (offline) throw const SocketException('');
+    return release;
+  }
+
+  @override
+  Future<bool> download(Release r, File to, bool Function(double) p) {
+    onProgress = p;
+    return (loading = Completer()).future;
+  }
+}
+
+class FakePhone implements UpdatePhone {
+  @override
+  bool canInstall = true;
+  final installed = <String>[];
+  final opened = <Uri>[];
+  final dir = Directory.systemTemp.createTempSync('updates');
+
+  @override
+  Future<Directory> folder() async => dir;
+  @override
+  Future<void> install(File apk) async => installed.add(apk.path);
+  @override
+  Future<void> open(Uri uri) async => opened.add(uri);
+}
+
+Release release(String v) => Release(
+    v,
+    Uri.parse('https://github.com/MCsumz/cycle-tracker/releases/download/'
+        'v$v/Cycle-Tracker-$v.apk'),
+    58 << 20,
+    'a' * 64);
+
 Future<void> enterPin(WidgetTester t, String pin) async {
   for (final c in pin.split('')) {
     await t.tap(find.widgetWithText(InkWell, c));
@@ -140,6 +187,9 @@ Future<void> enterPin(WidgetTester t, String pin) async {
   }
   await t.pumpAndSettle();
 }
+
+late FakeUpdates updates;
+late FakePhone phone;
 
 Future<Store> open(WidgetTester t,
     {bool accepted = true, String language = 'de', String? pin}) async {
@@ -159,6 +209,7 @@ Future<Store> open(WidgetTester t,
     sync: sync = FakeSync(s),
     reminders: Reminders(s, notifier: notifier, now: () => clock),
     lock: AppLock(s.prefs, now: () => clock, biometrics: biometrics),
+    updater: Updater(s.prefs, client: updates, phone: phone, now: () => clock),
   ));
   await t.pumpAndSettle();
   return s;
@@ -169,6 +220,9 @@ void main() {
     notifier = FakeNotifier();
     clock = DateTime(2026, 12, 23, 12);
     biometrics = FakeBiometrics();
+    updates = FakeUpdates();
+    phone = FakePhone();
+    addTearDown(() => phone.dir.deleteSync(recursive: true));
   });
 
   testWidgets('Ungewöhnlicher Zyklus: markieren und zurücknehmen', (t) async {
@@ -722,6 +776,126 @@ void main() {
     expect(find.textContaining('Gerade:'), findsNothing);
   });
 
+  Future<void> resume(WidgetTester t) async {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed
+    ]) {
+      t.binding.handleAppLifecycleStateChanged(state);
+    }
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('Update: fragen, verschieben, laden, abbrechen, installieren',
+      (t) async {
+    updates.release = release('99.0.0');
+    await open(t);
+    expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
+    await t.tap(find.text('Später'));
+    await t.pumpAndSettle();
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+
+    // Nicht bei jedem Öffnen fragen und suchen, erst nach 3 Tagen wieder.
+    clock = clock.add(const Duration(hours: 5));
+    await resume(t);
+    expect(updates.asked, 1);
+    clock = clock.add(const Duration(days: 2));
+    await resume(t);
+    expect(updates.asked, 2);
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+    clock = clock.add(const Duration(days: 1));
+    await resume(t);
+    expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
+
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    expect(updates.onProgress!(.421), isTrue);
+    await t.pump();
+    expect(find.text('Wird geladen… 42 %'), findsOneWidget);
+    await t.tap(find.text('Abbrechen'));
+    expect(updates.onProgress!(.5), isFalse);
+    updates.loading!.complete(false);
+    await t.pumpAndSettle();
+    expect(phone.installed, isEmpty);
+
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    updates.loading!.complete(true);
+    await t.pumpAndSettle();
+    expect(phone.installed.single, endsWith('/Cycle-Tracker-99.0.0.apk'));
+
+    // Falsche Prüfsumme: Meldung statt Installation.
+    await t.tap(find.text('Aktualisieren (58 MB)'));
+    await t.pump();
+    updates.loading!.completeError(DamagedFile());
+    await t.pumpAndSettle();
+    expect(find.textContaining('nicht die veröffentlichte'), findsOneWidget);
+    expect(phone.installed, hasLength(1));
+
+    await t.tap(find.text('Was ist neu'));
+    expect('${phone.opened.single}',
+        'https://github.com/MCsumz/cycle-tracker/releases/tag/v99.0.0');
+  });
+
+  testWidgets('Update: unter Mehr suchen und ausschalten', (t) async {
+    updates.offline = true;
+    await open(t);
+    // Im Hintergrund keine Fehlermeldung.
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('Automatisch suchen'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
+    expect(find.text('Du hast Version $appVersion.'), findsOneWidget);
+    expect(find.textContaining('nicht erreichbar'), findsNothing);
+    await t.ensureVisible(find.text('Jetzt suchen'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Jetzt suchen'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('nicht erreichbar'), findsOneWidget);
+    updates.offline = false;
+    updates.release = release('0.0.1');
+    await t.tap(find.text('Jetzt suchen'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Keine neuere gefunden'), findsOneWidget);
+
+    await t.ensureVisible(find.text('Automatisch suchen'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Automatisch suchen'));
+    await t.pumpAndSettle();
+    final asked = updates.asked;
+    updates.release = release('99.0.0');
+    clock = clock.add(const Duration(days: 9));
+    await resume(t);
+    expect(updates.asked, asked);
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+  });
+
+  testWidgets('Update: fragt nicht über der Sperre', (t) async {
+    updates.release = release('99.0.0');
+    biometrics.ok = false;
+    await open(t, pin: '2580');
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+    await enterPin(t, '2580');
+    expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
+  });
+
+  testWidgets('Update: am iPhone öffnet sich GitHub', (t) async {
+    updates.release = release('99.0.0');
+    phone.canInstall = false;
+    await open(t);
+    expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
+    expect(find.textContaining('Aktualisieren ('), findsNothing);
+    await t.tap(find.text('Auf GitHub öffnen'));
+    await t.pumpAndSettle();
+    expect('${phone.opened.single}',
+        'https://github.com/MCsumz/cycle-tracker/releases/tag/v99.0.0');
+    expect(updates.loading, isNull);
+    expect(phone.installed, isEmpty);
+  });
+
   testWidgets('Vorschaubild nur ohne App-Sperre', (t) async {
     final calls = <Object?>[];
     const channel = MethodChannel('cycle_tracker/preview');
@@ -952,8 +1126,7 @@ void main() {
         Icons.more_horiz
       ]) {
         await t.tap(find
-            .descendant(
-                of: find.byType(NavigationBar), matching: find.byIcon(icon))
+            .descendant(of: find.byType(GlassBar), matching: find.byIcon(icon))
             .last);
         await t.pumpAndSettle();
         expect(t.takeException(), isNull, reason: '$language $icon');

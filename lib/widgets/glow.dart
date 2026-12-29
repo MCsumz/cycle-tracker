@@ -141,73 +141,6 @@ class _Pulse extends CustomPainter {
   bool shouldRepaint(_Pulse old) => true;
 }
 
-/// Für das gewählte Symbol der Leiste unten: hüpft beim Erscheinen kurz und
-/// leuchtet dabei.
-class NavPop extends StatefulWidget {
-  const NavPop({super.key, required this.child, required this.color});
-  final Widget child;
-  final Color color;
-
-  @override
-  State<NavPop> createState() => _NavPopState();
-}
-
-class _NavPopState extends State<NavPop> with SingleTickerProviderStateMixin {
-  late final _run = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 700));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_run.isAnimating || _run.isCompleted) return;
-    if (motionOff(context)) {
-      _run.value = 1;
-    } else {
-      _run.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _run,
-        builder: (context, child) {
-          final v = _run.value;
-          final up = _part(v, 0, .3, Curves.easeOut);
-          final down = _part(v, .3, 1, Curves.elasticOut);
-          final scale = 1 + .22 * up - .22 * down;
-          final glow = sin(_part(v, 0, .8) * pi);
-          return CustomPaint(
-            painter: glow <= 0 ? null : _IconGlow(widget.color, glow),
-            child: Transform.scale(scale: scale, child: child),
-          );
-        },
-        child: widget.child,
-      );
-}
-
-class _IconGlow extends CustomPainter {
-  _IconGlow(this.color, this.g);
-  final Color color;
-  final double g;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawCircle(
-      size.center(Offset.zero),
-      size.shortestSide * (.5 + .25 * g),
-      Paint()
-        ..color = color.withValues(alpha: .55 * g)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
-
-  @override
-  bool shouldRepaint(_IconGlow old) => old.g != g || old.color != color;
-}
-
 /// Leuchtet hinter seinem Kind ruhig auf und ab, solange es zu sehen ist.
 class Halo extends StatelessWidget {
   const Halo(
@@ -226,6 +159,7 @@ class Halo extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Breathe(
+              duration: const Duration(milliseconds: 5000),
               builder: (context, t) =>
                   CustomPaint(painter: _HaloPainter(t, color, radius)),
             ),
@@ -243,12 +177,12 @@ class _HaloPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (t.value <= 0) return;
+    final v = .4 + .6 * t.value;
     canvas.drawRRect(
-      RRect.fromRectAndRadius((Offset.zero & size).inflate(1 + 2 * t.value),
-          Radius.circular(radius)),
+      RRect.fromRectAndRadius(
+          (Offset.zero & size).inflate(1 + 2 * v), Radius.circular(radius)),
       Paint()
-        ..color = color.withValues(alpha: .8 * t.value)
+        ..color = color.withValues(alpha: .8 * v)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
   }

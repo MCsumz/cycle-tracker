@@ -62,7 +62,8 @@ class SyncList extends StatelessWidget {
         listenable: sync,
         builder: (context, _) {
           Widget list(ScrollPhysics physics) => ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: EdgeInsets.fromLTRB(
+                    16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
                 physics: physics,
                 children: [
                   if (sync.configured) _StatusLine(sync: sync),
@@ -102,6 +103,8 @@ class SyncPage extends StatelessWidget {
                   children: [
                     if (sync.configured) _StatusLine(sync: sync),
                     Expanded(child: child),
+                    // Platz für die Leiste aus Glas.
+                    SizedBox(height: MediaQuery.paddingOf(context).bottom),
                   ],
                 ),
               ),
