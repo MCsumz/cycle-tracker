@@ -120,7 +120,7 @@ flutter build apk --release --target-platform android-arm,android-arm64
 flutter build ios --release --no-codesign
 ```
 
-The sync tests start the real server and need `python3`. `android/key.properties` and the signing key are not in the repository. Updates only install over the old version if signed with the same key. Raise the number after the `+` in `pubspec.yaml` before each release.
+The sync tests start the real server and need `python3`. `android/key.properties` and the signing key are not in the repository. Updates only install over the old version if signed with the same key. Raise the number after the `+` in `pubspec.yaml` before each release. `sh tool/release.sh` tests, builds and publishes a version.
 
 Texts are in `lib/l10n/*.arb`. `sh tool/readme_screens.sh` recreates the pictures in this README (needs a Mac, as only the real app can draw the glass menu), `flutter test --update-goldens tool/screens_test.dart` the test screenshots in `docs/screens`.
 
