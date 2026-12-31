@@ -886,9 +886,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Version 99.0.0 ist da'), findsNothing);
 
-    // Beim Zurückkommen höchstens alle 15 Minuten suchen, und nach Später
+    // Beim Zurückkommen höchstens alle 5 Minuten suchen, und nach Später
     // erst in 3 Tagen wieder fragen.
-    clock = clock.add(const Duration(minutes: 14));
+    clock = clock.add(const Duration(minutes: 4));
     await resume(t);
     expect(updates.asked, 1);
     clock = clock.add(const Duration(days: 2));
@@ -943,8 +943,7 @@ void main() {
     expect(find.text('Version 99.0.1 ist da'), findsOneWidget);
   });
 
-  testWidgets('Update: jedes Öffnen sucht, auch gleich noch einmal',
-      (t) async {
+  testWidgets('Update: jedes Öffnen sucht, auch gleich noch einmal', (t) async {
     updates.release = null;
     final s = await open(t);
     expect(updates.asked, 1);
@@ -962,6 +961,74 @@ void main() {
     await t.pumpAndSettle();
     expect(updates.asked, 2);
     expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
+  });
+
+  testWidgets('Update: weggewischt kommt es beim nächsten Start wieder',
+      (t) async {
+    updates.release = release('99.0.0');
+    final s = await open(t);
+    await t.tapAt(const Offset(195, 20));
+    await t.pumpAndSettle();
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+    clock = clock.add(const Duration(hours: 1));
+    await resume(t);
+    expect(updates.asked, 2);
+    expect(find.text('Version 99.0.0 ist da'), findsNothing);
+    // Eine neuere wird trotzdem gezeigt.
+    updates.release = release('99.0.1');
+    clock = clock.add(const Duration(hours: 1));
+    await resume(t);
+    expect(find.text('Version 99.0.1 ist da'), findsOneWidget);
+    await t.tapAt(const Offset(195, 20));
+    await t.pumpAndSettle();
+    final next =
+        Updater(s.prefs, client: updates, phone: phone, now: () => clock);
+    expect(next.shouldAsk, isTrue);
+  });
+
+  test('Update: Später gilt nur für diese Version, und Fehler nur kurz',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    Updater start([String current = '98.0.0']) => Updater(prefs,
+        client: updates, phone: phone, current: current, now: () => clock);
+    updates.release = release('99.0.0');
+    var u = start();
+    await u.checkIfDue();
+    await u.later();
+    expect(u.shouldAsk, isFalse);
+    expect(start().shouldAsk, isFalse);
+    updates.release = release('99.0.1');
+    u = start();
+    await u.checkIfDue();
+    expect(u.shouldAsk, isTrue);
+
+    // Kein Netz: nach einer Minute noch einmal, sonst nach fünf.
+    updates
+      ..offline = true
+      ..asked = 0;
+    u = start();
+    await u.checkIfDue();
+    await u.checkIfDue();
+    expect(updates.asked, 1);
+    updates.offline = false;
+    clock = clock.add(const Duration(minutes: 1));
+    await u.checkIfDue();
+    expect(updates.asked, 2);
+    clock = clock.add(const Duration(minutes: 4));
+    await u.checkIfDue();
+    expect(updates.asked, 2);
+    clock = clock.add(const Duration(minutes: 1));
+    await u.checkIfDue();
+    expect(updates.asked, 3);
+
+    // Gewünscht, aber von Hand installiert: Die nächste wird angeboten.
+    await prefs.setInt('update_wanted', clock.millisecondsSinceEpoch);
+    updates.release = release('99.0.2');
+    u = start('99.0.1');
+    await u.checkIfDue();
+    expect(u.wanted, isFalse);
+    expect(u.shouldAsk, isTrue);
   });
 
   testWidgets('Update: Neuigkeiten im Fenster und auf der eigenen Seite',

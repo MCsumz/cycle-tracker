@@ -2,6 +2,13 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.3 - 2026-12-31
+
+- Updates: *Later* now puts off only that one version for three days, a newer one is offered right away. Closing the window without an answer brings it back the next time you start the app.
+- It looks again after 5 minutes when you come back to the app, or after 1 minute if there was no connection.
+- An update you installed by hand no longer keeps the next one from being offered.
+- The calculation is unchanged.
+
 ## 0.8.2 - 2026-12-31
 
 - Updates: the app now looks for a new version each time you open it, not just once a day. When you come back to it, every 15 minutes at most. *Later* and *Skip this version* work as before.

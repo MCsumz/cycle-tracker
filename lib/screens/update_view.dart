@@ -7,10 +7,10 @@ import '../version.dart';
 import 'changes_screen.dart';
 import 'log_screen.dart';
 
-/// Zeigt die neue Version oder den Stand. Wegwischen gilt als Später, außer
-/// das Update läuft schon.
+/// Zeigt die neue Version oder den Stand. Weggewischt kommt sie beim nächsten
+/// Start wieder, Später gilt drei Tage.
 Future<void> showUpdateSheet(BuildContext context, Updater updater) async {
-  await showModalBottomSheet<void>(
+  final answered = await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
@@ -19,7 +19,7 @@ Future<void> showUpdateSheet(BuildContext context, Updater updater) async {
   );
   // Läuft es schon, bedeutet Schließen nicht Abbrechen: Es lädt weiter und
   // öffnet dann die Installation.
-  if (updater.available != null && !updater.wanted) await updater.later();
+  if (!(answered ?? false)) updater.closed();
 }
 
 class UpdateSheet extends StatelessWidget {
@@ -169,7 +169,10 @@ class UpdateSheet extends StatelessWidget {
           ),
           Expanded(
             child: TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () {
+                updater.later();
+                Navigator.pop(context, true);
+              },
               child: Text(l.updateLater),
             ),
           ),

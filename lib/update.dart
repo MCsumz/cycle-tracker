@@ -219,17 +219,24 @@ class Updater extends ChangeNotifier {
       : _now = now ?? DateTime.now {
     final r = Release.decode(prefs.getString(_foundKey));
     if (r != null && r.newerThan(current)) _available = r;
+    // Schon installiert, vielleicht von Hand. Sonst gälte die nächste Version
+    // noch stundenlang als gewünscht und würde nicht angeboten.
+    if (_available == null) unawaited(prefs.remove(_wantedKey));
   }
 
   static const _autoKey = 'update_auto';
   static const _checkedKey = 'update_checked';
   static const _foundKey = 'update_found';
   static const _laterKey = 'update_later';
+  static const _laterVersionKey = 'update_later_version';
   static const _wantedKey = 'update_wanted';
   static const _skippedKey = 'update_skipped';
 
   /// Beim Öffnen der App immer, beim Zurückkommen höchstens so oft.
-  static const every = Duration(minutes: 15);
+  static const every = Duration(minutes: 5);
+
+  /// Nach einem Fehlschlag früher, etwa weil das Handy noch kein Netz hatte.
+  static const again = Duration(minutes: 1);
   static const postpone = Duration(days: 3);
 
   /// So lange gilt ein Tippen auf Aktualisieren, auch wenn die App dazwischen
@@ -249,6 +256,10 @@ class Updater extends ChangeNotifier {
 
   /// Zuletzt versucht, seit die App läuft.
   DateTime? _tried;
+  bool _reached = false;
+
+  /// Seit dem Start gezeigt und ohne Antwort geschlossen.
+  String? _closed;
   bool _cancel = false;
   bool _front = true;
 
@@ -291,7 +302,9 @@ class Updater extends ChangeNotifier {
       auto &&
       _available != null &&
       !skipped &&
-      !_within(_time(_laterKey), postpone);
+      _available!.version != _closed &&
+      !(_available!.version == prefs.getString(_laterVersionKey) &&
+          _within(_time(_laterKey), postpone));
 
   /// Diese Version auslassen. Unter Mehr gibt es sie weiterhin, aber die
   /// geladene Datei braucht nur Platz.
@@ -307,13 +320,20 @@ class Updater extends ChangeNotifier {
     await tidy();
   }
 
+  /// Verschiebt nur diese Version, eine neuere wird trotzdem angeboten.
   Future<void> later() async {
+    final r = _available;
+    if (r == null) return;
+    await prefs.setString(_laterVersionKey, r.version);
     await prefs.setInt(_laterKey, _now().millisecondsSinceEpoch);
     notifyListeners();
   }
 
+  /// Das Fenster ging ohne Antwort zu: erst beim nächsten Start wieder.
+  void closed() => _closed = _available?.version;
+
   Future<void> checkIfDue() async {
-    if (!auto || _within(_tried, every)) return;
+    if (!auto || _within(_tried, _reached ? every : again)) return;
     await check();
     // Beim Suchen im Hintergrund stört eine Fehlermeldung nur.
     if (error == UpdateError.offline) {
@@ -326,10 +346,12 @@ class Updater extends ChangeNotifier {
     if (checking || progress != null) return;
     checking = true;
     _tried = _now();
+    _reached = false;
     error = null;
     notifyListeners();
     try {
       final r = await client.latest();
+      _reached = true;
       if (r?.version != _available?.version) ready = false;
       _available = r != null && r.newerThan(current) ? r : null;
       await prefs.setInt(_checkedKey, _now().millisecondsSinceEpoch);
