@@ -2,6 +2,11 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.2 - 2026-12-31
+
+- Updates: the app now looks for a new version each time you open it, not just once a day. When you come back to it, every 15 minutes at most. *Later* and *Skip this version* work as before.
+- The calculation is unchanged.
+
 ## 0.8.1 - 2026-12-31
 
 - Syncing by pulling down: push the symbol up to put it away while it runs. The sync itself goes on.

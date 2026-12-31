@@ -1335,7 +1335,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateAutoSub =>
-      'Once a day at GitHub. Your entries are not sent. You decide when to install.';
+      'Each time you open the app, at GitHub. Your entries are not sent. You decide when to install.';
 
   @override
   String get updateIos =>

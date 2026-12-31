@@ -886,8 +886,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Version 99.0.0 ist da'), findsNothing);
 
-    // Nicht bei jedem Öffnen fragen und suchen, erst nach 3 Tagen wieder.
-    clock = clock.add(const Duration(hours: 5));
+    // Beim Zurückkommen höchstens alle 15 Minuten suchen, und nach Später
+    // erst in 3 Tagen wieder fragen.
+    clock = clock.add(const Duration(minutes: 14));
     await resume(t);
     expect(updates.asked, 1);
     clock = clock.add(const Duration(days: 2));
@@ -940,6 +941,27 @@ void main() {
     clock = clock.add(const Duration(days: 1));
     await resume(t);
     expect(find.text('Version 99.0.1 ist da'), findsOneWidget);
+  });
+
+  testWidgets('Update: jedes Öffnen sucht, auch gleich noch einmal',
+      (t) async {
+    updates.release = null;
+    final s = await open(t);
+    expect(updates.asked, 1);
+    // Neu gestartet, inzwischen ist eine Version erschienen.
+    updates.release = release('99.0.0');
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(CycleTrackerApp(
+      store: s,
+      sync: FakeSync(s),
+      reminders: Reminders(s, notifier: notifier, now: () => clock),
+      lock: AppLock(s.prefs, now: () => clock, biometrics: biometrics),
+      updater:
+          Updater(s.prefs, client: updates, phone: phone, now: () => clock),
+    ));
+    await t.pumpAndSettle();
+    expect(updates.asked, 2);
+    expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
   });
 
   testWidgets('Update: Neuigkeiten im Fenster und auf der eigenen Seite',

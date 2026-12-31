@@ -228,7 +228,8 @@ class Updater extends ChangeNotifier {
   static const _wantedKey = 'update_wanted';
   static const _skippedKey = 'update_skipped';
 
-  static const every = Duration(hours: 24);
+  /// Beim Öffnen der App immer, beim Zurückkommen höchstens so oft.
+  static const every = Duration(minutes: 15);
   static const postpone = Duration(days: 3);
 
   /// So lange gilt ein Tippen auf Aktualisieren, auch wenn die App dazwischen
@@ -238,9 +239,6 @@ class Updater extends ChangeNotifier {
   /// So oft geht es nach einer Unterbrechung von selbst weiter.
   static const _retries = 5;
 
-  /// Nach einem Fehlschlag, zum Beispiel ohne Internet.
-  static const _retry = Duration(hours: 1);
-
   final SharedPreferences prefs;
   final UpdateClient client;
   final UpdatePhone phone;
@@ -248,7 +246,9 @@ class Updater extends ChangeNotifier {
   final DateTime Function() _now;
 
   Release? _available;
-  DateTime? _failed;
+
+  /// Zuletzt versucht, seit die App läuft.
+  DateTime? _tried;
   bool _cancel = false;
   bool _front = true;
 
@@ -313,7 +313,7 @@ class Updater extends ChangeNotifier {
   }
 
   Future<void> checkIfDue() async {
-    if (!auto || _within(lastCheck, every) || _within(_failed, _retry)) return;
+    if (!auto || _within(_tried, every)) return;
     await check();
     // Beim Suchen im Hintergrund stört eine Fehlermeldung nur.
     if (error == UpdateError.offline) {
@@ -325,13 +325,13 @@ class Updater extends ChangeNotifier {
   Future<void> check() async {
     if (checking || progress != null) return;
     checking = true;
+    _tried = _now();
     error = null;
     notifyListeners();
     try {
       final r = await client.latest();
       if (r?.version != _available?.version) ready = false;
       _available = r != null && r.newerThan(current) ? r : null;
-      _failed = null;
       await prefs.setInt(_checkedKey, _now().millisecondsSinceEpoch);
       if (_available == null) {
         await prefs.remove(_foundKey);
@@ -341,7 +341,6 @@ class Updater extends ChangeNotifier {
       appLog.add('update: newest is ${r?.version}');
     } catch (e) {
       appLog.error('update check', e);
-      _failed = _now();
       error = UpdateError.offline;
     } finally {
       checking = false;
