@@ -143,6 +143,59 @@ void main() {
     await t.pumpAndSettle();
   });
 
+  // Erst allein losgeschickt und ein Bild später zu den Seiten zurückgerufen,
+  // sprang sie vor: je weiter der Weg und je langsamer das Bild, desto mehr.
+  for (final (from, to) in [(0, 3), (3, 0), (0, 2), (3, 1), (0, 1)]) {
+    for (final first in [16, 50]) {
+      testWidgets(
+          'Die Linse springt nicht auf dem Weg von $from nach $to, '
+          'erstes Bild $first ms', (t) async {
+        await t.pumpWidget(_Both.host([]));
+        Offset tab(int i) => t.getCenter(find.descendant(
+            of: find.byType(GlassBar), matching: find.text('Tab $i')).first);
+        double lens() {
+          final clip = find
+              .descendant(
+                  of: find.byType(GlassBar), matching: find.byType(ClipPath))
+              .last;
+          final box = t.renderObject<RenderBox>(clip);
+          return box
+              .localToGlobal(t
+                  .widget<ClipPath>(clip)
+                  .clipper!
+                  .getClip(box.size)
+                  .getBounds()
+                  .center)
+              .dx;
+        }
+
+        final start = tab(from).dx;
+        final way = tab(to).dx - start;
+        final goal = tab(to);
+        if (from != 0) {
+          await t.tapAt(tab(from));
+          await t.pumpAndSettle();
+        }
+        final finger = await t.startGesture(goal);
+        await t.pump(const Duration(milliseconds: 16));
+        await t.pump(const Duration(milliseconds: 50));
+        await finger.up();
+        await t.pump();
+        final along = <double>[0];
+        for (var i = 0; i < 70; i++) {
+          await t.pump(Duration(milliseconds: i == 0 ? first : 16));
+          along.add((lens() - start) / way);
+        }
+        final all = along.map((x) => x.toStringAsFixed(3)).join(' ');
+        for (var i = 1; i < along.length; i++) {
+          expect(along[i], greaterThan(along[i - 1] - .004),
+              reason: 'Bild $i von $all');
+        }
+        expect(along.last, moreOrLessEquals(1, epsilon: .01));
+      });
+    }
+  }
+
   testWidgets('Seiten und Leiste bewegen sich zusammen', (t) async {
     final picked = <int>[];
     await t.pumpWidget(_Both.host(picked));

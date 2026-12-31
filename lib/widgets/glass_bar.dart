@@ -139,7 +139,15 @@ class _GlassBarState extends State<GlassBar>
       _listen(widget.drag);
     }
     if (old.index != widget.index && !_lens.held) {
-      _lens.target = widget.index.toDouble();
+      final drag = widget.drag;
+      final along = drag != null &&
+          !motionOff(context) &&
+          drag.passesOthers(widget.index);
+      // Von Anfang an mit den Seiten: Allein losgeschickt sprang sie vor und
+      // wurde ein Bild später zurückgeholt.
+      _lens
+        ..follows = along
+        ..target = along ? drag.pages! : widget.index.toDouble();
       _move();
     }
   }

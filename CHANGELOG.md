@@ -2,6 +2,11 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.4 - 2026-12-31
+
+- Menu: tapping from the first page straight to the last, or back, the glass lens no longer jumps ahead and back at the start. It glides along with the pages all the way.
+- The calculation is unchanged.
+
 ## 0.8.3 - 2026-12-31
 
 - Updates: *Later* now puts off only that one version for three days, a newer one is offered right away. Closing the window without an answer brings it back the next time you start the app.
