@@ -1261,6 +1261,14 @@ void main() {
       expect(phone.dir.listSync(), isEmpty);
     });
 
+    test('Später: nach einem Abriss geht es nicht von selbst weiter', () async {
+      final updater = start();
+      await prefs.setInt('update_wanted', clock.millisecondsSinceEpoch);
+      await updater.later();
+      expect(updater.wanted, isFalse);
+      expect(start().wanted, isFalse);
+    });
+
     test('ausgelassen und doch geladen bleibt es liegen', () async {
       final updater = start();
       await updater.skip();

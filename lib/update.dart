@@ -325,6 +325,7 @@ class Updater extends ChangeNotifier {
   Future<void> later() async {
     final r = _available;
     if (r == null) return;
+    await prefs.remove(_wantedKey);
     await prefs.setString(_laterVersionKey, r.version);
     await prefs.setInt(_laterKey, _now().millisecondsSinceEpoch);
     notifyListeners();
