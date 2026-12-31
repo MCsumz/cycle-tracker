@@ -3,16 +3,25 @@ import 'package:flutter/services.dart';
 
 import 'motion.dart';
 
+/// Ein Abgleich, vom Loslassen bis zum Ende.
+class PullRun {
+  bool _dismissed = false;
+
+  /// Das Zeichen wurde weggeschoben. Er läuft weiter, meldet sich aber nicht.
+  bool get dismissed => _dismissed;
+}
+
 /// Von oben nach unten ziehen startet [onSync] beim Loslassen. Anders als
 /// beim RefreshIndicator zählt nicht, wie weit man darüber hinaus gezogen
-/// hat: Ein Stück zurückschieben bricht immer gleich ab.
+/// hat: Ein Stück zurückschieben bricht immer gleich ab. Läuft es schon,
+/// schiebt man das Zeichen nach oben weg.
 class PullToSync extends StatefulWidget {
   const PullToSync(
       {super.key,
       required this.onSync,
       required this.label,
       required this.builder});
-  final Future<void> Function() onSync;
+  final Future<void> Function(PullRun run) onSync;
 
   /// Für die Sprachausgabe, während es läuft.
   final String label;
@@ -31,12 +40,19 @@ class _PullToSyncState extends State<PullToSync>
   static const _arm = 110.0;
   static const _disarm = 95.0;
 
+  /// Dort steht das Zeichen, solange es läuft.
+  static const _rest = .7;
+
   late final _pull = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 260));
   late final _physics = _PullPhysics(this);
   bool _fromTop = false;
   bool _armed = false;
-  bool _running = false;
+  PullRun? _run;
+
+  /// So weit nach oben geschoben, geht das Zeichen eines laufenden weg.
+  static const _away = 48.0;
+  double _pushed = 0;
 
   /// Nimmt [delta] auf und gibt zurück, was für die Liste übrig bleibt.
   double _drag(double delta) {
@@ -53,11 +69,23 @@ class _PullToSyncState extends State<PullToSync>
     return delta > 0 ? 0 : delta - (after - before);
   }
 
+  /// Der Finger schiebt, während es läuft.
+  void _push(double delta) {
+    final run = _run;
+    if (run == null) return;
+    _pushed = (_pushed - delta).clamp(0.0, _away);
+    _pull.value = _rest * (1 - .6 * _pushed / _away);
+    if (_pushed < _away) return;
+    run._dismissed = true;
+    setState(() => _run = null);
+    _slideTo(0);
+  }
+
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     if (n is ScrollStartNotification) {
       _fromTop = n.dragDetails != null &&
-          !_running &&
+          _run == null &&
           n.metrics.pixels <= n.metrics.minScrollExtent;
     } else if (n is ScrollEndNotification && _fromTop) {
       _fromTop = false;
@@ -66,6 +94,9 @@ class _PullToSyncState extends State<PullToSync>
       } else {
         _slideTo(0);
       }
+    } else if (n is ScrollEndNotification && _pushed > 0) {
+      _pushed = 0;
+      if (_run != null) _slideTo(_rest);
     }
     return false;
   }
@@ -79,16 +110,18 @@ class _PullToSyncState extends State<PullToSync>
   }
 
   Future<void> _sync() async {
+    final run = PullRun();
+    _pushed = 0;
     setState(() {
       _armed = false;
-      _running = true;
+      _run = run;
     });
-    _slideTo(.7);
+    _slideTo(_rest);
     try {
-      await widget.onSync();
+      await widget.onSync(run);
     } finally {
-      if (mounted) {
-        setState(() => _running = false);
+      if (mounted && _run == run) {
+        setState(() => _run = null);
         _slideTo(0);
       }
     }
@@ -116,7 +149,7 @@ class _PullToSyncState extends State<PullToSync>
               child: IgnorePointer(
                 child: AnimatedBuilder(
                   animation: _pull,
-                  builder: (context, _) => _pull.value == 0 && !_running
+                  builder: (context, _) => _pull.value == 0 && _run == null
                       ? const SizedBox()
                       : Center(child: _badge(context)),
                 ),
@@ -154,7 +187,7 @@ class _PullToSyncState extends State<PullToSync>
               ),
             ],
           ),
-          child: _running
+          child: _run != null
               ? Padding(
                   padding: const EdgeInsets.all(11),
                   child: CircularProgressIndicator(
@@ -183,6 +216,7 @@ class _PullPhysics extends AlwaysScrollableScrollPhysics {
 
   @override
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    pull._push(offset);
     final pulling = pull._pull.value > 0;
     if (pull._fromTop &&
         position.pixels <= position.minScrollExtent &&

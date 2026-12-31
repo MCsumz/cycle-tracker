@@ -24,11 +24,13 @@ String _statusText(AppLocalizations l, HomeSync s) => s.running
       };
 
 /// Von Hand abgleichen und das Ergebnis kurz melden.
-Future<void> syncNow(BuildContext context, HomeSync sync) async {
+/// Mit [run] nur, wenn das Zeichen nicht inzwischen weggeschoben wurde.
+Future<void> syncNow(BuildContext context, HomeSync sync,
+    [PullRun? run]) async {
   final l = context.l;
   final messenger = ScaffoldMessenger.of(context);
   final ok = await sync.sync();
-  if (!sync.configured) return;
+  if (!sync.configured || (run?.dismissed ?? false)) return;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -72,7 +74,7 @@ class SyncList extends StatelessWidget {
               );
           return sync.configured
               ? PullToSync(
-                  onSync: () => syncNow(context, sync),
+                  onSync: (run) => syncNow(context, sync, run),
                   label: context.l.syncRunning,
                   builder: (_, physics) => list(physics))
               : list(const AlwaysScrollableScrollPhysics());
@@ -91,7 +93,7 @@ class SyncPage extends StatelessWidget {
         listenable: sync,
         builder: (context, _) => LayoutBuilder(
           builder: (context, size) => PullToSync(
-            onSync: () => syncNow(context, sync),
+            onSync: (run) => syncNow(context, sync, run),
             label: context.l.syncRunning,
             builder: (_, physics) => SingleChildScrollView(
               physics: sync.configured
@@ -125,6 +127,7 @@ class _StatusLine extends StatelessWidget {
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute<void>(
+          settings: const RouteSettings(name: 'SyncScreen'),
           builder: (_) => SyncScreen(store: sync.store, sync: sync),
         ),
       ),

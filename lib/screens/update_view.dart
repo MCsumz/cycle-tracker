@@ -215,7 +215,10 @@ class AppSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     void open(Widget screen) => Navigator.push(
-        context, MaterialPageRoute<void>(builder: (_) => screen));
+        context,
+        MaterialPageRoute<void>(
+            settings: RouteSettings(name: '${screen.runtimeType}'),
+            builder: (_) => screen));
     return Section(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Column(

@@ -378,6 +378,7 @@ void main() {
           'Ziehen gleicht ab, Zurückschieben bricht ab: '
           '${platform.name}, $rows Zeilen', (t) async {
         var syncs = 0;
+        PullRun? last;
         final scroll = ScrollController();
         addTearDown(scroll.dispose);
         await t.pumpWidget(MaterialApp(
@@ -385,7 +386,8 @@ void main() {
           home: Scaffold(
             body: PullToSync(
               label: 'läuft',
-              onSync: () async {
+              onSync: (run) async {
+                last = run;
                 syncs++;
                 await Future<void>.delayed(const Duration(seconds: 1));
               },
@@ -441,6 +443,24 @@ void main() {
         await t.pumpAndSettle();
         expect(syncs, 1);
         expect(find.byType(CircularProgressIndicator), findsNothing);
+
+        // Ein laufendes lässt sich nach oben wegschieben, ein Stück ist zu
+        // wenig.
+        await (await pull(300)).up();
+        await t.pump(const Duration(milliseconds: 300));
+        expect(syncs, 2);
+        await (await pull(-40)).up();
+        await t.pump(const Duration(milliseconds: 100));
+        expect(last!.dismissed, isFalse);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        await (await pull(-90)).up();
+        await t.pump(const Duration(milliseconds: 300));
+        expect(last!.dismissed, isTrue);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        await t.pumpAndSettle(const Duration(seconds: 1));
+        scroll.jumpTo(0);
+        await t.pump();
+        syncs = 1;
 
         // Ganz zurück und weiter hinauf blättert normal.
         if (rows == 60) {

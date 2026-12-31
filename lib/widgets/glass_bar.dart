@@ -181,7 +181,9 @@ class _GlassBarState extends State<GlassBar>
   double _under(Offset p) => (p.dx - _inset) / _width - .5;
 
   void _dragStart(DragStartDetails d) {
-    _lens.held = true;
+    _lens
+      ..follows = false
+      ..held = true;
     _grab = _lens.center - _under(d.localPosition);
     _near = _lens.center.round().clamp(0, _end);
   }

@@ -2,6 +2,12 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.1 - 2026-12-31
+
+- Syncing by pulling down: push the symbol up to put it away while it runs. The sync itself goes on.
+- The log now lies in a small file of its own instead of the settings and keeps more. It measures how smoothly each page runs against the real speed of the screen, such as 120 Hz.
+- The calculation is unchanged.
+
 ## 0.8.0 - 2026-12-29
 
 - The menu is now real liquid glass on Android and iPhone: the page shines through, softly blurred, the edge bends the light like curved glass and the lens magnifies what is under it. One shader does all of it in a single step, so it stays light for the phone.

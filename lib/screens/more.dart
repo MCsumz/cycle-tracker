@@ -502,7 +502,10 @@ class MoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     void open(Widget screen) => Navigator.push(
-        context, MaterialPageRoute<void>(builder: (_) => screen));
+        context,
+        MaterialPageRoute<void>(
+            settings: RouteSettings(name: '${screen.runtimeType}'),
+            builder: (_) => screen));
     return ListView(
       padding: EdgeInsets.fromLTRB(
           16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app_lock.dart';
 import 'log.dart';
@@ -24,15 +25,18 @@ import 'widgets/motion.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = await Store.load();
-  appLog.init(store.prefs);
+  unawaited(appLog.init(store.prefs, getApplicationSupportDirectory()));
   appLog.add('start $appVersion');
   final show = FlutterError.onError;
   FlutterError.onError = (d) {
     appLog.error('error', d.exception, d.stack);
+    // Vielleicht gibt es kein Später.
+    unawaited(appLog.save());
     show?.call(d);
   };
   PlatformDispatcher.instance.onError = (e, stack) {
     appLog.error('error', e, stack);
+    unawaited(appLog.save());
     return false;
   };
   WidgetsBinding.instance.addTimingsCallback(frames.onTimings);
@@ -74,6 +78,7 @@ class CycleTrackerApp extends StatelessWidget {
         builder: (context, _) => MaterialApp(
           title: 'Cycle Tracker',
           debugShowCheckedModeBanner: false,
+          navigatorObservers: [frames],
           theme: buildTheme(Brightness.light, store.accent),
           darkTheme: buildTheme(Brightness.dark, store.accent),
           themeMode: store.themeMode,
@@ -208,6 +213,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.hidden) {
       widget.sync.setForeground(false);
       frames.flush();
+      unawaited(appLog.save());
     }
   }
 
