@@ -53,4 +53,7 @@ gh release list -R $REPO --limit 50 --json tagName --jq '.[3:][].tagName' |
     gh release delete "$old" -R $REPO --yes
     rm -f "$OUT/Cycle-Tracker-${old#v}.apk" "$OUT/Cycle-Tracker-${old#v}.ipa"
   done
+# From there the Mac puts it onto the iPhone within minutes, if it is set up so.
+PHONE="$HOME/iPhone Apps/Cycle Tracker"
+[ ! -d "$PHONE" ] || cp "$OUT/Cycle-Tracker-$V.ipa" "$PHONE/"
 echo "$V is out."
