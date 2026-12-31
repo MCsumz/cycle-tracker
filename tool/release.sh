@@ -28,6 +28,8 @@ grep -q "^## $V " CHANGELOG.md || { echo "CHANGELOG.md has no entry for $V."; ex
 flutter analyze
 flutter test
 flutter test --update-goldens tool/screens_test.dart
+# The code holds the time it was made, so this one differs each time.
+git checkout -q -- docs/screens/qr.png
 git diff --quiet || { echo "The pictures in docs/screens changed. Look at them and commit."; exit 1; }
 flutter build apk --release --target-platform android-arm,android-arm64
 flutter build ios --release --no-codesign
