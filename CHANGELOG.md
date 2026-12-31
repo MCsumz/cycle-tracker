@@ -2,6 +2,11 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.5 - 2026-12-31
+
+- Updates: a new version now also shows up while the app is open, once, and not only when you start it or come back to it. If you have something else open or are typing, it waits until you are done.
+- The calculation is unchanged.
+
 ## 0.8.4 - 2026-12-31
 
 - Menu: tapping from the first page straight to the last, or back, the glass lens no longer jumps ahead and back at the start. It glides along with the pages all the way.

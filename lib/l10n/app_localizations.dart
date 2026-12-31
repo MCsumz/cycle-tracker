@@ -2221,7 +2221,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateAutoSub.
   ///
   /// In en, this message translates to:
-  /// **'Each time you open the app, at GitHub. Your entries are not sent. You decide when to install.'**
+  /// **'At GitHub, while the app is open. Your entries are not sent. You decide when to install.'**
   String get updateAutoSub;
 
   /// No description provided for @updateIos.

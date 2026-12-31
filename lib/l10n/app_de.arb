@@ -353,7 +353,7 @@
   "updateDamaged": "Die geladene Datei ist nicht die veröffentlichte. Sie wurde gelöscht und nicht installiert.",
   "updateInstallFailed": "Die Installation konnte nicht geöffnet werden. Du kannst das Update auch auf GitHub herunterladen.",
   "updateAuto": "Automatisch suchen",
-  "updateAutoSub": "Bei jedem Öffnen der App, bei GitHub. Deine Einträge werden nicht gesendet. Wann installiert wird, entscheidest du.",
+  "updateAutoSub": "Bei GitHub, solange die App offen ist. Deine Einträge werden nicht gesendet. Wann installiert wird, entscheidest du.",
   "updateIos": "Es öffnet sich die Version auf GitHub. Dort die IPA laden und wie bisher installieren.",
   "updateOpen": "Auf GitHub öffnen",
   "updateBrowserFailed": "Der Browser konnte nicht geöffnet werden.",

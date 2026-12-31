@@ -963,6 +963,45 @@ void main() {
     expect(find.text('Version 99.0.0 ist da'), findsOneWidget);
   });
 
+  testWidgets('Update: erscheint auch, während die App offen ist, einmal',
+      (t) async {
+    final news = find.text('Version 99.0.0 ist da');
+    Future<void> minutes(int n) async {
+      for (var i = 0; i < n; i++) {
+        clock = clock.add(const Duration(minutes: 1));
+        await t.pump(const Duration(minutes: 1));
+        await t.pumpAndSettle();
+      }
+    }
+
+    updates.release = null;
+    await open(t);
+    updates.release = release('99.0.0');
+    await minutes(4);
+    expect(updates.asked, 1);
+    // Beim Tippen nicht, gleich danach schon.
+    t.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await minutes(1);
+    expect(updates.asked, 2);
+    expect(news, findsNothing);
+    t.view.viewInsets = FakeViewPadding.zero;
+    await minutes(1);
+    expect(updates.asked, 2);
+    expect(news, findsOneWidget);
+    // Weggewischt bleibt es bis zum nächsten Start weg.
+    await t.tapAt(const Offset(195, 20));
+    await t.pumpAndSettle();
+    await minutes(30);
+    expect(news, findsNothing);
+    // Im Hintergrund wird nicht gesucht.
+    final asked = updates.asked;
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await minutes(30);
+    expect(updates.asked, asked);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+  });
+
   testWidgets('Update: weggewischt kommt es beim nächsten Start wieder',
       (t) async {
     updates.release = release('99.0.0');

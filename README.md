@@ -75,7 +75,7 @@ Download the newest version from [Releases](../../releases/latest):
 - **Android:** open the APK on the phone and allow installation from unknown sources.
 - **iPhone:** the IPA is unsigned. You have to install it with your own Apple ID, for example with SideStore, AltStore or Sideloadly.
 
-**Updates:** the app looks for a new version each time you open it and shows you what is new. You can always choose *Later* or skip a version. On Android it downloads the update, checks it and opens the installer. If you switch apps or lose the connection, it continues where it stopped. On the iPhone it opens the release on GitHub, and you install the new IPA yourself as above.
+**Updates:** the app looks for a new version each time you open it and every 5 minutes while it is open, and shows you what is new. You can always choose *Later* or skip a version. On Android it downloads the update, checks it and opens the installer. If you switch apps or lose the connection, it continues where it stopped. On the iPhone it opens the release on GitHub, and you install the new IPA yourself as above.
 
 ## Two phones
 
@@ -100,7 +100,7 @@ It asks for a passphrase and prints the address. Enter both on the first phone u
 
 ## Privacy
 
-Everything stays on your phone. The app connects to only two things: the home server you enter yourself, if you use one, and GitHub, each time you open the app, to look for a new version. Your entries are never part of that, but GitHub sees your IP address like any website. You can turn it off under *More > Updates*. The links for reporting a problem and for supporting the app only open your browser when you tap them. The technical log under *More > Log* never contains entries and stays on the phone until you share it. Android's cloud backup is turned off for the app, so make your own backup with *More > Save as file*. That file is not encrypted, so keep it private.
+Everything stays on your phone. The app connects to only two things: the home server you enter yourself, if you use one, and GitHub, each time you open the app and every 5 minutes while it is open, to look for a new version. Your entries are never part of that, but GitHub sees your IP address like any website. You can turn it off under *More > Updates*. The links for reporting a problem and for supporting the app only open your browser when you tap them. The technical log under *More > Log* never contains entries and stays on the phone until you share it. Android's cloud backup is turned off for the app, so make your own backup with *More > Save as file*. That file is not encrypted, so keep it private.
 
 ## Disclaimer
 

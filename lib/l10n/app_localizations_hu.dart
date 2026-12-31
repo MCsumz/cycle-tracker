@@ -1309,7 +1309,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get updateAutoSub =>
-      'Az app minden megnyitásakor, a GitHubon. A bejegyzéseid nem kerülnek elküldésre. Te döntöd el, mikor telepíted.';
+      'A GitHubon, amíg az app nyitva van. A bejegyzéseid nem kerülnek elküldésre. Te döntöd el, mikor telepíted.';
 
   @override
   String get updateIos =>

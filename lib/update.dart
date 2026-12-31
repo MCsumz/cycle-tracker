@@ -232,7 +232,8 @@ class Updater extends ChangeNotifier {
   static const _wantedKey = 'update_wanted';
   static const _skippedKey = 'update_skipped';
 
-  /// Beim Öffnen der App immer, beim Zurückkommen höchstens so oft.
+  /// Beim Öffnen der App immer, solange sie offen ist und beim Zurückkommen
+  /// höchstens so oft.
   static const every = Duration(minutes: 5);
 
   /// Nach einem Fehlschlag früher, etwa weil das Handy noch kein Netz hatte.

@@ -138,6 +138,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   // Bleibt die App über Mitternacht offen, muss die Farbe mitwechseln.
   late final Timer _clock;
 
+  /// Auch solange die App offen bleibt, kann eine neue Version erscheinen.
+  /// Wie oft GitHub wirklich gefragt wird, bestimmt [Updater.checkIfDue].
+  late final Timer _updateClock;
+
   @override
   void initState() {
     super.initState();
@@ -147,6 +151,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       const Duration(seconds: 30),
       (_) => widget.store.refreshDay(),
     );
+    _updateClock =
+        Timer.periodic(const Duration(minutes: 1), (_) => _lookAgain());
     widget.lock.addListener(_onLock);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkUpdate();
@@ -162,10 +168,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   /// Ein begonnenes Update läuft weiter, sobald die App offen und entsperrt
   /// ist.
-  void _tellUpdater() {
+  void _tellUpdater() => widget.updater.setFront(_inFront);
+
+  bool get _inFront {
     final state = WidgetsBinding.instance.lifecycleState;
-    widget.updater.setFront(!widget.lock.covered &&
-        (state == null || state == AppLifecycleState.resumed));
+    return !widget.lock.covered &&
+        (state == null || state == AppLifecycleState.resumed);
+  }
+
+  Future<void> _lookAgain() async {
+    if (!_inFront) return;
+    await widget.updater.checkIfDue();
+    await _askUpdate();
   }
 
   Future<void> _checkUpdate() async {
@@ -176,12 +190,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     _askUpdate();
   }
 
-  /// Fragt nur, wenn gerade nichts anderes offen ist, und nie über der
-  /// Sperre. Sonst bleibt der Punkt bei Mehr, bis es passt.
+  /// Fragt nur, wenn gerade nichts anderes offen ist und niemand tippt, und nie
+  /// über der Sperre. Sonst bleibt der Punkt bei Mehr, und es wird gleich
+  /// wieder versucht, siehe [_updateClock].
   Future<void> _askUpdate() async {
     if (!mounted ||
         _asking ||
-        widget.lock.covered ||
+        !_inFront ||
+        View.of(context).viewInsets.bottom > 0 ||
         !widget.updater.shouldAsk ||
         widget.updater.wanted ||
         !(ModalRoute.of(context)?.isCurrent ?? false)) {
@@ -195,6 +211,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _clock.cancel();
+    _updateClock.cancel();
     _drag.dispose();
     widget.lock.removeListener(_onLock);
     WidgetsBinding.instance.removeObserver(this);

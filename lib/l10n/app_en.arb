@@ -889,7 +889,7 @@
   "updateDamaged": "The downloaded file is not the published one. It was deleted and not installed.",
   "updateInstallFailed": "The installation could not be opened. You can also download the update from GitHub.",
   "updateAuto": "Check automatically",
-  "updateAutoSub": "Each time you open the app, at GitHub. Your entries are not sent. You decide when to install.",
+  "updateAutoSub": "At GitHub, while the app is open. Your entries are not sent. You decide when to install.",
   "updateIos": "This opens the release on GitHub. Download the IPA there and install it as before.",
   "updateOpen": "Open on GitHub",
   "updateBrowserFailed": "The browser could not be opened.",
