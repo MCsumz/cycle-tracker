@@ -2,6 +2,11 @@
 
 Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.8.7 - 2027-01-01
+
+- App lock: the PIN can have 4 or 6 digits, and you can change it under *More*. Your current PIN stays as it is.
+- The calculation is unchanged.
+
 ## 0.8.6 - 2026-12-31
 
 - Updates: *Later* now also holds when a download was cut off before. Until now such a version could go on downloading by itself the next time you opened the app.

@@ -16,7 +16,9 @@ import 'sync/crypto.dart';
 import 'ui.dart';
 import 'widgets/motion.dart';
 
-const pinLength = 4;
+/// So viele Ziffern darf eine PIN haben. Die erste gilt für PINs von vor 0.8.7,
+/// bei denen die Länge nicht gespeichert ist.
+const pinLengths = [4, 6];
 
 enum BiometricKind { fingerprint, faceId, touchId }
 
@@ -99,6 +101,12 @@ class AppLock extends ChangeNotifier {
   DateTime? _left;
 
   bool get enabled => prefs.getString(_pinKey) != null;
+  /// So viele Ziffern hat die PIN, geprüft wird bei der letzten.
+  int get digits {
+    final parts = prefs.getString(_pinKey)?.split(':') ?? const [];
+    return parts.length > 2 ? int.parse(parts[2]) : pinLengths.first;
+  }
+
   bool get biometric => enabled && (prefs.getBool(_biometricKey) ?? false);
   bool get locked => _locked;
 
@@ -116,7 +124,7 @@ class AppLock extends ChangeNotifier {
     final rnd = Random.secure();
     final salt = toHex(List.generate(16, (_) => rnd.nextInt(256)));
     await _clearWrong();
-    await prefs.setString(_pinKey, '$salt:${_hash(pin, salt)}');
+    await prefs.setString(_pinKey, '$salt:${_hash(pin, salt)}:${pin.length}');
     notifyListeners();
   }
 
@@ -283,6 +291,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
                   body: SafeArea(
                     child: PinPad(
                       title: context.l.pinEnter,
+                      digits: lock.digits,
                       onPin: (pin) => _check(context, lock, pin, lock.unlock),
                       onBiometric: lock.biometric ? _biometric : null,
                     ),
@@ -331,6 +340,7 @@ class PinPage extends StatefulWidget {
 
 class _PinPageState extends State<PinPage> {
   String? _first;
+  late int _digits = widget.lock.digits;
 
   void _done(String result) {
     if (mounted) Navigator.pop(context, result);
@@ -362,12 +372,32 @@ class _PinPageState extends State<PinPage> {
       body: SafeArea(
         child: widget.create
             ? PinPad(
+                key: ValueKey(_digits),
                 title: _first == null ? l.pinNew : l.pinRepeat,
+                digits: _digits,
+                // Behält seinen Platz, damit die Tasten nicht springen.
+                choice: Visibility(
+                  visible: _first == null,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: SegmentedButton(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final n in pinLengths)
+                        ButtonSegment(value: n, label: Text(l.pinDigits(n))),
+                    ],
+                    selected: {_digits},
+                    onSelectionChanged: (n) =>
+                        setState(() => _digits = n.single),
+                  ),
+                ),
                 note: l.pinForgot,
                 onPin: _create,
               )
             : PinPad(
                 title: l.pinEnter,
+                digits: lock.digits,
                 onPin: (pin) => _check(context, lock, pin, () => _done('')),
                 onBiometric: lock.biometric ? _biometric : null,
               ),
@@ -382,10 +412,16 @@ class PinPad extends StatefulWidget {
   const PinPad(
       {super.key,
       required this.title,
+      required this.digits,
       required this.onPin,
+      this.choice,
       this.note,
       this.onBiometric});
   final String title;
+  final int digits;
+
+  /// Zwischen dem Titel und den Punkten.
+  final Widget? choice;
   final String? note;
 
   /// Gibt einen Fehlertext zurück oder null, wenn alles passt.
@@ -408,7 +444,7 @@ class _PinPadState extends State<PinPad> {
       _pin += '$n';
       _error = null;
     });
-    if (_pin.length < pinLength) return;
+    if (_pin.length < widget.digits) return;
     _busy = true;
     final error = await widget.onPin(_pin);
     if (!mounted) return;
@@ -462,16 +498,20 @@ class _PinPadState extends State<PinPad> {
             Text(widget.title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge),
+            if (widget.choice case final choice?) ...[
+              const SizedBox(height: 16),
+              choice,
+            ],
             const SizedBox(height: 20),
             Semantics(
-              label: '${_pin.length}/$pinLength',
+              label: '${_pin.length}/${widget.digits}',
               child: React(
                   value: _errors,
                   shake: true,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      for (var i = 0; i < pinLength; i++)
+                      for (var i = 0; i < widget.digits; i++)
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 120),
                           width: 16,

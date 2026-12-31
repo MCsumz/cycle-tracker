@@ -862,7 +862,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pinEnter => 'Add meg a PIN-kódot';
 
   @override
-  String get pinNew => 'Válassz 4 számjegyű PIN-kódot';
+  String get pinNew => 'Válassz PIN-kódot';
+
+  @override
+  String pinDigits(int n) {
+    return '$n számjegy';
+  }
+
+  @override
+  String get pinChange => 'PIN-kód módosítása';
+
+  @override
+  String get pinChangeSub => '4 vagy 6 számjegy';
+
+  @override
+  String get pinChanged => 'Az új PIN-kód beállítva';
 
   @override
   String get pinRepeat => 'Add meg újra a PIN-kódot';

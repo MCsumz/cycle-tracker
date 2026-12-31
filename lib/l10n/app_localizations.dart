@@ -1555,8 +1555,32 @@ abstract class AppLocalizations {
   /// No description provided for @pinNew.
   ///
   /// In en, this message translates to:
-  /// **'Choose a PIN with 4 digits'**
+  /// **'Choose a PIN'**
   String get pinNew;
+
+  /// No description provided for @pinDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} digits'**
+  String pinDigits(int n);
+
+  /// No description provided for @pinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get pinChange;
+
+  /// No description provided for @pinChangeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'4 or 6 digits'**
+  String get pinChangeSub;
+
+  /// No description provided for @pinChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The new PIN is set'**
+  String get pinChanged;
 
   /// No description provided for @pinRepeat.
   ///

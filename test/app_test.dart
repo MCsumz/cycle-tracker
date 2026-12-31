@@ -545,6 +545,48 @@ void main() {
     expect(lock.biometric, isFalse);
   });
 
+  testWidgets('Sperre: PIN mit 4 Ziffern, geändert auf 6', (t) async {
+    final s = await open(t, pin: '2468');
+    await enterPin(t, '2468');
+    // Wie von vor 0.8.7: ohne die Länge.
+    final old = s.prefs.getString('app_lock_pin')!;
+    await s.prefs
+        .setString('app_lock_pin', old.substring(0, old.lastIndexOf(':')));
+    expect(AppLock(s.prefs).digits, 4);
+    expect(await AppLock(s.prefs).checkPin('2468'), isTrue);
+
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('PIN ändern'), 100,
+        scrollable: find.byType(Scrollable).first);
+    // Mitten auf die Seite, nicht unter die Leiste.
+    await Scrollable.ensureVisible(t.element(find.text('PIN ändern')),
+        alignment: 0.5);
+    await t.pumpAndSettle();
+    await t.tap(find.text('PIN ändern'));
+    await t.pumpAndSettle();
+    await enterPin(t, '1111');
+    expect(find.text('Falsche PIN'), findsOneWidget);
+    await enterPin(t, '2468');
+    expect(find.text('PIN wählen'), findsOneWidget);
+    // Eine halbe, dann die andere Länge: Es geht von vorn los.
+    await enterPin(t, '25');
+    await t.tap(find.text('6 Ziffern'));
+    await t.pumpAndSettle();
+    await enterPin(t, '135790');
+    expect(find.text('PIN noch einmal eingeben'), findsOneWidget);
+    expect(find.text('4 Ziffern').hitTestable(), findsNothing);
+    expect(AppLock(s.prefs).digits, 4);
+    await enterPin(t, '135790');
+    expect(find.text('Die neue PIN gilt ab jetzt'), findsOneWidget);
+    expect(AppLock(s.prefs).digits, 6);
+
+    await away(t, const Duration(minutes: 1));
+    expect(find.text('Mehr'), findsNothing);
+    await enterPin(t, '135790');
+    expect(find.text('Mehr'), findsWidgets);
+  });
+
   test('Sperre: nach falschen PINs warten, auch nach Neustart', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

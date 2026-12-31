@@ -874,7 +874,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinEnter => 'Enter PIN';
 
   @override
-  String get pinNew => 'Choose a PIN with 4 digits';
+  String get pinNew => 'Choose a PIN';
+
+  @override
+  String pinDigits(int n) {
+    return '$n digits';
+  }
+
+  @override
+  String get pinChange => 'Change PIN';
+
+  @override
+  String get pinChangeSub => '4 or 6 digits';
+
+  @override
+  String get pinChanged => 'The new PIN is set';
 
   @override
   String get pinRepeat => 'Enter the PIN again';

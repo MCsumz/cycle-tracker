@@ -441,6 +441,14 @@ class PhoneSettings extends StatelessWidget {
                   onChanged: (on) => _setLock(context, on),
                 ),
                 if (lock.enabled)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.pinChange),
+                    subtitle: Text(l.pinChangeSub),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _changePin(context),
+                  ),
+                if (lock.enabled)
                   FutureBuilder(
                     future: lock.availableBiometric(),
                     builder: (context, kind) => kind.data == null
@@ -475,6 +483,17 @@ class PhoneSettings extends StatelessWidget {
     if (await lock.availableBiometric() != null) {
       await lock.setBiometric(true, l);
     }
+  }
+
+  Future<void> _changePin(BuildContext context) async {
+    if (await PinPage.open(context, lock, create: false) == null) return;
+    if (!context.mounted) return;
+    final pin = await PinPage.open(context, lock, create: true);
+    if (pin == null) return;
+    await lock.setPin(pin);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l.pinChanged)));
   }
 
   void _report(BuildContext context, bool ok) {
