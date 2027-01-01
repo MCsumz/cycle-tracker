@@ -11,7 +11,8 @@ import 'client.dart';
 import 'crypto.dart';
 
 /// Hält dieses Handy mit dem Heimserver gleich: kurz nach jeder Änderung,
-/// beim Öffnen und alle paar Sekunden, solange die App offen ist.
+/// beim Öffnen und alle paar Sekunden, solange die App offen ist. Unterwegs
+/// seltener, und nur, wenn es dafür eine Adresse gibt.
 class HomeSync extends ChangeNotifier {
   HomeSync(this.store) {
     store.addListener(_onStoreChange);
@@ -25,6 +26,8 @@ class HomeSync extends ChangeNotifier {
   Timer? _poll;
   Timer? _debounce;
   bool _foreground = false;
+  DateTime? _checked;
+  static const _whenAway = Duration(minutes: 1);
 
   static const _uploadsKey = 'sync_uploads';
 
@@ -47,6 +50,34 @@ class HomeSync extends ChangeNotifier {
 
   String? get address => store.prefs.getString('sync_address');
   bool get configured => address != null;
+
+  /// Ob es zuletzt über die Adresse für unterwegs ging.
+  bool get isAway => _kept?.isAway ?? false;
+
+  /// Etwa "https://sync.example.com", für außerhalb des Heimnetzes.
+  String? get publicAddress => store.prefs.getString(_publicKey);
+  static const _publicKey = 'sync_public';
+
+  /// Ändert nur den Weg über das Internet, null oder leer für keinen.
+  /// Wirft [FormatException], wenn es keine Adresse ist.
+  Future<void> setPublicAddress(String? address) async {
+    await _savePublic(address);
+    error = null;
+    _schedule();
+    notifyListeners();
+  }
+
+  Future<void> _savePublic(String? address) async {
+    if (address == null || address.trim().isEmpty) {
+      await store.prefs.remove(_publicKey);
+    } else {
+      final uri = SyncClient.parsePublic(address);
+      if (uri == null) throw const FormatException('Keine gültige Adresse');
+      await store.prefs.setString(_publicKey, '$uri');
+    }
+    _kept = null;
+  }
+
   bool get running => _running != null;
 
   /// Fürs Protokoll, nur wenn sich am Ergebnis etwas ändert.
@@ -60,24 +91,42 @@ class HomeSync extends ChangeNotifier {
     });
   }
 
+  // Er merkt sich, ob das Handy gerade unterwegs ist.
+  SyncClient? _kept;
+
   SyncClient? get _client {
+    final kept = _kept;
+    if (kept != null) return kept;
     final a = address == null ? null : SyncClient.parseAddress(address!);
     final auth = store.prefs.getString('sync_auth');
     final enc = store.prefs.getString('sync_enc');
     if (a == null || auth == null || enc == null) return null;
-    return SyncClient(a.host, a.port, SyncKeys(fromHex(auth), fromHex(enc)));
+    final public = publicAddress;
+    return _kept = SyncClient(
+      a.host,
+      a.port,
+      SyncKeys(fromHex(auth), fromHex(enc)),
+      public: public == null ? null : SyncClient.parsePublic(public),
+    );
   }
 
-  Future<void> configure(String address, String passphrase) async =>
-      _save(address, await SyncKeys.derive(passphrase));
+  /// Wirft [FormatException], wenn [publicAddress] keine Adresse ist.
+  Future<void> configure(
+    String address,
+    String passphrase, {
+    String? publicAddress,
+  }) async =>
+      _save(address, publicAddress, await SyncKeys.derive(passphrase));
 
-  Future<void> _save(String address, SyncKeys keys) async {
+  Future<void> _save(String address, String? public, SyncKeys keys) async {
     final p = store.prefs;
+    await _savePublic(public);
     await p.remove('sync_seen');
     await p.remove(_uploadsKey);
     await p.setString('sync_auth', toHex(keys.auth));
     await p.setString('sync_enc', toHex(keys.encryption));
     await p.setString('sync_address', address.trim());
+    _kept = null;
     error = null;
     lastSync = null;
     _schedule();
@@ -87,6 +136,7 @@ class HomeSync extends ChangeNotifier {
   Future<void> disconnect() async {
     for (final k in [
       'sync_address',
+      _publicKey,
       'sync_auth',
       'sync_enc',
       'sync_seen',
@@ -94,6 +144,7 @@ class HomeSync extends ChangeNotifier {
     ]) {
       await store.prefs.remove(k);
     }
+    _kept = null;
     error = null;
     lastSync = null;
     _schedule();
@@ -109,6 +160,7 @@ class HomeSync extends ChangeNotifier {
             address,
             store.prefs.getString('sync_auth'),
             store.prefs.getString('sync_enc'),
+            if (publicAddress case final public?) public,
           ]),
         ),
       );
@@ -119,6 +171,7 @@ class HomeSync extends ChangeNotifier {
   Future<void> pair(String code) async {
     final SyncKeys keys;
     final String address;
+    final String? public;
     try {
       final j = jsonDecode(
         utf8.decode(
@@ -127,20 +180,29 @@ class HomeSync extends ChangeNotifier {
       ) as List;
       address = j[0] as String;
       keys = SyncKeys(fromHex(j[1] as String), fromHex(j[2] as String));
+      // Ältere Codes hören hier auf.
+      public = j.length > 3 ? j[3] as String? : null;
     } catch (_) {
       throw const FormatException('Kein gültiger Verbindungscode');
     }
     if (SyncClient.parseAddress(address) == null ||
+        public != null && SyncClient.parsePublic(public) == null ||
         keys.auth.length != 32 ||
         keys.encryption.length != 32) {
       throw const FormatException('Kein gültiger Verbindungscode');
     }
-    await _save(address, keys);
+    await _save(address, public, keys);
   }
 
   // Stand, der zuletzt auf Handy und Server gleich war.
   String _fingerprint(ServerState s) =>
       '${s.lineage}/${s.version}/${sha256Hex(utf8.encode(store.doc.encode()))}';
+
+  /// Für Knöpfe und Ziehen: wartet nicht ab, weil es vorher nicht ging.
+  Future<bool> syncNow() {
+    _client?.startAfresh();
+    return sync();
+  }
 
   /// true, wenn danach beide Seiten gleich sind.
   Future<bool> sync() {
@@ -214,15 +276,13 @@ class HomeSync extends ChangeNotifier {
   Future<void> check() async {
     final client = _client;
     if (client == null || running) return;
+    _checked = DateTime.now();
     try {
       final state = await client.status();
       if (store.prefs.getString('sync_seen') != _fingerprint(state)) {
         await sync();
       } else {
-        if (_client?.keys.encryption case final enc?
-            when toHex(enc) == toHex(client.keys.encryption)) {
-          await _keepUploads(state);
-        }
+        if (identical(client, _client)) await _keepUploads(state);
         error = null;
         lastSync = DateTime.now();
         notifyListeners();
@@ -242,6 +302,8 @@ class HomeSync extends ChangeNotifier {
   void setForeground(bool v) {
     _foreground = v;
     if (v) {
+      // Vielleicht ist das Handy inzwischen wieder zu Hause.
+      _client?.lookForHome();
       unawaited(check());
     } else if (_debounce?.isActive ?? false) {
       // Noch schnell senden, bevor das System die App anhält.
@@ -255,7 +317,16 @@ class HomeSync extends ChangeNotifier {
     _poll?.cancel();
     _debounce?.cancel();
     if (_foreground && configured) {
-      _poll = Timer.periodic(const Duration(seconds: 10), (_) => check());
+      _poll = Timer.periodic(const Duration(seconds: 10), (_) {
+        // Durch den Tunnel kostet es mobile Daten und Akku.
+        final last = _checked;
+        if (isAway &&
+            last != null &&
+            DateTime.now().difference(last).abs() < _whenAway) {
+          return;
+        }
+        check();
+      });
     }
   }
 

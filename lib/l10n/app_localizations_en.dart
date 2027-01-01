@@ -572,14 +572,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Breastfeeding or after a birth as long as cycles are not regular yet, hormonal contraception now or recently stopped, menopause. Everything stays red until you turn this off.';
 
   @override
-  String get twoPhones => 'Two phones';
+  String get twoPhones => 'Several phones';
 
   @override
   String get twoPhonesText =>
-      'Entries from both phones are merged. If the same thing was changed on both, the newer change wins.';
+      'Entries from all phones are merged. If the same thing was changed on more than one, the newest change wins.';
 
   @override
-  String get homeSync => 'Automatic at home';
+  String get homeSync => 'Automatic sync';
 
   @override
   String get showQr => 'Show data as QR code';
@@ -617,7 +617,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replaceText =>
-      'All entries will become as they are in the backup. This also applies to a connected second phone.';
+      'All entries will become as they are in the backup. This also applies to all connected phones.';
 
   @override
   String get dataTaken => 'Data taken over.';
@@ -636,11 +636,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAllText =>
-      'All entries on this phone are deleted for good and the connection to the home server is removed. The other phone and the server keep their data.';
+      'All entries on this phone are deleted for good and the connection to the home server is removed. The other phones and the server keep their data.';
 
   @override
   String get qrHint =>
-      'On the other phone: More > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.';
+      'On the other phone: More > Several phones > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.';
 
   @override
   String qrPart(int i, int n) {
@@ -667,7 +667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncIntro =>
-      'Both phones stay the same automatically as long as they are in the home Wi-Fi. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, the server cannot read it.';
+      'All phones stay the same automatically while the app is open: at home over Wi-Fi and, if you enter an address for it, on the go as well. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, neither the server nor anyone on the way can read it.';
 
   @override
   String get syncScan => 'Scan connection code of the other phone';
@@ -694,11 +694,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncNow => 'Sync now';
 
   @override
-  String get syncShowCode => 'Connect the second phone';
+  String get syncShowCode => 'Connect another phone';
 
   @override
   String get syncCodeHint =>
-      'On the other phone: More > Scan QR code. The code contains the key to all data, do not send it to anyone.';
+      'On the other phone: More > Several phones > Scan QR code. The code contains the key to all data, do not send it to anyone.';
 
   @override
   String get syncDisconnect => 'Disconnect';
@@ -713,6 +713,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String syncOk(String time) {
     return 'Synced at $time';
+  }
+
+  @override
+  String get syncPublic => 'Address for on the go';
+
+  @override
+  String get syncPublicOptional => 'Address for on the go (optional)';
+
+  @override
+  String get syncPublicNone => 'Not set up, it only syncs at home';
+
+  @override
+  String get syncPublicText =>
+      'A tunnel, such as Cloudflare\'s, leads from this address to your server at home. At home the app still connects directly. Leave it empty to sync only at home.';
+
+  @override
+  String get syncRefused =>
+      'The address for on the go does not know this phone. Check the address and the passphrase.';
+
+  @override
+  String get syncNoWay => 'Server not reachable, neither at home nor on the go';
+
+  @override
+  String syncOkAway(String time) {
+    return 'Synced at $time, on the go';
   }
 
   @override
@@ -731,8 +756,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncProtocol => 'There is no Cycle Tracker server at this address';
 
   @override
-  String get syncConflict =>
-      'The other phone is syncing right now, trying again';
+  String get syncConflict => 'Another phone is syncing right now, trying again';
 
   @override
   String get introWeak =>
@@ -814,6 +838,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rowUnusual => 'marked as unusual';
 
   @override
+  String get setCalculation => 'Calculation';
+
+  @override
+  String get setSafety => 'Security';
+
+  @override
+  String get setLook => 'Appearance and language';
+
+  @override
+  String get setAbout => 'About the app';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get thisPhone => 'This phone only';
 
   @override
@@ -877,9 +918,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinNew => 'Choose a PIN';
 
   @override
-  String pinDigits(int n) {
-    return '$n digits';
-  }
+  String get pinDone => 'Done';
 
   @override
   String get pinChange => 'Change PIN';
@@ -906,7 +945,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinForgot =>
-      'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.';
+      'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from another phone or the home server.';
 
   @override
   String get saveFile => 'Save as file';
@@ -931,7 +970,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncAway =>
-      'Not synced: home server not reachable. Are you on the home Wi-Fi?';
+      'Not synced: home server not reachable. Away from home you need an address for on the go, see Automatic sync.';
 
   @override
   String get wholePeriod => 'For the whole period';
@@ -1309,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String updateFoundText(String version) {
-    return 'You have $version. Your entries are kept. Please update both phones.';
+    return 'You have $version. Your entries are kept. Please update all phones.';
   }
 
   @override

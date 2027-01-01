@@ -189,10 +189,27 @@ Release release(String v) => Release(
     '**New**\n\n- **Pages** follow the *finger*.\n\n'
     'Installs over earlier versions.\n\n### Checksums (SHA-256)\nabc');
 
-Future<void> enterPin(WidgetTester t, String pin) async {
+/// Öffnet die Seite „Mehr“ und darin die Gruppe [group].
+Future<void> openMore(WidgetTester t, String group) async {
+  await t.tap(find.text('Mehr'));
+  await t.pumpAndSettle();
+  await t.scrollUntilVisible(find.text(group), 100,
+      scrollable: find.byType(Scrollable).first);
+  await Scrollable.ensureVisible(t.element(find.text(group)), alignment: .5);
+  await t.pumpAndSettle();
+  await t.tap(find.text(group));
+  await t.pumpAndSettle();
+}
+
+/// Mit [done] endet eine neue, kürzere PIN mit dem Haken.
+Future<void> enterPin(WidgetTester t, String pin, {bool done = false}) async {
   for (final c in pin.split('')) {
     await t.tap(find.widgetWithText(InkWell, c));
     await t.pump();
+  }
+  if (done) {
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.check));
   }
   await t.pumpAndSettle();
 }
@@ -386,8 +403,7 @@ void main() {
 
   testWidgets('Übliche Zykluslänge eintragen und löschen', (t) async {
     final s = await open(t);
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Berechnung');
     Future<void> show() async {
       await t.scrollUntilVisible(find.text('Übliche Zykluslänge'), 100,
           scrollable: find.byType(Scrollable).first);
@@ -425,8 +441,7 @@ void main() {
     final s = await open(t);
     await s.addPeriod(addDays(today, -10));
     await t.pumpAndSettle();
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Erinnerungen');
     await t.scrollUntilVisible(find.text('An die Periode erinnern'), 100,
         scrollable: find.byType(Scrollable).first);
     await t.pumpAndSettle();
@@ -510,8 +525,7 @@ void main() {
 
   testWidgets('Sperre: einrichten und ausschalten', (t) async {
     final s = await open(t);
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Sicherheit');
     Future<void> tapLock() async {
       await t.scrollUntilVisible(find.text('App-Sperre'), 100,
           scrollable: find.byType(Scrollable).first);
@@ -524,10 +538,10 @@ void main() {
     }
 
     await tapLock();
-    await enterPin(t, '2468');
+    await enterPin(t, '2468', done: true);
     await enterPin(t, '2469');
     expect(find.textContaining('verschieden'), findsOneWidget);
-    await enterPin(t, '2468');
+    await enterPin(t, '2468', done: true);
     biometrics.ok = true;
     await enterPin(t, '2468');
     final lock = AppLock(s.prefs);
@@ -555,8 +569,7 @@ void main() {
     expect(AppLock(s.prefs).digits, 4);
     expect(await AppLock(s.prefs).checkPin('2468'), isTrue);
 
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Sicherheit');
     await t.scrollUntilVisible(find.text('PIN ändern'), 100,
         scrollable: find.byType(Scrollable).first);
     // Mitten auf die Seite, nicht unter die Leiste.
@@ -569,13 +582,17 @@ void main() {
     expect(find.text('Falsche PIN'), findsOneWidget);
     await enterPin(t, '2468');
     expect(find.text('PIN wählen'), findsOneWidget);
-    // Eine halbe, dann die andere Länge: Es geht von vorn los.
-    await enterPin(t, '25');
-    await t.tap(find.text('6 Ziffern'));
-    await t.pumpAndSettle();
-    await enterPin(t, '135790');
+    // Der Haken kommt nur nach der vierten Ziffer, die sechste beendet selbst.
+    Future<void> expectDone(String digits, bool shown) async {
+      await enterPin(t, digits);
+      expect(find.byIcon(Icons.check), shown ? findsOneWidget : findsNothing);
+    }
+
+    await expectDone('135', false);
+    await expectDone('7', true);
+    await expectDone('9', false);
+    await enterPin(t, '0');
     expect(find.text('PIN noch einmal eingeben'), findsOneWidget);
-    expect(find.text('4 Ziffern').hitTestable(), findsNothing);
     expect(AppLock(s.prefs).digits, 4);
     await enterPin(t, '135790');
     expect(find.text('Die neue PIN gilt ab jetzt'), findsOneWidget);
@@ -702,23 +719,58 @@ void main() {
     expect(s.data.periods, hasLength(1));
   });
 
-  testWidgets('Strenger Modus lässt sich nur nach Rückfrage ausschalten',
+  testWidgets('Mehr: Gruppen sind zu, und was gilt, steht trotzdem da',
       (t) async {
     final s = await open(t);
     await t.tap(find.text('Mehr'));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('Strenger Modus'), 200,
+    expect(find.text('Strenger Modus'), findsNothing);
+    await s.setStrictMode(true);
+    await s.setSpecialSituation(true);
+    await t.pumpAndSettle();
+    expect(find.text('Besondere Situation, Strenger Modus'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNothing);
+
+    await t.tap(find.text('Berechnung'));
+    await t.pumpAndSettle();
+    expect(find.byType(SwitchListTile), findsNWidgets(2));
+    // Bleibt offen, auch wenn sie aus dem Bild gescrollt war.
+    final list = find.byType(Scrollable).first;
+    await t.drag(list, const Offset(0, -3000));
+    await t.pumpAndSettle();
+    expect(find.textContaining('github.com/MCsumz'), findsOneWidget);
+    await t.drag(list, const Offset(0, 3000));
+    await t.pumpAndSettle();
+    expect(find.byType(SwitchListTile), findsNWidgets(2));
+
+    // Auf halbem Weg umgekehrt.
+    await t.tap(find.text('Berechnung'));
+    await t.pump(const Duration(milliseconds: 80));
+    await t.tap(find.text('Berechnung'));
+    await t.pumpAndSettle();
+    expect(find.byType(SwitchListTile), findsNWidgets(2));
+    await t.tap(find.text('Berechnung'));
+    await t.pumpAndSettle();
+    expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  testWidgets('Strenger Modus lässt sich nur nach Rückfrage ausschalten',
+      (t) async {
+    final s = await open(t);
+    final strict = find.widgetWithText(SwitchListTile, 'Strenger Modus');
+    await openMore(t, 'Berechnung');
+    await t.scrollUntilVisible(strict, 200,
         scrollable: find.byType(Scrollable).first);
     expect(s.data.strictMode, isFalse);
-    await t.tap(find.text('Strenger Modus'));
+    await t.tap(strict);
     await t.pumpAndSettle();
     expect(s.data.strictMode, isTrue);
-    await t.tap(find.text('Strenger Modus'));
+    await t.tap(strict);
     await t.pumpAndSettle();
     await t.tap(find.text('Abbrechen'));
     await t.pumpAndSettle();
     expect(s.data.strictMode, isTrue);
-    await t.tap(find.text('Strenger Modus'));
+    await t.tap(strict);
     await t.pumpAndSettle();
     await t.tap(find.text('Ausschalten'));
     await t.pumpAndSettle();
@@ -753,8 +805,7 @@ void main() {
   testWidgets('Farbe und hell oder dunkel', (t) async {
     final s = await open(t);
     ThemeData theme() => Theme.of(t.element(find.byType(GlassBar)));
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Darstellung und Sprache');
     await t.scrollUntilVisible(find.byTooltip('Blau'), 300,
         scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(t.element(find.byTooltip('Blau')),
@@ -796,7 +847,7 @@ void main() {
         scrollable: find.byType(Scrollable).first);
     await t.drag(find.byType(ListView).first, const Offset(0, -600));
     await t.pumpAndSettle();
-    expect(find.text('Entwickelt von Marcell Marko'), findsOneWidget);
+    expect(find.textContaining('Entwickelt von Marcell Marko'), findsOneWidget);
     await t.tap(find.text('Problem melden'));
     await t.pumpAndSettle();
     expect(phone.opened.single.path, '/MCsumz/cycle-tracker/issues/new');
@@ -809,7 +860,7 @@ void main() {
         locale: const Locale('de'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: AboutFooter(phone: phone, donate: ''))));
+        home: Scaffold(body: AppSignature(phone: phone, donate: ''))));
     await t.pumpAndSettle();
     expect(find.text('Problem melden'), findsOneWidget);
     expect(find.text('App unterstützen'), findsNothing);
@@ -1123,8 +1174,7 @@ void main() {
     }
     await t.tap(find.text('Später'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Über die App');
     await t.scrollUntilVisible(find.text('Was ist neu'), 300,
         scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(t.element(find.text('Was ist neu')),
@@ -1349,8 +1399,7 @@ void main() {
     updates.offline = true;
     await open(t);
     // Im Hintergrund keine Fehlermeldung.
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Über die App');
     await t.scrollUntilVisible(find.text('Updates'), 200,
         scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(t.element(find.text('Updates')),
@@ -1414,8 +1463,7 @@ void main() {
     appLog
       ..clear()
       ..add('sync: ok');
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Über die App');
     await t.scrollUntilVisible(find.text('Protokoll'), 300,
         scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(t.element(find.text('Protokoll')),
@@ -1458,6 +1506,44 @@ void main() {
     expect(calls, [false]);
   });
 
+  testWidgets('Adresse für unterwegs: eintragen, ablehnen, entfernen',
+      (t) async {
+    final s = await open(t);
+    await s.prefs.setString('sync_address', 'server.local');
+    await openMore(t, 'Mehrere Handys');
+    await t.tap(find.text('Automatisch abgleichen'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Nicht eingerichtet'), findsOneWidget);
+
+    Future<void> enter(String text) async {
+      await t.tap(find.text('Adresse für unterwegs').first);
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextFormField), text);
+      await t.tap(find.text('Speichern'));
+      await t.pumpAndSettle();
+    }
+
+    // Ohne TLS nie.
+    await enter('http://sync.example.com');
+    expect(find.text('Das ist keine gültige Adresse'), findsOneWidget);
+    expect(sync.publicAddress, isNull);
+    await t.tap(find.text('Abbrechen'));
+    await t.pumpAndSettle();
+
+    final before = sync.count;
+    sync.next = SyncError.refused;
+    await enter('sync.example.com');
+    expect(sync.publicAddress, 'https://sync.example.com');
+    expect(sync.count, before + 1);
+    expect(find.text('https://sync.example.com'), findsOneWidget);
+    expect(find.textContaining('kennt dieses Handy nicht'), findsWidgets);
+
+    sync.next = null;
+    await enter('');
+    expect(sync.publicAddress, isNull);
+    expect(find.textContaining('Nicht eingerichtet'), findsOneWidget);
+  });
+
   testWidgets('Uploads: nur die letzten fünf', (t) async {
     final s = await open(t);
     await s.prefs.setString('sync_address', 'server.local');
@@ -1467,9 +1553,8 @@ void main() {
           for (var i = 10; i > 0; i--)
             [DateTime(2026, 12, 23, 8, i).toIso8601String(), 'iPhone']
         ]));
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Automatisch im Heimnetz'));
+    await openMore(t, 'Mehrere Handys');
+    await t.tap(find.text('Automatisch abgleichen'));
     await t.pumpAndSettle();
     expect(find.text('iPhone'), findsNWidgets(5));
     expect(find.textContaining('08:10'), findsOneWidget);
@@ -1508,8 +1593,7 @@ void main() {
     final s = await open(t);
     await s.addPeriod(addDays(today, -5));
     await s.setLog(today, const DayLog(note: 'Grüße ő'));
-    await t.tap(find.text('Mehr'));
-    await t.pumpAndSettle();
+    await openMore(t, 'Sicherung');
     Future<void> tap(String text) async {
       await t.scrollUntilVisible(find.text(text), 100,
           scrollable: find.byType(Scrollable).first);

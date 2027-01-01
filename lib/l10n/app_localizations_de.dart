@@ -575,14 +575,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Stillzeit oder nach einer Geburt, solange die Zyklen noch nicht regelmäßig sind, hormonelle Verhütung aktuell oder vor Kurzem abgesetzt, Wechseljahre. Dann bleibt alles rot, bis du es ausschaltest.';
 
   @override
-  String get twoPhones => 'Zwei Handys';
+  String get twoPhones => 'Mehrere Handys';
 
   @override
   String get twoPhonesText =>
-      'Die Einträge beider Handys werden zusammengeführt. Wurde auf beiden dasselbe geändert, gilt die neuere Änderung.';
+      'Die Einträge aller Handys werden zusammengeführt. Wurde auf mehreren dasselbe geändert, gilt die neueste Änderung.';
 
   @override
-  String get homeSync => 'Automatisch im Heimnetz';
+  String get homeSync => 'Automatisch abgleichen';
 
   @override
   String get showQr => 'Daten als QR-Code zeigen';
@@ -620,7 +620,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get replaceText =>
-      'Alle Einträge werden so wie in der Sicherung. Das gilt auch für ein verbundenes zweites Handy.';
+      'Alle Einträge werden so wie in der Sicherung. Das gilt auch für alle verbundenen Handys.';
 
   @override
   String get dataTaken => 'Daten übernommen.';
@@ -639,11 +639,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteAllText =>
-      'Alle Einträge auf diesem Handy werden endgültig gelöscht und die Verbindung zum Heimserver getrennt. Das andere Handy und der Server behalten ihre Daten.';
+      'Alle Einträge auf diesem Handy werden endgültig gelöscht und die Verbindung zum Heimserver getrennt. Die anderen Handys und der Server behalten ihre Daten.';
 
   @override
   String get qrHint =>
-      'Am anderen Handy: Mehr > QR-Code scannen. Über diesen Code halten, bis alles übertragen ist. Danach Rollen tauschen, dann haben beide alles.';
+      'Am anderen Handy: Mehr > Mehrere Handys > QR-Code scannen. Über diesen Code halten, bis alles übertragen ist. Danach Rollen tauschen, dann haben beide alles.';
 
   @override
   String qrPart(int i, int n) {
@@ -670,7 +670,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncIntro =>
-      'Beide Handys bleiben automatisch gleich, solange sie im WLAN zu Hause sind. Dafür muss das kleine Server-Programm aus dem Ordner „server“ auf GitHub auf einem Rechner zu Hause laufen. Alles ist verschlüsselt, der Server kann nichts lesen.';
+      'Alle Handys bleiben automatisch gleich, solange die App offen ist: zu Hause über das WLAN und, wenn du eine Adresse dafür einträgst, auch unterwegs. Dafür muss das kleine Server-Programm aus dem Ordner „server“ auf GitHub auf einem Rechner zu Hause laufen. Alles ist verschlüsselt, weder der Server noch jemand auf dem Weg dorthin kann etwas lesen.';
 
   @override
   String get syncScan => 'Verbindungscode vom anderen Handy scannen';
@@ -697,11 +697,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncNow => 'Jetzt abgleichen';
 
   @override
-  String get syncShowCode => 'Zweites Handy verbinden';
+  String get syncShowCode => 'Weiteres Handy verbinden';
 
   @override
   String get syncCodeHint =>
-      'Am anderen Handy: Mehr > QR-Code scannen. Der Code enthält den Schlüssel zu allen Daten, also niemandem schicken.';
+      'Am anderen Handy: Mehr > Mehrere Handys > QR-Code scannen. Der Code enthält den Schlüssel zu allen Daten, also niemandem schicken.';
 
   @override
   String get syncDisconnect => 'Verbindung trennen';
@@ -716,6 +716,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String syncOk(String time) {
     return 'Abgeglichen um $time';
+  }
+
+  @override
+  String get syncPublic => 'Adresse für unterwegs';
+
+  @override
+  String get syncPublicOptional => 'Adresse für unterwegs (optional)';
+
+  @override
+  String get syncPublicNone => 'Nicht eingerichtet, Abgleich nur zu Hause';
+
+  @override
+  String get syncPublicText =>
+      'Ein Tunnel, zum Beispiel von Cloudflare, führt von dieser Adresse zu deinem Server zu Hause. Zu Hause verbindet sich die App weiterhin direkt. Leer lassen, um nur zu Hause abzugleichen.';
+
+  @override
+  String get syncRefused =>
+      'Die Adresse für unterwegs kennt dieses Handy nicht. Prüfe Adresse und Passphrase.';
+
+  @override
+  String get syncNoWay =>
+      'Server nicht erreichbar, weder zu Hause noch unterwegs';
+
+  @override
+  String syncOkAway(String time) {
+    return 'Abgeglichen um $time, von unterwegs';
   }
 
   @override
@@ -735,7 +761,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncConflict =>
-      'Das andere Handy gleicht gerade ab, gleich noch einmal';
+      'Ein anderes Handy gleicht gerade ab, gleich noch einmal';
 
   @override
   String get introWeak =>
@@ -817,6 +843,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rowUnusual => 'als ungewöhnlich markiert';
 
   @override
+  String get setCalculation => 'Berechnung';
+
+  @override
+  String get setSafety => 'Sicherheit';
+
+  @override
+  String get setLook => 'Darstellung und Sprache';
+
+  @override
+  String get setAbout => 'Über die App';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get thisPhone => 'Nur dieses Handy';
 
   @override
@@ -882,9 +925,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pinNew => 'PIN wählen';
 
   @override
-  String pinDigits(int n) {
-    return '$n Ziffern';
-  }
+  String get pinDone => 'Fertig';
 
   @override
   String get pinChange => 'PIN ändern';
@@ -912,7 +953,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pinForgot =>
-      'Gut merken. Wenn du die PIN vergisst und auch die Biometrie nicht geht, muss die App neu installiert werden. Die Daten kommen dann nur vom zweiten Handy oder vom Heimserver zurück.';
+      'Gut merken. Wenn du die PIN vergisst und auch die Biometrie nicht geht, muss die App neu installiert werden. Die Daten kommen dann nur von einem anderen Handy oder vom Heimserver zurück.';
 
   @override
   String get saveFile => 'Als Datei speichern';
@@ -937,7 +978,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncAway =>
-      'Nicht abgeglichen: Heimserver nicht erreichbar. Bist du im WLAN zu Hause?';
+      'Nicht abgeglichen: Heimserver nicht erreichbar. Außer Haus braucht es eine Adresse für unterwegs, siehe „Automatisch abgleichen“.';
 
   @override
   String get wholePeriod => 'Für die ganze Periode';
@@ -1315,7 +1356,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String updateFoundText(String version) {
-    return 'Du hast $version. Deine Einträge bleiben erhalten. Bitte beide Handys aktualisieren.';
+    return 'Du hast $version. Deine Einträge bleiben erhalten. Bitte alle Handys aktualisieren.';
   }
 
   @override

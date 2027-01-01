@@ -44,6 +44,12 @@ class SyncKeys {
             ..init(Pbkdf2Parameters(_utf8(salt), iterations, 32)))
           .process(_utf8(passphrase));
 
+  /// Dort antwortet der Server durch einen Tunnel, überall sonst sagt er 404.
+  String get webPath => toHex(
+        (HMac(SHA256Digest(), 64)..init(KeyParameter(auth)))
+            .process(_utf8('web path')),
+      ).substring(0, 32);
+
   Uint8List proof(Uint8List nonce, String op) =>
       (HMac(SHA256Digest(), 64)..init(KeyParameter(auth))).process(
         Uint8List.fromList([...nonce, ...utf8.encode(op)]),

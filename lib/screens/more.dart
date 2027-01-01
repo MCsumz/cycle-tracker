@@ -20,6 +20,7 @@ import '../update.dart';
 import '../version.dart';
 import '../widgets/liquid_glass.dart';
 import '../widgets/motion.dart';
+import '../widgets/settings_group.dart';
 import 'qr_screens.dart';
 import 'sync_screen.dart';
 import 'update_view.dart';
@@ -326,45 +327,68 @@ class _Swatch extends StatelessWidget {
 /// keinen Knopf dafür.
 const donateUrl = 'https://www.paypal.me/MCsumzz';
 
-/// Ganz unten: Version, wer die App macht, Probleme melden, Spenden.
-class AboutFooter extends StatelessWidget {
-  const AboutFooter({super.key, required this.phone, this.donate = donateUrl});
+/// Ganz unten und immer zu sehen: welche App das ist, wer sie macht, Probleme
+/// melden, Spenden.
+class AppSignature extends StatelessWidget {
+  const AppSignature({super.key, required this.phone, this.donate = donateUrl});
+  static const author = 'Marcell Marko';
+  static final page = Uri.https('github.com', '/MCsumz');
+
   final UpdatePhone phone;
   final String donate;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final small = Theme.of(context).textTheme.bodySmall;
-    return Column(
-      children: [
-        Text('Cycle Tracker $appVersion', style: small),
-        const SizedBox(height: 4),
-        Text(l.developedBy('Marcell Marko'), style: small),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            TextButton.icon(
-              onPressed: () => _open(
-                  context,
-                  Uri.https('github.com', '/MCsumz/cycle-tracker/issues/new', {
-                    'body': '${l.reportHint}\n\n\n\n'
-                        'Cycle Tracker $appVersion, '
-                        '${Platform.isIOS ? 'iPhone' : 'Android'}',
-                  })),
-              icon: const Icon(Icons.bug_report_outlined, size: 18),
-              label: Text(l.reportProblem),
+    final theme = Theme.of(context);
+    final soft = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.asset('assets/icon.png', width: 64, height: 64),
             ),
-            if (donate.isNotEmpty)
+          ),
+          const SizedBox(height: 8),
+          Text('Cycle Tracker', style: theme.textTheme.titleLarge),
+          Text(l.appVersion(appVersion),
+              style: theme.textTheme.bodyMedium?.copyWith(color: soft)),
+          TextButton(
+            onPressed: () => _open(context, page),
+            child: Text('${l.developedBy(author)}\ngithub.com/MCsumz',
+                textAlign: TextAlign.center),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
               TextButton.icon(
-                onPressed: () => _open(context, Uri.parse(donate)),
-                icon: const Icon(Icons.favorite_border, size: 18),
-                label: Text(l.donate),
+                onPressed: () => _open(
+                    context,
+                    Uri.https(
+                        'github.com', '/MCsumz/cycle-tracker/issues/new', {
+                      'body': '${l.reportHint}\n\n\n\n'
+                          'Cycle Tracker $appVersion, '
+                          '${Platform.isIOS ? 'iPhone' : 'Android'}',
+                    })),
+                icon: const Icon(Icons.bug_report_outlined, size: 18),
+                label: Text(l.reportProblem),
               ),
-          ],
-        ),
-        Text(l.reportHint, textAlign: TextAlign.center, style: small),
-      ],
+              if (donate.isNotEmpty)
+                TextButton.icon(
+                  onPressed: () => _open(context, Uri.parse(donate)),
+                  icon: const Icon(Icons.favorite_border, size: 18),
+                  label: Text(l.donate),
+                ),
+            ],
+          ),
+          Text(l.reportHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: soft)),
+        ],
+      ),
     );
   }
 
@@ -380,92 +404,102 @@ class AboutFooter extends StatelessWidget {
   }
 }
 
-/// Einstellungen, die nur für dieses Handy gelten.
-class PhoneSettings extends StatelessWidget {
-  const PhoneSettings(
-      {super.key,
-      required this.store,
-      required this.reminders,
-      required this.lock});
-  final Store store;
+class ReminderSettings extends StatelessWidget {
+  const ReminderSettings({super.key, required this.reminders});
   final Reminders reminders;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: reminders,
+        builder: (context, _) {
+          final l = context.l;
+          final minutes = reminders.temperatureMinutes;
+          return Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.remindPeriod),
+                subtitle: Text(l.remindPeriodSub),
+                value: reminders.period,
+                onChanged: (on) async {
+                  final ok = await reminders.setPeriod(on);
+                  if (context.mounted) _report(context, ok);
+                },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.remindTemperature),
+                subtitle: Text(minutes == null
+                    ? l.remindTemperatureSub
+                    : l.remindAt(l.time(DateTime(2024, 1, 1, 0, minutes)))),
+                value: minutes != null,
+                onChanged: (on) async {
+                  if (!on) {
+                    await reminders.setTemperature(null);
+                    return;
+                  }
+                  final t = await showTimePicker(
+                    context: context,
+                    initialTime: const TimeOfDay(hour: 6, minute: 30),
+                  );
+                  if (t == null) return;
+                  final ok =
+                      await reminders.setTemperature(t.hour * 60 + t.minute);
+                  if (context.mounted) _report(context, ok);
+                },
+              ),
+            ],
+          );
+        },
+      );
+
+  void _report(BuildContext context, bool ok) {
+    if (ok) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l.remindDenied)));
+  }
+}
+
+class LockSettings extends StatelessWidget {
+  const LockSettings({super.key, required this.lock});
   final AppLock lock;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([reminders, lock]),
+        listenable: lock,
         builder: (context, _) {
           final l = context.l;
-          final minutes = reminders.temperatureMinutes;
-          return Section(
-            title: l.thisPhone,
-            child: Column(
-              children: [
-                SwitchListTile(
+          return Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.lockTitle),
+                subtitle: Text(l.lockSub),
+                value: lock.enabled,
+                onChanged: (on) => _setLock(context, on),
+              ),
+              if (lock.enabled)
+                ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l.remindPeriod),
-                  subtitle: Text(l.remindPeriodSub),
-                  value: reminders.period,
-                  onChanged: (on) async {
-                    final ok = await reminders.setPeriod(on);
-                    if (context.mounted) _report(context, ok);
-                  },
+                  title: Text(l.pinChange),
+                  subtitle: Text(l.pinChangeSub),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _changePin(context),
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.remindTemperature),
-                  subtitle: Text(minutes == null
-                      ? l.remindTemperatureSub
-                      : l.remindAt(l.time(DateTime(2024, 1, 1, 0, minutes)))),
-                  value: minutes != null,
-                  onChanged: (on) async {
-                    if (!on) {
-                      await reminders.setTemperature(null);
-                      return;
-                    }
-                    final t = await showTimePicker(
-                      context: context,
-                      initialTime: const TimeOfDay(hour: 6, minute: 30),
-                    );
-                    if (t == null) return;
-                    final ok =
-                        await reminders.setTemperature(t.hour * 60 + t.minute);
-                    if (context.mounted) _report(context, ok);
-                  },
+              if (lock.enabled)
+                FutureBuilder(
+                  future: lock.availableBiometric(),
+                  builder: (context, kind) => kind.data == null
+                      ? const SizedBox.shrink()
+                      : SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l.unlockWith(l.biometric(kind.data!))),
+                          subtitle: Text(l.unlockWithSub),
+                          value: lock.biometric,
+                          onChanged: (on) => lock.setBiometric(on, l),
+                        ),
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.lockTitle),
-                  subtitle: Text(l.lockSub),
-                  value: lock.enabled,
-                  onChanged: (on) => _setLock(context, on),
-                ),
-                if (lock.enabled)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l.pinChange),
-                    subtitle: Text(l.pinChangeSub),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _changePin(context),
-                  ),
-                if (lock.enabled)
-                  FutureBuilder(
-                    future: lock.availableBiometric(),
-                    builder: (context, kind) => kind.data == null
-                        ? const SizedBox.shrink()
-                        : SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l.unlockWith(l.biometric(kind.data!))),
-                            subtitle: Text(l.unlockWithSub),
-                            value: lock.biometric,
-                            onChanged: (on) => lock.setBiometric(on, l),
-                          ),
-                  ),
-                const Divider(),
-                LanguagePicker(store: store),
-                LookPicker(store: store),
-              ],
-            ),
+            ],
           );
         },
       );
@@ -495,12 +529,6 @@ class PhoneSettings extends StatelessWidget {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(context.l.pinChanged)));
   }
-
-  void _report(BuildContext context, bool ok) {
-    if (ok) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l.remindDenied)));
-  }
 }
 
 class MoreScreen extends StatelessWidget {
@@ -525,39 +553,21 @@ class MoreScreen extends StatelessWidget {
         MaterialPageRoute<void>(
             settings: RouteSettings(name: '${screen.runtimeType}'),
             builder: (_) => screen));
+    final active = [
+      if (store.data.specialSituation) l.specialTitle,
+      if (store.data.strictMode) l.strictTitle,
+    ];
     return ListView(
       padding: EdgeInsets.fromLTRB(
           16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
       children: staggered([
-        Section(
-          title: l.twoPhones,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.twoPhonesText),
-              const SizedBox(height: 10),
-              FilledButton.tonalIcon(
-                onPressed: () => open(SyncScreen(store: store, sync: sync)),
-                icon: const Icon(Icons.sync),
-                label: Text(l.homeSync),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => open(ShowQrScreen(store: store)),
-                icon: const Icon(Icons.qr_code),
-                label: Text(l.showQr),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => scanQr(context, store, sync),
-                icon: const Icon(Icons.qr_code_scanner),
-                label: Text(l.scanQr),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Section(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Column(
+        for (final group in [
+          SettingsGroup(
+            icon: Icons.rule,
+            color: Accent.plum.color,
+            title: l.setCalculation,
+            // Was davon gilt, soll man auch sehen, wenn sie zu ist.
+            subtitle: active.isEmpty ? null : active.join(', '),
             children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -578,16 +588,59 @@ class MoreScreen extends StatelessWidget {
               SpecialSwitch(store: store),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        PhoneSettings(store: store, reminders: reminders, lock: lock),
-        const SizedBox(height: 12),
-        AppSection(updater: updater),
-        const SizedBox(height: 12),
-        Section(
-          title: l.backup,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          ListenableBuilder(
+            listenable: sync,
+            builder: (context, _) => SettingsGroup(
+              icon: Icons.cloud_sync,
+              color: Accent.blue.color,
+              title: l.twoPhones,
+              subtitle: sync.configured ? syncStatus(l, sync) : null,
+              children: [
+                Text(l.twoPhonesText),
+                const SizedBox(height: 10),
+                FilledButton.tonalIcon(
+                  onPressed: () => open(SyncScreen(store: store, sync: sync)),
+                  icon: const Icon(Icons.sync),
+                  label: Text(l.homeSync),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => open(ShowQrScreen(store: store)),
+                  icon: const Icon(Icons.qr_code),
+                  label: Text(l.showQr),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => scanQr(context, store, sync),
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(l.scanQr),
+                ),
+              ],
+            ),
+          ),
+          SettingsGroup(
+            icon: Icons.notifications,
+            color: Accent.copper.color,
+            title: l.reminders,
+            subtitle: l.thisPhone,
+            children: [ReminderSettings(reminders: reminders)],
+          ),
+          SettingsGroup(
+            icon: Icons.lock,
+            color: Accent.violet.color,
+            title: l.setSafety,
+            subtitle: l.thisPhone,
+            children: [LockSettings(lock: lock)],
+          ),
+          SettingsGroup(
+            icon: Icons.palette,
+            color: Accent.ocean.color,
+            title: l.setLook,
+            subtitle: l.thisPhone,
+            children: [LanguagePicker(store: store), LookPicker(store: store)],
+          ),
+          SettingsGroup(
+            icon: Icons.save_alt,
+            color: Accent.graphite.color,
+            title: l.backup,
             children: [
               Text(l.backupText),
               const SizedBox(height: 10),
@@ -635,11 +688,31 @@ class MoreScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        Section(title: l.goodToKnow, child: const FactList()),
-        const SizedBox(height: 16),
-        AboutFooter(phone: updater.phone),
+          SettingsGroup(
+            icon: Icons.menu_book,
+            color: const Color(0xFFA87400),
+            title: l.goodToKnow,
+            // Die Warnung steht auch da, wenn sie zu ist.
+            subtitle: l.fact2Title,
+            children: const [FactList()],
+          ),
+          ListenableBuilder(
+            listenable: updater,
+            builder: (context, _) => SettingsGroup(
+              icon: Icons.info,
+              color: const Color(0xFF7D5A4F),
+              title: l.setAbout,
+              subtitle: switch (updater.available) {
+                final r? => l.updateFound(r.version),
+                null => l.appVersion(appVersion),
+              },
+              badge: updater.available != null,
+              children: [AppRows(updater: updater)],
+            ),
+          ),
+        ])
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: group),
+        AppSignature(phone: updater.phone),
       ]),
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cycle_tracker/doc.dart';
 import 'package:cycle_tracker/models.dart';
@@ -33,9 +34,12 @@ class Phone {
 }
 
 class Server {
-  Server(this.process, this.port, this.dir);
+  Server(this.process, this.port, this.web, this.dir);
   final Process process;
   final int port;
+
+  /// Hierher würde ein Tunnel führen.
+  final int web;
   final Directory dir;
 
   static Future<Server> start(String passphrase) async {
@@ -47,21 +51,25 @@ class Server {
       '--passphrase-file', pass.path,
     ]);
     expect(init.exitCode, 0, reason: '${init.stderr}');
-    final probe = await ServerSocket.bind('127.0.0.1', 0);
-    final port = probe.port;
-    await probe.close();
+    final probes = [
+      for (var i = 0; i < 2; i++) await ServerSocket.bind('127.0.0.1', 0),
+    ];
+    final [port, web] = [for (final p in probes) p.port];
+    for (final p in probes) {
+      await p.close();
+    }
     final p = await Process.start('python3', [
       script, 'serve', '--data', '${dir.path}/d', //
-      '--bind', '127.0.0.1', '--port', '$port',
+      '--bind', '127.0.0.1', '--port', '$port', '--web', '$web',
     ]);
     p.stderr.transform(utf8.decoder).listen(stderr.write);
     // Weiter mitlesen, sonst bricht dem Server die Ausgabe weg.
     final ready = Completer<void>();
     p.stdout.transform(utf8.decoder).listen((l) {
-      if (l.contains('port') && !ready.isCompleted) ready.complete();
+      if (l.contains('on port') && !ready.isCompleted) ready.complete();
     });
     await ready.future.timeout(const Duration(seconds: 10));
-    return Server(p, port, dir);
+    return Server(p, port, web, dir);
   }
 
   String get address => '127.0.0.1:$port';
@@ -71,6 +79,47 @@ class Server {
     await process.exitCode;
     await dir.delete(recursive: true);
   }
+}
+
+/// Reicht alles weiter und merkt sich, was er sieht.
+class Tunnel {
+  Tunnel(this._server);
+  final ServerSocket _server;
+  final seen = BytesBuilder();
+  int connections = 0;
+
+  static Future<Tunnel> start(int to) async {
+    final tunnel = Tunnel(await ServerSocket.bind('127.0.0.1', 0));
+    tunnel._server.listen((phone) async {
+      tunnel.connections++;
+      final server = await Socket.connect('127.0.0.1', to);
+      void pass(Socket from, Socket on) => from.listen(
+            (data) {
+              tunnel.seen.add(data);
+              on.add(data);
+            },
+            onDone: on.destroy,
+            onError: (_) => on.destroy(),
+          );
+      pass(phone, server);
+      pass(server, phone);
+    });
+    return tunnel;
+  }
+
+  Future<void> stop() => _server.close();
+}
+
+/// Jede öffentliche Adresse führt zum Tunnel, hier ohne das TLS eines echten.
+class ToTunnel extends HttpOverrides {
+  ToTunnel(this.tunnel);
+  final Tunnel tunnel;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context)
+        ..connectionFactory = (uri, _, __) =>
+            Socket.startConnect('127.0.0.1', tunnel._server.port);
 }
 
 void main() {
@@ -214,6 +263,182 @@ void main() {
     for (final s in ['', 'a b', 'x:0', 'x:99999', 'x:y']) {
       expect(SyncClient.parseAddress(s), isNull, reason: s);
     }
+  });
+
+  test('Adresse für unterwegs: nur echte und nie ohne TLS', () {
+    expect('${SyncClient.parsePublic(' sync.example.com ')}',
+        'https://sync.example.com');
+    expect('${SyncClient.parsePublic('https://a.example.com/')}',
+        'https://a.example.com');
+    for (final s in [
+      'http://a.example.com',
+      'server',
+      '',
+      'https://u:p@a.b',
+      'a b.c',
+    ]) {
+      expect(SyncClient.parsePublic(s), isNull, reason: s);
+    }
+  });
+
+  group('Unterwegs durch einen Tunnel', () {
+    const public = 'https://sync.example.com';
+    const nowhere = '127.0.0.1:1';
+    const pass = 'geheim-geheim';
+    late Server server;
+    late Tunnel tunnel;
+    setUp(() async {
+      server = await Server.start(pass);
+      tunnel = await Tunnel.start(server.web);
+    });
+    tearDown(() async {
+      await tunnel.stop();
+      await server.stop();
+    });
+    Future<void> away(Future<void> Function() body) =>
+        HttpOverrides.runWithHttpOverrides(body, ToTunnel(tunnel));
+
+    test('gleicht ab, und der Tunnel sieht nur Geheimtext', () async {
+      await away(() async {
+        final a = await Phone.create(), b = await Phone.create();
+        await a.store.addPeriod(d1);
+        // Größer als ein Stück, auch gepackt.
+        final much = String.fromCharCodes([
+          for (var i = 0, x = 7; i < 300000; i++)
+            33 + (x = (x * 48271) % 0x7fffffff) % 90,
+        ]);
+        await a.store.setLog(today, DayLog(tempCenti: 3661, note: much));
+        await a.sync.configure(nowhere, pass, publicAddress: public);
+        expect(await a.sync.sync(), isTrue, reason: '${a.sync.error}');
+        expect(a.sync.isAway, isTrue);
+
+        // Der Code nimmt beide Wege mit.
+        await b.sync.pair(a.sync.pairingCode);
+        expect(b.sync.publicAddress, public);
+        expect(await b.sync.sync(), isTrue, reason: '${b.sync.error}');
+        expect(b.store.log(today).note, much);
+        expect(b.store.doc.encode(), a.store.doc.encode());
+
+        final seen = latin1.decode(tunnel.seen.takeBytes());
+        expect(seen.length, greaterThan(200000));
+        for (final s in [
+          pass,
+          '2026-12-23',
+          'temp',
+          a.store.prefs.getString('sync_auth')!,
+          a.store.prefs.getString('sync_enc')!,
+        ]) {
+          expect(seen, isNot(contains(s)));
+        }
+
+        // Zu Hause wieder direkt.
+        final before = tunnel.connections;
+        await a.sync.configure(server.address, pass, publicAddress: public);
+        expect(await a.sync.sync(), isTrue);
+        expect(a.sync.isAway, isFalse);
+        expect(tunnel.connections, before);
+      });
+    });
+
+    test('ohne Adresse bleibt alles zu Hause', () async {
+      await away(() async {
+        final p = await Phone.create();
+        await p.sync.configure(nowhere, pass);
+        expect(await p.sync.syncNow(), isFalse);
+        expect(p.sync.error, SyncError.unreachable);
+        expect(p.sync.isAway, isFalse);
+        expect(tunnel.connections, 0);
+        await p.sync.setPublicAddress(public);
+        expect(await p.sync.syncNow(), isTrue);
+        await p.sync.disconnect();
+        expect(p.sync.publicAddress, isNull);
+      });
+    });
+
+    test('andere Passphrase: abgewiesen und nicht ständig neu versucht',
+        () async {
+      await away(() async {
+        final p = await Phone.create();
+        await p.store.addPeriod(d1);
+        await p.sync.configure(nowhere, 'falsch-falsch', publicAddress: public);
+        expect(await p.sync.sync(), isFalse);
+        expect(p.sync.error, SyncError.refused);
+        final before = tunnel.connections;
+        expect(await p.sync.sync(), isFalse);
+        expect(p.sync.error, SyncError.refused);
+        expect(tunnel.connections, before);
+        // Außer jemand will es jetzt.
+        expect(await p.sync.syncNow(), isFalse);
+        expect(tunnel.connections, before + 1);
+        expect(p.store.data.periods, hasLength(1));
+      });
+    });
+
+    test('vier Handys gleichzeitig, zwei davon unterwegs', () async {
+      await away(() async {
+        final phones = <Phone>[];
+        for (var i = 0; i < 4; i++) {
+          final p = await Phone.create();
+          phones.add(p);
+          await p.sync.configure(i.isEven ? server.address : nowhere, pass,
+              publicAddress: public);
+          await p.store.setLog(addDays(d1, i), DayLog(tempCenti: 3640 + i));
+        }
+        // Wer zu langsam war, führt zusammen und versucht es noch einmal.
+        for (var round = 0; round < 3; round++) {
+          await Future.wait([for (final p in phones) p.sync.sync()]);
+        }
+        expect({for (final p in phones) p.store.doc.encode()}, hasLength(1));
+        for (var i = 0; i < 4; i++) {
+          expect(phones.first.store.log(addDays(d1, i)).tempCenti, 3640 + i);
+        }
+        expect([for (final p in phones) p.sync.isAway],
+            [false, true, false, true]);
+
+        // Gelöscht auf einem heißt gelöscht auf allen.
+        phones[3].clock = 2000;
+        await phones[3].store.setLog(d1, const DayLog());
+        for (var round = 0; round < 2; round++) {
+          for (final p in phones) {
+            expect(await p.sync.sync(), isTrue, reason: '${p.sync.error}');
+          }
+        }
+        expect([for (final p in phones) p.store.log(d1).tempCenti],
+            [null, null, null, null]);
+      });
+    });
+
+    test('Fremde bekommen nur 404', () async {
+      final http = HttpClient();
+      addTearDown(http.close);
+      Future<int> ask(String path) async {
+        final r = await http
+            .getUrl(Uri.parse('http://127.0.0.1:${server.web}$path'));
+        final answer = await r.close();
+        expect(await answer.length, 0);
+        return answer.statusCode;
+      }
+
+      final keys = await SyncKeys.derive(pass);
+      expect(await ask('/'), 404);
+      expect(await ask('/${keys.webPath}'), 404);
+      Future<WebSocket> enter() =>
+          WebSocket.connect('ws://127.0.0.1:${server.web}/${keys.webPath}');
+      await (await enter()).close();
+      // Wer sich nur umsieht, versperrt die Tür nicht, wer rät, schon.
+      for (var i = 0; i < 15; i++) {
+        await ask('/wp-login.php');
+      }
+      await (await enter()).close();
+      for (var i = 0; i < 10; i++) {
+        await ask('/${'$i' * 32}');
+      }
+      await expectLater(enter(), throwsA(isA<WebSocketException>()));
+      // Zu Hause geht es weiter.
+      final a = await Phone.create();
+      await a.sync.configure(server.address, pass);
+      expect(await a.sync.sync(), isTrue);
+    });
   });
 
   group('Mit dem echten Server', () {

@@ -102,9 +102,17 @@ Future<void> _all(LiveWidgetController t) async {
     await t.tap(find.text('23'));
   });
   await _shot(t, await demo(20), 'today-dark', dark: true);
+  // Öffnet auf der Seite „Mehr“ eine Gruppe.
+  Future<void> group(String title) async {
+    await show(find.text(title), .5);
+    await t.tap(find.text(title));
+    await _wait();
+  }
+
   final violet = await demo(18, temps: true);
   await violet.setAccent(Accent.violet);
   await _shot(t, violet, 'colors', tab: 3, act: () async {
+    await group('Appearance and language');
     final list = t.state<ScrollableState>(find.byType(Scrollable).first);
     while (find.byTooltip('Violet').evaluate().isEmpty) {
       list.position.jumpTo(list.position.pixels + 200);
@@ -114,6 +122,7 @@ Future<void> _all(LiveWidgetController t) async {
   });
   await _shot(t, await demo(18, temps: true), 'update', updates: FoundUpdate());
   await _shot(t, await demo(12), 'changes', tab: 3, dark: true, act: () async {
+    await group('About the app');
     final list = t.state<ScrollableState>(find.byType(Scrollable).first);
     while (find.text("What's new").evaluate().isEmpty) {
       list.position.jumpTo(list.position.pixels + 200);

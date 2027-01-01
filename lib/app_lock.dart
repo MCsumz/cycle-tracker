@@ -16,8 +16,10 @@ import 'sync/crypto.dart';
 import 'ui.dart';
 import 'widgets/motion.dart';
 
-/// So viele Ziffern darf eine PIN haben. Die erste gilt für PINs von vor 0.8.7,
-/// bei denen die Länge nicht gespeichert ist.
+/// So viele Ziffern darf eine PIN haben. Niemand muss wählen: Es ist Platz für
+/// die längere, und die App merkt selbst, wann die kürzere fertig ist.
+/// Die erste gilt für PINs von vor 0.8.7, bei denen die Länge nicht gespeichert
+/// ist.
 const pinLengths = [4, 6];
 
 enum BiometricKind { fingerprint, faceId, touchId }
@@ -101,6 +103,7 @@ class AppLock extends ChangeNotifier {
   DateTime? _left;
 
   bool get enabled => prefs.getString(_pinKey) != null;
+
   /// So viele Ziffern hat die PIN, geprüft wird bei der letzten.
   int get digits {
     final parts = prefs.getString(_pinKey)?.split(':') ?? const [];
@@ -340,7 +343,6 @@ class PinPage extends StatefulWidget {
 
 class _PinPageState extends State<PinPage> {
   String? _first;
-  late int _digits = widget.lock.digits;
 
   void _done(String result) {
     if (mounted) Navigator.pop(context, result);
@@ -372,26 +374,10 @@ class _PinPageState extends State<PinPage> {
       body: SafeArea(
         child: widget.create
             ? PinPad(
-                key: ValueKey(_digits),
                 title: _first == null ? l.pinNew : l.pinRepeat,
-                digits: _digits,
-                // Behält seinen Platz, damit die Tasten nicht springen.
-                choice: Visibility(
-                  visible: _first == null,
-                  maintainState: true,
-                  maintainAnimation: true,
-                  maintainSize: true,
-                  child: SegmentedButton(
-                    showSelectedIcon: false,
-                    segments: [
-                      for (final n in pinLengths)
-                        ButtonSegment(value: n, label: Text(l.pinDigits(n))),
-                    ],
-                    selected: {_digits},
-                    onSelectionChanged: (n) =>
-                        setState(() => _digits = n.single),
-                  ),
-                ),
+                digits: _first?.length,
+                // Die leere Zeile hält die Tasten an ihrem Platz.
+                hint: _first == null ? l.pinChangeSub : '',
                 note: l.pinForgot,
                 onPin: _create,
               )
@@ -414,14 +400,17 @@ class PinPad extends StatefulWidget {
       required this.title,
       required this.digits,
       required this.onPin,
-      this.choice,
+      this.hint,
       this.note,
       this.onBiometric});
   final String title;
-  final int digits;
 
-  /// Zwischen dem Titel und den Punkten.
-  final Widget? choice;
+  /// So viele hat die PIN, geprüft wird bei der letzten. null für eine neue,
+  /// die jede Länge aus [pinLengths] haben darf.
+  final int? digits;
+
+  /// Unter dem Titel.
+  final String? hint;
   final String? note;
 
   /// Gibt einen Fehlertext zurück oder null, wenn alles passt.
@@ -433,6 +422,9 @@ class PinPad extends StatefulWidget {
 }
 
 class _PinPadState extends State<PinPad> {
+  /// Immer gleich viele Punkte, damit sie die Länge nicht verraten.
+  static final _most = pinLengths.reduce(max);
+
   var _pin = '';
   String? _error;
   var _errors = 0;
@@ -444,7 +436,17 @@ class _PinPadState extends State<PinPad> {
       _pin += '$n';
       _error = null;
     });
-    if (_pin.length < widget.digits) return;
+    if (_pin.length >= (widget.digits ?? _most)) await _finish();
+  }
+
+  /// Eine neue PIN, die hier enden oder weitergehen darf.
+  bool get _mayEnd =>
+      widget.digits == null &&
+      pinLengths.contains(_pin.length) &&
+      _pin.length < _most;
+
+  Future<void> _finish() async {
+    if (_busy) return;
     _busy = true;
     final error = await widget.onPin(_pin);
     if (!mounted) return;
@@ -456,7 +458,9 @@ class _PinPadState extends State<PinPad> {
     });
   }
 
-  Widget _key(Widget child, String label, VoidCallback? onTap) => Padding(
+  Widget _key(Widget child, String label, VoidCallback? onTap,
+          {Color? color}) =>
+      Padding(
         padding: const EdgeInsets.all(8),
         child: SizedBox.square(
           dimension: 72,
@@ -468,7 +472,7 @@ class _PinPadState extends State<PinPad> {
                   excludeSemantics: true,
                   onTap: onTap,
                   child: Material(
-                    color:
+                    color: color ??
                         Theme.of(context).colorScheme.surfaceContainerHighest,
                     shape: const CircleBorder(),
                     clipBehavior: Clip.antiAlias,
@@ -498,20 +502,25 @@ class _PinPadState extends State<PinPad> {
             Text(widget.title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleLarge),
-            if (widget.choice case final choice?) ...[
-              const SizedBox(height: 16),
-              choice,
+            if (widget.hint case final hint?) ...[
+              const SizedBox(height: 4),
+              Text(hint,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: scheme.onSurfaceVariant)),
             ],
             const SizedBox(height: 20),
             Semantics(
-              label: '${_pin.length}/${widget.digits}',
+              label: '${_pin.length}/$_most',
               child: React(
                   value: _errors,
                   shake: true,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      for (var i = 0; i < widget.digits; i++)
+                      for (var i = 0; i < _most; i++)
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 120),
                           width: 16,
@@ -544,14 +553,32 @@ class _PinPadState extends State<PinPad> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _key(
-                    Icon(
-                        Theme.of(context).platform == TargetPlatform.iOS
-                            ? Icons.face
-                            : Icons.fingerprint,
-                        size: 30),
-                    l.lockReason,
-                    widget.onBiometric),
+                if (widget.digits == null)
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    transitionBuilder: (child, a) => ScaleTransition(
+                      scale: a,
+                      child: FadeTransition(opacity: a, child: child),
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey(_mayEnd),
+                      child: _key(
+                        Icon(Icons.check, size: 30, color: scheme.onPrimary),
+                        l.pinDone,
+                        _mayEnd ? _finish : null,
+                        color: scheme.primary,
+                      ),
+                    ),
+                  )
+                else
+                  _key(
+                      Icon(
+                          Theme.of(context).platform == TargetPlatform.iOS
+                              ? Icons.face
+                              : Icons.fingerprint,
+                          size: 30),
+                      l.lockReason,
+                      widget.onBiometric),
                 _number(0),
                 _key(const Icon(Icons.backspace_outlined), l.delete, () {
                   if (_pin.isEmpty || _busy) return;

@@ -1015,19 +1015,19 @@ abstract class AppLocalizations {
   /// No description provided for @twoPhones.
   ///
   /// In en, this message translates to:
-  /// **'Two phones'**
+  /// **'Several phones'**
   String get twoPhones;
 
   /// No description provided for @twoPhonesText.
   ///
   /// In en, this message translates to:
-  /// **'Entries from both phones are merged. If the same thing was changed on both, the newer change wins.'**
+  /// **'Entries from all phones are merged. If the same thing was changed on more than one, the newest change wins.'**
   String get twoPhonesText;
 
   /// No description provided for @homeSync.
   ///
   /// In en, this message translates to:
-  /// **'Automatic at home'**
+  /// **'Automatic sync'**
   String get homeSync;
 
   /// No description provided for @showQr.
@@ -1099,7 +1099,7 @@ abstract class AppLocalizations {
   /// No description provided for @replaceText.
   ///
   /// In en, this message translates to:
-  /// **'All entries will become as they are in the backup. This also applies to a connected second phone.'**
+  /// **'All entries will become as they are in the backup. This also applies to all connected phones.'**
   String get replaceText;
 
   /// No description provided for @dataTaken.
@@ -1135,13 +1135,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAllText.
   ///
   /// In en, this message translates to:
-  /// **'All entries on this phone are deleted for good and the connection to the home server is removed. The other phone and the server keep their data.'**
+  /// **'All entries on this phone are deleted for good and the connection to the home server is removed. The other phones and the server keep their data.'**
   String get deleteAllText;
 
   /// No description provided for @qrHint.
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: More > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.'**
+  /// **'On the other phone: More > Several phones > Scan QR code. Hold it over this code until everything is transferred. Then swap roles so both phones have everything.'**
   String get qrHint;
 
   /// No description provided for @qrPart.
@@ -1183,7 +1183,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncIntro.
   ///
   /// In en, this message translates to:
-  /// **'Both phones stay the same automatically as long as they are in the home Wi-Fi. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, the server cannot read it.'**
+  /// **'All phones stay the same automatically while the app is open: at home over Wi-Fi and, if you enter an address for it, on the go as well. This needs the small server program from the “server” folder on GitHub, running on a computer at home. Everything is encrypted, neither the server nor anyone on the way can read it.'**
   String get syncIntro;
 
   /// No description provided for @syncScan.
@@ -1237,13 +1237,13 @@ abstract class AppLocalizations {
   /// No description provided for @syncShowCode.
   ///
   /// In en, this message translates to:
-  /// **'Connect the second phone'**
+  /// **'Connect another phone'**
   String get syncShowCode;
 
   /// No description provided for @syncCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: More > Scan QR code. The code contains the key to all data, do not send it to anyone.'**
+  /// **'On the other phone: More > Several phones > Scan QR code. The code contains the key to all data, do not send it to anyone.'**
   String get syncCodeHint;
 
   /// No description provided for @syncDisconnect.
@@ -1269,6 +1269,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synced at {time}'**
   String syncOk(String time);
+
+  /// No description provided for @syncPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Address for on the go'**
+  String get syncPublic;
+
+  /// No description provided for @syncPublicOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Address for on the go (optional)'**
+  String get syncPublicOptional;
+
+  /// No description provided for @syncPublicNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up, it only syncs at home'**
+  String get syncPublicNone;
+
+  /// No description provided for @syncPublicText.
+  ///
+  /// In en, this message translates to:
+  /// **'A tunnel, such as Cloudflare\'s, leads from this address to your server at home. At home the app still connects directly. Leave it empty to sync only at home.'**
+  String get syncPublicText;
+
+  /// No description provided for @syncRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The address for on the go does not know this phone. Check the address and the passphrase.'**
+  String get syncRefused;
+
+  /// No description provided for @syncNoWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Server not reachable, neither at home nor on the go'**
+  String get syncNoWay;
+
+  /// No description provided for @syncOkAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced at {time}, on the go'**
+  String syncOkAway(String time);
 
   /// No description provided for @syncNever.
   ///
@@ -1303,7 +1345,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncConflict.
   ///
   /// In en, this message translates to:
-  /// **'The other phone is syncing right now, trying again'**
+  /// **'Another phone is syncing right now, trying again'**
   String get syncConflict;
 
   /// No description provided for @introWeak.
@@ -1444,6 +1486,36 @@ abstract class AppLocalizations {
   /// **'marked as unusual'**
   String get rowUnusual;
 
+  /// No description provided for @setCalculation.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation'**
+  String get setCalculation;
+
+  /// No description provided for @setSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get setSafety;
+
+  /// No description provided for @setLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance and language'**
+  String get setLook;
+
+  /// No description provided for @setAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get setAbout;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
   /// No description provided for @thisPhone.
   ///
   /// In en, this message translates to:
@@ -1558,11 +1630,11 @@ abstract class AppLocalizations {
   /// **'Choose a PIN'**
   String get pinNew;
 
-  /// No description provided for @pinDigits.
+  /// No description provided for @pinDone.
   ///
   /// In en, this message translates to:
-  /// **'{n} digits'**
-  String pinDigits(int n);
+  /// **'Done'**
+  String get pinDone;
 
   /// No description provided for @pinChange.
   ///
@@ -1609,7 +1681,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinForgot.
   ///
   /// In en, this message translates to:
-  /// **'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from the second phone or the home server.'**
+  /// **'Remember it well. If you forget the PIN and biometrics do not work either, the app has to be reinstalled. The data then comes back only from another phone or the home server.'**
   String get pinForgot;
 
   /// No description provided for @saveFile.
@@ -1651,7 +1723,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncAway.
   ///
   /// In en, this message translates to:
-  /// **'Not synced: home server not reachable. Are you on the home Wi-Fi?'**
+  /// **'Not synced: home server not reachable. Away from home you need an address for on the go, see Automatic sync.'**
   String get syncAway;
 
   /// No description provided for @wholePeriod.
@@ -2185,7 +2257,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateFoundText.
   ///
   /// In en, this message translates to:
-  /// **'You have {version}. Your entries are kept. Please update both phones.'**
+  /// **'You have {version}. Your entries are kept. Please update all phones.'**
   String updateFoundText(String version);
 
   /// No description provided for @updateAndroid.

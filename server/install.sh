@@ -53,4 +53,6 @@ sleep 1
 systemctl --no-pager --lines=5 status $NAME || true
 ADDR=$(hostname -I | tr ' ' '\n' | grep -E '^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.)' | head -n 1)
 echo
-echo "Done. In the app: More -> Automatic at home -> address ${ADDR:-$(hostname)} and the passphrase."
+echo "Done. In the app: More -> Several phones -> Automatic sync -> address ${ADDR:-$(hostname)} and the passphrase."
+echo "To sync away from home too, let a tunnel on this computer lead a public address"
+echo "to http://localhost:$((PORT + 1000)), without a login page in front of it."

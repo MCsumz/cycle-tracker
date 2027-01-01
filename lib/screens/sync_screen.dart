@@ -11,15 +11,18 @@ import '../widgets/motion.dart';
 import '../widgets/pull_to_sync.dart';
 import 'qr_screens.dart';
 
-String _statusText(AppLocalizations l, HomeSync s) => s.running
+String syncStatus(AppLocalizations l, HomeSync s) => s.running
     ? l.syncRunning
     : switch (s.error) {
-        SyncError.unreachable => l.syncUnreachable,
+        SyncError.unreachable =>
+          s.publicAddress == null ? l.syncUnreachable : l.syncNoWay,
         SyncError.passphrase => l.syncWrongPassphrase,
         SyncError.unreadable => l.syncUnreadable,
         SyncError.protocol => l.syncProtocol,
         SyncError.conflict => l.syncConflict,
+        SyncError.refused => l.syncRefused,
         null when s.lastSync == null => l.syncNever,
+        null when s.isAway => l.syncOkAway(l.time(s.lastSync!)),
         null => l.syncOk(l.time(s.lastSync!)),
       };
 
@@ -29,7 +32,7 @@ Future<void> syncNow(BuildContext context, HomeSync sync,
     [PullRun? run]) async {
   final l = context.l;
   final messenger = ScaffoldMessenger.of(context);
-  final ok = await sync.sync();
+  final ok = await sync.syncNow();
   if (!sync.configured || (run?.dismissed ?? false)) return;
   messenger
     ..hideCurrentSnackBar()
@@ -43,9 +46,10 @@ Future<void> syncNow(BuildContext context, HomeSync sync,
           Expanded(
             child: Text(ok
                 ? l.syncDone
-                : sync.error == SyncError.unreachable
+                : sync.error == SyncError.unreachable &&
+                        sync.publicAddress == null
                     ? l.syncAway
-                    : _statusText(l, sync)),
+                    : syncStatus(l, sync)),
           ),
         ],
       ),
@@ -141,9 +145,11 @@ class _StatusLine extends StatelessWidget {
               child: Icon(
                 sync.running
                     ? Icons.sync
-                    : sync.error == null
-                        ? Icons.cloud_done_outlined
-                        : Icons.cloud_off_outlined,
+                    : sync.error != null
+                        ? Icons.cloud_off_outlined
+                        : sync.isAway
+                            ? Icons.public
+                            : Icons.cloud_done_outlined,
                 size: 14,
                 color: color,
               ),
@@ -151,7 +157,7 @@ class _StatusLine extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                _statusText(context.l, sync),
+                syncStatus(context.l, sync),
                 style: Theme.of(context)
                     .textTheme
                     .labelSmall
@@ -178,6 +184,7 @@ class _SyncScreenState extends State<SyncScreen> {
   final _form = GlobalKey<FormState>();
   final _address = TextEditingController();
   final _passphrase = TextEditingController();
+  final _public = TextEditingController();
   bool _busy = false;
   bool _showCode = false;
 
@@ -187,15 +194,27 @@ class _SyncScreenState extends State<SyncScreen> {
   void dispose() {
     _address.dispose();
     _passphrase.dispose();
+    _public.dispose();
     super.dispose();
+  }
+
+  Future<void> _changePublic() async {
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) => _PublicDialog(sync.publicAddress ?? ''),
+    );
+    if (text == null || !mounted) return;
+    await sync.setPublicAddress(text);
+    if (mounted) await syncNow(context, sync);
   }
 
   Future<void> _connect() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
-    await sync.configure(_address.text, _passphrase.text);
+    await sync.configure(_address.text, _passphrase.text,
+        publicAddress: _public.text);
     _passphrase.clear();
-    await sync.sync();
+    await sync.syncNow();
     if (mounted) setState(() => _busy = false);
   }
 
@@ -271,6 +290,8 @@ class _SyncScreenState extends State<SyncScreen> {
                 validator: (v) =>
                     (v ?? '').length < 8 ? l.syncPassphraseShort : null,
               ),
+              const SizedBox(height: 12),
+              _PublicField(_public, label: l.syncPublicOptional),
             ],
           ),
         ),
@@ -290,13 +311,24 @@ class _SyncScreenState extends State<SyncScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_statusText(l, sync),
+                    Text(syncStatus(l, sync),
                         style: Theme.of(context).textTheme.titleMedium),
                     Text(sync.address!),
                   ],
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Section(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.public),
+            title: Text(l.syncPublic),
+            subtitle: Text(sync.publicAddress ?? l.syncPublicNone),
+            trailing: const Icon(Icons.edit_outlined, size: 20),
+            onTap: sync.running ? null : _changePublic,
           ),
         ),
         if (sync.lastSync != null || sync.uploads != null) ...[
@@ -326,6 +358,83 @@ class _SyncScreenState extends State<SyncScreen> {
           label: Text(l.syncDisconnect),
         ),
       ];
+}
+
+/// Leer ist erlaubt: dann geht es nur zu Hause.
+class _PublicField extends StatelessWidget {
+  const _PublicField(this.controller, {required this.label});
+  final TextEditingController controller;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+        controller: controller,
+        keyboardType: TextInputType.url,
+        autocorrect: false,
+        enableSuggestions: false,
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          labelText: label,
+          hintText: 'https://sync.example.com',
+          errorMaxLines: 3,
+        ),
+        validator: (v) =>
+            (v ?? '').trim().isNotEmpty && SyncClient.parsePublic(v!) == null
+                ? context.l.syncAddressInvalid
+                : null,
+      );
+}
+
+/// Gibt die neue Adresse zurück, null beim Abbrechen.
+class _PublicDialog extends StatefulWidget {
+  const _PublicDialog(this.address);
+  final String address;
+
+  @override
+  State<_PublicDialog> createState() => _PublicDialogState();
+}
+
+class _PublicDialogState extends State<_PublicDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _text = TextEditingController(text: widget.address);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l.syncPublic),
+      content: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.syncPublicText),
+            const SizedBox(height: 16),
+            _PublicField(_text, label: l.syncPublic),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          onPressed: () {
+            if (_form.currentState!.validate()) {
+              Navigator.pop(context, _text.text);
+            }
+          },
+          child: Text(l.save),
+        ),
+      ],
+    );
+  }
 }
 
 /// Die letzten fünf Uploads, wie sie am Heimserver stehen.

@@ -1,6 +1,16 @@
 # Changelog
 
-Always update both phones: older versions may not know newer entries and could show green days where the current version shows red.
+Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
+
+## 0.9.0 - 2027-01-01
+
+- Sync on the go: with a tunnel to your home server, phones now also stay the same away from home. Enter its address under *More > Several phones > Automatic sync*. Without one, everything stays as it was. The home server needs an update for this, see the README.
+- At home the phones still connect directly. Your entries are encrypted either way.
+- More than two phones can be connected.
+- *More* is easier to take in: everything lies in groups that open with a tap. Strict mode and a special situation can be seen without opening them.
+- At the end of *More*: which app this is, its version and who makes it.
+- App lock: no more choosing between 4 and 6 digits. Type the PIN you want, after 4 digits a tick ends it. Your current PIN stays as it is.
+- The calculation is unchanged.
 
 ## 0.8.7 - 2027-01-01
 

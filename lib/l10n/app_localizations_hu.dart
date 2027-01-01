@@ -561,14 +561,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Szoptatás vagy szülés után, amíg a ciklusok még nem szabályosak, jelenlegi vagy nemrég abbahagyott hormonális fogamzásgátlás, változókor. Ilyenkor minden piros, amíg ki nem kapcsolod.';
 
   @override
-  String get twoPhones => 'Két telefon';
+  String get twoPhones => 'Több telefon';
 
   @override
   String get twoPhonesText =>
-      'A két telefon bejegyzései összefésülődnek. Ha ugyanaz mindkettőn változott, az újabb módosítás érvényes.';
+      'Az összes telefon bejegyzései összefésülődnek. Ha ugyanaz több telefonon is változott, a legújabb módosítás érvényes.';
 
   @override
-  String get homeSync => 'Automatikusan az otthoni hálózaton';
+  String get homeSync => 'Automatikus szinkronizálás';
 
   @override
   String get showQr => 'Adatok megjelenítése QR-kódként';
@@ -606,7 +606,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get replaceText =>
-      'Minden bejegyzés olyan lesz, mint a mentésben. Ez az összekapcsolt második telefonra is érvényes.';
+      'Minden bejegyzés olyan lesz, mint a mentésben. Ez az összes összekapcsolt telefonra is érvényes.';
 
   @override
   String get dataTaken => 'Adatok átvéve.';
@@ -625,11 +625,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get deleteAllText =>
-      'A telefonon minden bejegyzés végleg törlődik, és megszűnik a kapcsolat az otthoni szerverrel. A másik telefon és a szerver megtartja az adatait.';
+      'A telefonon minden bejegyzés végleg törlődik, és megszűnik a kapcsolat az otthoni szerverrel. A többi telefon és a szerver megtartja az adatait.';
 
   @override
   String get qrHint =>
-      'A másik telefonon: Egyéb > QR-kód beolvasása. Tartsd a kód fölé, amíg minden átmegy. Utána cseréljetek, így mindkettőn minden meglesz.';
+      'A másik telefonon: Egyéb > Több telefon > QR-kód beolvasása. Tartsd a kód fölé, amíg minden átmegy. Utána cseréljetek, így mindkettőn minden meglesz.';
 
   @override
   String qrPart(int i, int n) {
@@ -656,7 +656,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncIntro =>
-      'A két telefon automatikusan egyforma marad, amíg az otthoni Wi-Fi-n vannak. Ehhez a GitHubon a „server” mappában lévő kis szerverprogramnak kell futnia egy otthoni gépen. Minden titkosított, a szerver semmit sem tud elolvasni.';
+      'Minden telefon automatikusan egyforma marad, amíg az app nyitva van: otthon a Wi-Fi-n, és ha megadsz hozzá egy címet, útközben is. Ehhez a GitHubon a „server” mappában lévő kis szerverprogramnak kell futnia egy otthoni gépen. Minden titkosított, sem a szerver, sem más az úton nem tud semmit elolvasni.';
 
   @override
   String get syncScan => 'A másik telefon kapcsolati kódjának beolvasása';
@@ -683,11 +683,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncNow => 'Szinkronizálás most';
 
   @override
-  String get syncShowCode => 'Második telefon csatlakoztatása';
+  String get syncShowCode => 'További telefon csatlakoztatása';
 
   @override
   String get syncCodeHint =>
-      'A másik telefonon: Egyéb > QR-kód beolvasása. A kód az összes adat kulcsát tartalmazza, ne küldd el senkinek.';
+      'A másik telefonon: Egyéb > Több telefon > QR-kód beolvasása. A kód az összes adat kulcsát tartalmazza, ne küldd el senkinek.';
 
   @override
   String get syncDisconnect => 'Kapcsolat bontása';
@@ -702,6 +702,31 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String syncOk(String time) {
     return 'Szinkronizálva: $time';
+  }
+
+  @override
+  String get syncPublic => 'Cím útközbenre';
+
+  @override
+  String get syncPublicOptional => 'Cím útközbenre (nem kötelező)';
+
+  @override
+  String get syncPublicNone => 'Nincs beállítva, csak otthon szinkronizál';
+
+  @override
+  String get syncPublicText =>
+      'Egy alagút, például a Cloudflare-é, erről a címről az otthoni szerveredhez vezet. Otthon az app továbbra is közvetlenül kapcsolódik. Hagyd üresen, ha csak otthon szinkronizálnál.';
+
+  @override
+  String get syncRefused =>
+      'Az útközbeni cím nem ismeri ezt a telefont. Ellenőrizd a címet és a jelmondatot.';
+
+  @override
+  String get syncNoWay => 'A szerver nem érhető el, sem otthon, sem útközben';
+
+  @override
+  String syncOkAway(String time) {
+    return 'Szinkronizálva útközben: $time';
   }
 
   @override
@@ -720,7 +745,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncProtocol => 'Ezen a címen nem fut Cycle Tracker szerver';
 
   @override
-  String get syncConflict => 'A másik telefon épp szinkronizál, mindjárt újra';
+  String get syncConflict =>
+      'Egy másik telefon épp szinkronizál, mindjárt újra';
 
   @override
   String get introWeak =>
@@ -802,6 +828,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get rowUnusual => 'szokatlannak jelölve';
 
   @override
+  String get setCalculation => 'Számítás';
+
+  @override
+  String get setSafety => 'Biztonság';
+
+  @override
+  String get setLook => 'Megjelenés és nyelv';
+
+  @override
+  String get setAbout => 'Az appról';
+
+  @override
+  String appVersion(String version) {
+    return '$version verzió';
+  }
+
+  @override
   String get thisPhone => 'Csak ez a telefon';
 
   @override
@@ -865,9 +908,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pinNew => 'Válassz PIN-kódot';
 
   @override
-  String pinDigits(int n) {
-    return '$n számjegy';
-  }
+  String get pinDone => 'Kész';
 
   @override
   String get pinChange => 'PIN-kód módosítása';
@@ -894,7 +935,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get pinForgot =>
-      'Jegyezd meg jól. Ha elfelejted a PIN-kódot, és a biometria sem működik, újra kell telepíteni az alkalmazást. Az adatok ekkor csak a másik telefonról vagy az otthoni szerverről jönnek vissza.';
+      'Jegyezd meg jól. Ha elfelejted a PIN-kódot, és a biometria sem működik, újra kell telepíteni az alkalmazást. Az adatok ekkor csak egy másik telefonról vagy az otthoni szerverről jönnek vissza.';
 
   @override
   String get saveFile => 'Mentés fájlba';
@@ -919,7 +960,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncAway =>
-      'Nincs szinkronizálva: az otthoni szerver nem érhető el. Az otthoni Wi-Fin vagy?';
+      'Nincs szinkronizálva: az otthoni szerver nem érhető el. Házon kívül meg kell adni egy címet útközbenre, lásd: Automatikus szinkronizálás.';
 
   @override
   String get wholePeriod => 'Az egész menstruációra';
@@ -1283,7 +1324,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String updateFoundText(String version) {
-    return 'A telefonodon a $version van. A bejegyzéseid megmaradnak. Kérlek, mindkét telefont frissítsd.';
+    return 'A telefonodon a $version van. A bejegyzéseid megmaradnak. Kérlek, minden telefont frissíts.';
   }
 
   @override

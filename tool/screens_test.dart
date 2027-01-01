@@ -116,6 +116,14 @@ class NoPhone extends UpdatePhone {
   Future<Directory> folder() async => Directory.systemTemp.createTempSync();
 }
 
+class AwaySync extends HomeSync {
+  AwaySync(super.store);
+  @override
+  bool get isAway => true;
+  @override
+  Future<void> check() async {}
+}
+
 void main() {
   setUpAll(fonts);
   standingMotion = false;
@@ -158,6 +166,18 @@ void main() {
     debugDisableShadows = true;
   }
 
+  /// Öffnet auf der Seite „Mehr“ eine Gruppe.
+  Future<void> group(WidgetTester t, String title, {double at = .5}) async {
+    await t.scrollUntilVisible(find.text(title), 100,
+        scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(t.element(find.text(title)), alignment: .5);
+    await t.pumpAndSettle();
+    await t.tap(find.text(title));
+    await t.pumpAndSettle();
+    await Scrollable.ensureVisible(t.element(find.text(title)), alignment: at);
+    await t.pumpAndSettle();
+  }
+
   testWidgets('home rot', (t) async => shot(t, await demo(12), 'today-red'));
   testWidgets('home dunkel',
       (t) async => shot(t, await demo(20), 'today-dark', dark: true));
@@ -184,6 +204,7 @@ void main() {
   testWidgets('changes', (t) async {
     final s = await demo(12);
     await shot(t, s, 'changes', tab: 'More', dark: true, act: () async {
+      await group(t, 'About the app');
       await t.scrollUntilVisible(find.text("What's new"), 300,
           scrollable: find.byType(Scrollable).first);
       await Scrollable.ensureVisible(t.element(find.text("What's new")),
@@ -201,6 +222,7 @@ void main() {
     final s = await demo(18, temps: true);
     await s.setAccent(Accent.violet);
     await shot(t, s, 'colors', tab: 'More', act: () async {
+      await group(t, 'Appearance and language');
       await t.scrollUntilVisible(find.byTooltip('Violet'), 300,
           scrollable: find.byType(Scrollable).first);
       await Scrollable.ensureVisible(t.element(find.byTooltip('Violet')),
@@ -233,6 +255,7 @@ void main() {
   testWidgets('qr', (t) async {
     final s = await demo(18, temps: true);
     await shot(t, s, 'qr', tab: 'More', act: () async {
+      await group(t, 'Several phones');
       await t.tap(find.text('Show data as QR code'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
@@ -241,7 +264,8 @@ void main() {
   testWidgets('sync', (t) async {
     final s = await demo(18, temps: true);
     await shot(t, s, 'sync', tab: 'More', act: () async {
-      await t.tap(find.text('Automatic at home'));
+      await group(t, 'Several phones');
+      await t.tap(find.text('Automatic sync'));
       await t.pumpAndSettle();
     });
   });
@@ -265,11 +289,49 @@ void main() {
       await shot(t, s, 'more-phone-$language',
           tab: {'en': 'More', 'de': 'Mehr', 'hu': 'Egyéb'}[language],
           act: () async {
-        await t.drag(find.byType(Scrollable).first, const Offset(0, -900));
+        await group(
+            t,
+            {
+              'en': 'Appearance and language',
+              'de': 'Darstellung und Sprache',
+              'hu': 'Megjelenés és nyelv'
+            }[language]!,
+            at: .3);
+      });
+    });
+    testWidgets('Ende der Seite $language', (t) async {
+      final s = await demo(12, language: language);
+      await shot(t, s, 'more-end-$language',
+          tab: {'en': 'More', 'de': 'Mehr', 'hu': 'Egyéb'}[language],
+          dark: language == 'de', act: () async {
+        await t.drag(find.byType(Scrollable).first, const Offset(0, -3000));
         await t.pumpAndSettle();
       });
     });
   }
+  testWidgets('Unterwegs abgeglichen', (t) async {
+    final s = await demo(18, language: 'de');
+    await s.prefs.setString('sync_address', 'server.local');
+    await s.prefs.setString('sync_public', 'https://sync.example.com');
+    final sync = AwaySync(s)..lastSync = DateTime(2026, 12, 23, 9, 41);
+    await shot(t, s, 'sync-away-de', tab: 'Mehr', sync: sync, act: () async {
+      await group(t, 'Mehrere Handys');
+      await t.tap(find.text('Automatisch abgleichen'));
+      await t.pumpAndSettle();
+    });
+  });
+  testWidgets('Neue PIN', (t) async {
+    final s = await demo(12, language: 'de');
+    await shot(t, s, 'pin-new-de', tab: 'Mehr', act: () async {
+      await group(t, 'Sicherheit');
+      await t.tap(find.text('App-Sperre'));
+      await t.pumpAndSettle();
+      for (var i = 1; i <= 4; i++) {
+        await t.tap(find.widgetWithText(InkWell, '$i'));
+        await t.pump();
+      }
+    });
+  });
   testWidgets('Periodentag', (t) async {
     final s = await demo(3, language: 'de');
     await s.setLog(
@@ -286,6 +348,7 @@ void main() {
     await shot(t, s, 'usual-calendar-de', tab: 'Kalender', dark: true);
     await shot(t, s, 'usual-today-de', tab: 'Heute', dark: true);
     await shot(t, s, 'usual-length-de', tab: 'Mehr', act: () async {
+      await group(t, 'Berechnung');
       await t.scrollUntilVisible(find.text('Übliche Zykluslänge'), 100,
           scrollable: find.byType(Scrollable).first);
       await t.pumpAndSettle();
@@ -421,7 +484,8 @@ void main() {
       }
       await shot(t, s, old ? 'uploads-old-de' : 'uploads-de',
           tab: 'Mehr', sync: sync, dark: !old, act: () async {
-        await t.tap(find.text('Automatisch im Heimnetz'));
+        await group(t, 'Mehrere Handys');
+        await t.tap(find.text('Automatisch abgleichen'));
         await t.pumpAndSettle();
       });
     });

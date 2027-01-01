@@ -210,8 +210,8 @@ class UpdateErrorText extends StatelessWidget {
 }
 
 /// Unter Mehr: Updates, was neu ist und das Protokoll.
-class AppSection extends StatelessWidget {
-  const AppSection({super.key, required this.updater});
+class AppRows extends StatelessWidget {
+  const AppRows({super.key, required this.updater});
   final Updater updater;
 
   @override
@@ -222,49 +222,46 @@ class AppSection extends StatelessWidget {
         MaterialPageRoute<void>(
             settings: RouteSettings(name: '${screen.runtimeType}'),
             builder: (_) => screen));
-    return Section(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Column(
-        children: [
-          ListenableBuilder(
-            listenable: updater,
-            builder: (context, _) {
-              final r = updater.available;
-              return _Row(
-                icon: Icons.system_update,
-                title: l.updates,
-                subtitle: switch (updater.progress) {
-                  final p? => l.updateLoading((p * 100).floor()),
-                  null when r != null => l.updateFound(r.version),
-                  null when updater.lastCheck == null =>
-                    l.updateNever(appVersion),
-                  null => l.updateNewest(appVersion),
-                },
-                badge: r == null ? null : l.updateBadge,
-                onTap: () {
-                  showUpdateSheet(context, updater);
-                  // Wer selbst nachsieht, will den neuesten Stand.
-                  updater.check();
-                },
-              );
-            },
-          ),
-          const Divider(height: 1),
-          _Row(
-            icon: Icons.auto_awesome_outlined,
-            title: l.updateNews,
-            subtitle: l.changesSub,
-            onTap: () => open(ChangesScreen(updater: updater)),
-          ),
-          const Divider(height: 1),
-          _Row(
-            icon: Icons.article_outlined,
-            title: l.log,
-            subtitle: l.logTile,
-            onTap: () => open(const LogScreen()),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        ListenableBuilder(
+          listenable: updater,
+          builder: (context, _) {
+            final r = updater.available;
+            return _Row(
+              icon: Icons.system_update,
+              title: l.updates,
+              subtitle: switch (updater.progress) {
+                final p? => l.updateLoading((p * 100).floor()),
+                null when r != null => l.updateFound(r.version),
+                null when updater.lastCheck == null =>
+                  l.updateNever(appVersion),
+                null => l.updateNewest(appVersion),
+              },
+              badge: r == null ? null : l.updateBadge,
+              onTap: () {
+                showUpdateSheet(context, updater);
+                // Wer selbst nachsieht, will den neuesten Stand.
+                updater.check();
+              },
+            );
+          },
+        ),
+        const Divider(height: 1),
+        _Row(
+          icon: Icons.auto_awesome_outlined,
+          title: l.updateNews,
+          subtitle: l.changesSub,
+          onTap: () => open(ChangesScreen(updater: updater)),
+        ),
+        const Divider(height: 1),
+        _Row(
+          icon: Icons.article_outlined,
+          title: l.log,
+          subtitle: l.logTile,
+          onTap: () => open(const LogScreen()),
+        ),
+      ],
     );
   }
 }
