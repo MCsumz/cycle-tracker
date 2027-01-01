@@ -16,6 +16,7 @@ import 'package:cycle_tracker/screens/day_sheet.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/client.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
+import 'package:cycle_tracker/sync/sync_secrets.dart';
 import 'package:cycle_tracker/sync/qr_transfer.dart';
 import 'package:cycle_tracker/ui.dart';
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
@@ -46,6 +47,16 @@ late FakeNotifier notifier;
 late DateTime clock;
 late FakeBiometrics biometrics;
 late FakeSync sync;
+
+class FakeSecrets implements SyncSecrets {
+  String? value;
+  @override
+  Future<String?> read() async => value;
+  @override
+  Future<void> write(String v) async => value = v;
+  @override
+  Future<void> delete() async => value = null;
+}
 
 class FakeSync extends HomeSync {
   FakeSync(super.store);
@@ -1722,10 +1733,12 @@ void main() {
 
   testWidgets('Zweites Handy bekommt die Verbindung per QR-Code', (t) async {
     final a = await open(t);
-    final sync = HomeSync(a);
     await a.prefs.setString('sync_auth', 'ab' * 32);
     await a.prefs.setString('sync_enc', 'cd' * 32);
     await a.prefs.setString('sync_address', '10.0.0.2');
+    final secrets = FakeSecrets();
+    final sync = HomeSync(a, secrets: secrets);
+    await sync.ready;
     final code = sync.pairingCode;
     await sync.disconnect();
     expect(sync.configured, isFalse);

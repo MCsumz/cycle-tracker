@@ -346,7 +346,7 @@ class _SyncScreenState extends State<SyncScreen> {
           icon: const Icon(Icons.qr_code),
           label: Text(l.syncShowCode),
         ),
-        if (_showCode) ...[
+        if (_showCode && sync.pairingCode.isNotEmpty) ...[
           const SizedBox(height: 12),
           Center(child: QrCard(sync.pairingCode)),
           const SizedBox(height: 10),

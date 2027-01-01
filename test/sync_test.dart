@@ -9,26 +9,50 @@ import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/client.dart';
 import 'package:cycle_tracker/sync/crypto.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
+import 'package:cycle_tracker/sync/sync_secrets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final today = DateTime.utc(2026, 12, 23);
 final d1 = addDays(today, -30);
 
+/// Ein Schlüsselspeicher, der das Lesen oder Schreiben verweigern kann.
+class Secrets implements SyncSecrets {
+  Secrets([this.value]);
+  String? value;
+  bool reads = true, writes = true;
+  int deleted = 0;
+
+  @override
+  Future<String?> read() async =>
+      reads ? value : throw PlatformException(code: 'locked');
+  @override
+  Future<void> write(String v) async =>
+      writes ? value = v : throw PlatformException(code: 'full');
+  @override
+  Future<void> delete() async {
+    deleted++;
+    value = null;
+  }
+}
+
 /// Ein Handy mit eigenem Speicher und eigener Uhr.
 class Phone {
+  late Secrets secrets;
   late Store store;
   late HomeSync sync;
   int clock = 1000;
 
-  static Future<Phone> create([Map<String, Object> prefs = const {}]) async {
-    final p = Phone();
+  static Future<Phone> create(
+      [Map<String, Object> prefs = const {}, Secrets? secrets]) async {
+    final p = Phone()..secrets = secrets ?? Secrets();
     // Jedes Handy braucht seinen eigenen Speicher.
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.resetStatic();
     SharedPreferences.setMockInitialValues(prefs);
     p.store = await Store.load(today: today, now: () => p.clock);
-    p.sync = HomeSync(p.store);
+    p.sync = HomeSync(p.store, secrets: p.secrets);
     return p;
   }
 }
@@ -325,8 +349,7 @@ void main() {
           pass,
           '2026-12-23',
           'temp',
-          a.store.prefs.getString('sync_auth')!,
-          a.store.prefs.getString('sync_enc')!,
+          ...a.secrets.value!.split(':'),
         ]) {
           expect(seen, isNot(contains(s)));
         }
@@ -412,8 +435,8 @@ void main() {
       final http = HttpClient();
       addTearDown(http.close);
       Future<int> ask(String path) async {
-        final r = await http
-            .getUrl(Uri.parse('http://127.0.0.1:${server.web}$path'));
+        final r =
+            await http.getUrl(Uri.parse('http://127.0.0.1:${server.web}$path'));
         final answer = await r.close();
         expect(await answer.length, 0);
         return answer.statusCode;
@@ -441,7 +464,124 @@ void main() {
     });
   });
 
+  group('Schlüssel im Schlüsselspeicher', () {
+    final auth = 'ab' * 32, enc = 'cd' * 32;
+    Map<String, Object> before() => {
+          'sync_address': '10.0.0.2',
+          'sync_seen': 'x',
+          'sync_auth': auth,
+          'sync_enc': enc,
+        };
+    Set<String> left(Phone p) =>
+        p.store.prefs.getKeys().intersection({'sync_auth', 'sync_enc'});
+    Object? code(Phone p) => jsonDecode(
+        utf8.decode(base64Url.decode(p.sync.pairingCode.substring(5))));
+
+    test('ziehen aus den Einstellungen um', () async {
+      final p = await Phone.create(before());
+      expect(p.sync.configured, isTrue);
+      expect(code(p), ['10.0.0.2', auth, enc], reason: 'sofort verbunden');
+      await p.sync.ready;
+      expect(p.secrets.value, '$auth:$enc');
+      expect(left(p), isEmpty);
+      expect(p.store.prefs.getString('sync_seen'), 'x');
+      // Der nächste Start.
+      final q = await Phone.create({'sync_address': '10.0.0.2'}, p.secrets);
+      expect(q.sync.configured, isTrue);
+      await q.sync.ready;
+      expect(code(q), ['10.0.0.2', auth, enc]);
+    });
+
+    test('bleiben in den Einstellungen, bis sie sicher sind', () async {
+      final p = await Phone.create(before(), Secrets()..writes = false);
+      await p.sync.ready;
+      expect(code(p), ['10.0.0.2', auth, enc]);
+      expect(left(p), hasLength(2));
+      final q = await Phone.create(before(), Secrets()..reads = false);
+      await q.sync.ready;
+      expect(left(q), hasLength(2));
+    });
+
+    test('ein unterbrochener Umzug geht beim nächsten Start weiter', () async {
+      for (final there in ['$auth:$enc', 'x', '${'00' * 32}:${'11' * 32}']) {
+        final p = await Phone.create(before(), Secrets(there));
+        await p.sync.ready;
+        expect(p.secrets.value, '$auth:$enc');
+        expect(left(p), isEmpty);
+        expect(code(p), ['10.0.0.2', auth, enc]);
+      }
+    });
+
+    test('ein gesperrter Speicher heißt nicht „nicht verbunden“', () async {
+      final p = await Phone.create(
+          {'sync_address': '10.0.0.2', 'sync_seen': 'x'},
+          Secrets('$auth:$enc')..reads = false);
+      await p.sync.ready;
+      expect(p.sync.pairingCode, isEmpty);
+      await p.sync.check();
+      expect(p.sync.configured, isTrue);
+      expect(p.store.prefs.getString('sync_seen'), 'x');
+      p.secrets.reads = true;
+      await p.sync.check();
+      expect(code(p), ['10.0.0.2', auth, enc]);
+      expect(p.secrets.deleted, 0);
+    });
+
+    test('verloren: neu verbinden, die Adresse bleibt', () async {
+      final p = await Phone.create({'sync_address': '10.0.0.2'});
+      await p.sync.ready;
+      expect(p.sync.configured, isFalse);
+      expect(p.sync.address, '10.0.0.2');
+      expect(await p.sync.sync(), isFalse);
+      await p.sync.configure('10.0.0.3', 'correct horse');
+      expect(p.sync.configured, isTrue);
+    });
+
+    test('Reste einer gelöschten App, und nach dem Trennen', () async {
+      final p = await Phone.create(const {}, Secrets('$auth:$enc'));
+      await p.sync.ready;
+      expect(p.sync.configured, isFalse);
+      expect(p.secrets.value, isNull);
+      await p.sync.configure('10.0.0.2', 'correct horse');
+      expect(p.secrets.value, isNotNull);
+      expect(left(p), isEmpty);
+      await p.sync.disconnect();
+      expect(p.secrets.value, isNull);
+      expect(
+          p.store.prefs.getKeys().where((k) => k.startsWith('sync_')), isEmpty);
+    });
+  });
+
   group('Mit dem echten Server', () {
+    test('ein mit 0.9.1 verbundenes Handy gleicht nach dem Update weiter ab',
+        () async {
+      const pass = 'correct horse battery';
+      final server = await Server.start(pass);
+      addTearDown(server.stop);
+      final other = await Phone.create();
+      await other.sync.configure(server.address, pass);
+      await other.store.addPeriod(d1);
+      expect(await other.sync.sync(), isTrue);
+
+      // So hat 0.9.1 die Verbindung gespeichert.
+      final keys = await SyncKeys.derive(pass);
+      final p = await Phone.create({
+        'sync_address': server.address,
+        'sync_auth': toHex(keys.auth),
+        'sync_enc': toHex(keys.encryption),
+      });
+      expect(await p.sync.sync(), isTrue, reason: '${p.sync.error}');
+      expect(p.store.data.periods.single.start, d1);
+      await p.sync.ready;
+      expect(p.store.prefs.getString('sync_auth'), isNull);
+
+      // Und nach dem nächsten Start, nur noch mit dem Schlüsselspeicher.
+      final q = await Phone.create(
+          {'sync_address': server.address}, Secrets(p.secrets.value));
+      expect(await q.sync.sync(), isTrue, reason: '${q.sync.error}');
+      expect(q.store.data.periods.single.start, d1);
+    });
+
     late Server server;
     setUpAll(() async => server = await Server.start('geheim-geheim'));
     tearDownAll(() => server.stop());
