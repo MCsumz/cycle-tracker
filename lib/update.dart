@@ -61,7 +61,9 @@ class Release {
     return null;
   }
 
-  bool newerThan(String other) {
+  bool newerThan(String other) => isNewer(version, other);
+
+  static bool isNewer(String version, String other) {
     List<int> parts(String v) => [for (final p in v.split('.')) int.parse(p)];
     final a = parts(version), b = parts(other);
     for (var i = 0; i < 3; i++) {
@@ -93,25 +95,68 @@ class DamagedFile implements Exception {}
 
 /// Verbindung zu GitHub. In den Tests ersetzt.
 class UpdateClient {
-  const UpdateClient();
+  const UpdateClient({this.url = Uri.https});
+
+  /// Für die Tests.
+  final Uri Function(String host, String path) url;
   static const _timeout = Duration(seconds: 15);
 
   HttpClient _client() => HttpClient()
     ..connectionTimeout = _timeout
     ..userAgent = 'cycle-tracker';
 
+  static final _tagged = RegExp(r'/releases/tag/v(\d+\.\d+\.\d+)$');
+
+  /// Zuletzt gefunden.
+  static Release? _known;
+
   Future<Release?> latest() async {
+    final version = await _newest();
+    if (_known?.version == version) return _known;
+    final text = await _text(
+        url('api.github.com', '/repos/$_repo/releases/tags/v$version'));
+    return _known = Release.parse(jsonDecode(text));
+  }
+
+  /// Die Adresse der neuesten Version leitet auf die mit ihrer Nummer weiter.
+  /// Danach darf man beliebig oft fragen, GitHubs API dagegen antwortet einem
+  /// ganzen Haushalt nur 60-mal in der Stunde.
+  Future<String> _newest() async {
     final client = _client();
     try {
-      final request = await client.getUrl(
-          Uri.parse('https://api.github.com/repos/$_repo/releases/latest'));
-      request.headers.set('Accept', 'application/vnd.github+json');
+      final request =
+          await client.getUrl(url('github.com', '/$_repo/releases/latest'));
+      request.followRedirects = false;
+      final response = await request.close().timeout(_timeout);
+      final to = response.headers.value(HttpHeaders.locationHeader) ?? '';
+      return _tagged.firstMatch(to)?[1] ??
+          (throw HttpException('${response.statusCode}'));
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Das Änderungsprotokoll, wie es in der neuesten Version steht, auch mit
+  /// allem zwischen ihr und der installierten. null ohne Verbindung.
+  Future<String?> changelog() async {
+    try {
+      final version = await _newest();
+      return await _text(url(
+          'raw.githubusercontent.com', '/$_repo/v$version/CHANGELOG.md'));
+    } on Exception {
+      return null;
+    }
+  }
+
+  Future<String> _text(Uri from) async {
+    final client = _client();
+    try {
+      final request = await client.getUrl(from);
       final response = await request.close().timeout(_timeout);
       if (response.statusCode != 200) {
         throw HttpException('${response.statusCode}');
       }
-      final body = await utf8.decodeStream(response).timeout(_timeout);
-      return Release.parse(jsonDecode(body));
+      return await utf8.decodeStream(response).timeout(_timeout);
     } finally {
       client.close(force: true);
     }

@@ -100,35 +100,17 @@ class _GlassBarState extends State<GlassBar>
     _move();
   }
 
-  ModalRoute<Object?>? _route;
-
-  /// Gleitet die Seite gerade weg oder herein, stimmt die Lage für das Glas
-  /// nicht, dann ist es solange deckend.
-  bool _moving = false;
+  /// Alles, was das Glas bewegt, auch die Seite darunter, wenn eine andere
+  /// herein- oder hinausgleitet: So schaut es immer an der richtigen Stelle
+  /// durch.
+  late Listenable _motion;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
-    if (route == _route) return;
-    _route?.animation?.removeStatusListener(_onRoute);
-    _route?.secondaryAnimation?.removeStatusListener(_onRoute);
-    _route = route;
-    route?.animation?.addStatusListener(_onRoute);
-    route?.secondaryAnimation?.addStatusListener(_onRoute);
-    _moving = _routeMoving;
-  }
-
-  bool get _routeMoving {
-    final route = _route;
-    if (route == null) return false;
-    return !(route.animation?.isCompleted ?? true) ||
-        !(route.secondaryAnimation?.isDismissed ?? true);
-  }
-
-  void _onRoute(AnimationStatus _) {
-    final moving = _routeMoving;
-    if (moving != _moving) setState(() => _moving = moving);
+    _motion = Listenable.merge(
+        [_lens, route?.animation, route?.secondaryAnimation]);
   }
 
   @override
@@ -154,8 +136,6 @@ class _GlassBarState extends State<GlassBar>
 
   @override
   void dispose() {
-    _route?.animation?.removeStatusListener(_onRoute);
-    _route?.secondaryAnimation?.removeStatusListener(_onRoute);
     _unlisten(widget.drag);
     _ticker.dispose();
     _lens.dispose();
@@ -239,7 +219,6 @@ class _GlassBarState extends State<GlassBar>
       builder: (context, program, _) {
         final glass = widget.glass &&
             program != null &&
-            !_moving &&
             !MediaQuery.highContrastOf(context);
         return _bar(theme, scheme, dark, bottom, page, glass ? program : null);
       },
@@ -356,7 +335,7 @@ class _GlassBarState extends State<GlassBar>
           GlassBackdrop(
             program: program,
             radius: _height / 2,
-            repaint: _lens,
+            repaint: _motion,
             lens: (size) => (shape: _lens.shape(size), lift: _lens.lift),
             tint: dark
                 ? Color.lerp(const Color(0xFF221E20), scheme.primary, .05)!

@@ -10,6 +10,7 @@ import 'package:cycle_tracker/log.dart';
 import 'package:cycle_tracker/main.dart';
 import 'package:cycle_tracker/models.dart';
 import 'package:cycle_tracker/reminders.dart';
+import 'package:cycle_tracker/screens/changes_screen.dart';
 import 'package:cycle_tracker/screens/more.dart';
 import 'package:cycle_tracker/screens/qr_screens.dart';
 import 'package:cycle_tracker/screens/day_sheet.dart';
@@ -164,6 +165,14 @@ class FakeUpdates implements UpdateClient {
     if (offline) throw const SocketException('');
     return release;
   }
+
+  /// Wie es auf GitHub steht.
+  String? log;
+  @override
+  Future<String?> changelog() async => log;
+
+  @override
+  Uri Function(String, String) get url => Uri.https;
 
   @override
   Future<bool> download(Release r, File to, bool Function(double) p) async {
@@ -1210,6 +1219,65 @@ void main() {
     expect(rich('Pages follow the finger.'), findsOneWidget);
     expect(find.text(appVersion), findsOneWidget);
     expect(find.text('Installiert'), findsOneWidget);
+  });
+
+  testWidgets('Neuigkeiten: auch ausgelassene Versionen, von GitHub',
+      (t) async {
+    updates
+      ..release = release('99.0.0')
+      ..log = '# Changelog\n\n## 99.0.0 - 2027-02-02\n\n- Newest one\n\n'
+          '## 98.0.0 - 2027-02-01\n\n- Left out\n\n'
+          '## $appVersion - 2027-01-01\n\n- Installed one\n';
+    final s = await open(t);
+    await t.tap(find.text('Später'));
+    await t.pumpAndSettle();
+    final updater = Updater(s.prefs, client: updates, phone: phone);
+    await updater.checkIfDue();
+    unawaited(t
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute<void>(
+            builder: (_) => ChangesScreen(updater: updater))));
+    await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await t.pumpAndSettle();
+    double top(String text) => t.getTopLeft(find.text(text)).dy;
+    expect(find.text('Neu'), findsNWidgets(2));
+    expect(top('99.0.0'), lessThan(top('98.0.0')));
+    expect(top('98.0.0'), lessThan(top(appVersion)));
+    expect(find.text('Installiert'), findsOneWidget);
+  });
+
+  testWidgets('Sperre: Zurück schließt nichts dahinter', (t) async {
+    await open(t, pin: '2468');
+    await enterPin(t, '2468');
+    unawaited(t
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: TextField(autofocus: true)))));
+    await t.pumpAndSettle();
+    final field = find.byType(TextField, skipOffstage: false);
+    bool focused() => t
+        .state<EditableTextState>(
+            find.byType(EditableText, skipOffstage: false))
+        .widget
+        .focusNode
+        .hasFocus;
+    expect(focused(), isTrue);
+    // Ein kurzer Blick auf eine Benachrichtigung lässt die Tastatur offen.
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await t.pump();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pump();
+    expect(focused(), isTrue);
+
+    await away(t, const Duration(minutes: 1));
+    expect(await t.binding.handlePopRoute(), isTrue);
+    await t.pumpAndSettle();
+    expect(field, findsOneWidget);
+    await enterPin(t, '2468');
+    expect(await t.binding.handlePopRoute(), isTrue);
+    await t.pumpAndSettle();
+    expect(field, findsNothing);
   });
 
   Future<void> leave(WidgetTester t) async {

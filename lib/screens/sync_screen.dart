@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../app_lock.dart';
 import '../store.dart';
 import '../sync/client.dart';
 import '../sync/home_sync.dart';
@@ -192,10 +193,17 @@ class _SyncScreenState extends State<SyncScreen> {
 
   @override
   void dispose() {
+    if (_showCode) secureWindow(false);
     _address.dispose();
     _passphrase.dispose();
     _public.dispose();
     super.dispose();
+  }
+
+  /// Der Code enthält die Schlüssel zu allen Daten.
+  void _toggleCode() {
+    setState(() => _showCode = !_showCode);
+    secureWindow(_showCode);
   }
 
   Future<void> _changePublic() async {
@@ -223,7 +231,7 @@ class _SyncScreenState extends State<SyncScreen> {
     if (await confirm(context, '${l.syncDisconnect}?', l.syncDisconnectText,
         yes: l.syncDisconnect)) {
       await sync.disconnect();
-      if (mounted) setState(() => _showCode = false);
+      if (mounted && _showCode) _toggleCode();
     }
   }
 
@@ -342,7 +350,7 @@ class _SyncScreenState extends State<SyncScreen> {
           label: Text(l.syncNow),
         ),
         OutlinedButton.icon(
-          onPressed: () => setState(() => _showCode = !_showCode),
+          onPressed: _toggleCode,
           icon: const Icon(Icons.qr_code),
           label: Text(l.syncShowCode),
         ),

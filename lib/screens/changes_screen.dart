@@ -18,10 +18,25 @@ class ChangesScreen extends StatefulWidget {
 class _ChangesScreenState extends State<ChangesScreen> {
   List<Change> _changes = const [];
 
+  /// Schon veröffentlicht, aber nicht installiert.
+  List<Change> _newer = const [];
+
   @override
   void initState() {
     super.initState();
     _load();
+    _loadNewer();
+  }
+
+  /// Von GitHub, damit nach ausgelassenen Versionen nichts fehlt. Bis es da
+  /// ist und ohne Verbindung steht oben nur die neueste.
+  Future<void> _loadNewer() async {
+    final text = await widget.updater.client.changelog();
+    if (text == null || !mounted) return;
+    setState(() => _newer = [
+          for (final c in parseChangelog(text))
+            if (Release.isNewer(c.version, widget.updater.current)) c,
+        ]);
   }
 
   Future<void> _load() async {
@@ -41,11 +56,20 @@ class _ChangesScreenState extends State<ChangesScreen> {
               if (l.localeName != 'en')
                 Text(l.changesEnglish,
                     style: Theme.of(context).textTheme.bodySmall),
-              if (r != null && r.notes.isNotEmpty)
+              if (r != null &&
+                  r.notes.isNotEmpty &&
+                  !_newer.any((c) => c.version == r.version))
                 _Card(
                     version: r.version,
                     chip: l.updateBadge,
                     lines: releaseNotes(r.notes)),
+              for (final c in _newer)
+                _Card(
+                  version: c.version,
+                  date: l.shortDate(c.date),
+                  chip: l.updateBadge,
+                  lines: c.lines,
+                ),
               for (final c in _changes)
                 _Card(
                   version: c.version,

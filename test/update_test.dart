@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -198,5 +199,41 @@ void main() {
       expect(await c.download(at('/datei'), to, go), isTrue);
       expect(ranges, isEmpty);
     });
+  });
+
+  test('Die neueste Version, ohne jedes Mal die API zu fragen', () async {
+    final asked = <String>[];
+    var tag = 'v9.0.0';
+    final server = await HttpServer.bind('127.0.0.1', 0);
+    addTearDown(() => server.close(force: true));
+    server.listen((q) {
+      asked.add(q.uri.path);
+      const repo = 'MCsumz/cycle-tracker';
+      switch (q.uri.path) {
+        case '/github.com/$repo/releases/latest':
+          q.response
+            ..statusCode = 302
+            ..headers.set('location',
+                'https://github.com/$repo/releases${tag.isEmpty ? '' : '/tag/$tag'}');
+        case '/api.github.com/repos/$repo/releases/tags/v9.0.0':
+          q.response.write(jsonEncode(answer('9.0.0')));
+        case '/raw.githubusercontent.com/$repo/v9.0.0/CHANGELOG.md':
+          q.response.write('## 9.0.0 - 2027-01-02');
+        default:
+          q.response.statusCode = 404;
+      }
+      q.response.close();
+    });
+    final client = UpdateClient(
+        url: (host, path) =>
+            Uri.parse('http://127.0.0.1:${server.port}/$host$path'));
+    for (var i = 0; i < 3; i++) {
+      expect((await client.latest())!.version, '9.0.0');
+    }
+    expect(asked.where((p) => p.startsWith('/api')), hasLength(1));
+    expect(await client.changelog(), '## 9.0.0 - 2027-01-02');
+    tag = '';
+    await expectLater(client.latest(), throwsA(isA<HttpException>()));
+    expect(await client.changelog(), isNull);
   });
 }

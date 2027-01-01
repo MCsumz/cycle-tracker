@@ -228,13 +228,20 @@ void watchPreview(AppLock lock) {
   void update() {
     if (shown == !lock.enabled) return;
     shown = !lock.enabled;
-    const MethodChannel('cycle_tracker/preview')
-        .invokeMethod<void>('show', shown)
-        .ignore();
+    _preview.invokeMethod<void>('show', shown).ignore();
   }
 
   lock.addListener(update);
   update();
+}
+
+const _preview = MethodChannel('cycle_tracker/preview');
+
+/// Hält am Android-Handy den Bildschirm aus Bildschirmfotos und der Übersicht
+/// heraus, solange etwas Geheimes darauf steht. Am iPhone gibt es das nicht.
+void secureWindow(bool on) {
+  if (defaultTargetPlatform != TargetPlatform.android) return;
+  _preview.invokeMethod<void>('secure', on).ignore();
 }
 
 /// Liegt über der ganzen App und verdeckt sie, solange sie gesperrt ist.
@@ -251,8 +258,19 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _biometric());
+    final binding = WidgetsBinding.instance;
+    // Beim Zurückgehen wird zuerst gefragt, wer zuerst da war. Das ist die App
+    // darum herum, und die würde eine Seite hinter der Sperre schließen.
+    final app = context.findAncestorStateOfType<State<WidgetsApp>>();
+    if (app case final WidgetsBindingObserver app) {
+      binding
+        ..removeObserver(app)
+        ..addObserver(this)
+        ..addObserver(app);
+    } else {
+      binding.addObserver(this);
+    }
+    binding.addPostFrameCallback((_) => _biometric());
   }
 
   @override
@@ -265,6 +283,14 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (widget.lock.onLifecycle(state)) _biometric();
   }
+
+  /// Solange gesperrt ist, führt Zurück nirgends hin.
+  @override
+  Future<bool> didPopRoute() async => widget.lock.locked;
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) =>
+      widget.lock.locked;
 
   Future<void> _biometric() async {
     final lock = widget.lock;
@@ -281,7 +307,9 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
             fit: StackFit.expand,
             children: [
               ExcludeFocus(
-                excluding: lock.covered,
+                // Nicht für den kurzen Blick auf eine Benachrichtigung, sonst
+                // wäre die Tastatur danach weg.
+                excluding: lock.locked,
                 // Gesperrt steht alles still, die Startseite baut sich also
                 // erst nach dem Entsperren auf.
                 child: TickerMode(

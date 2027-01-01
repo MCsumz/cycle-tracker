@@ -2,6 +2,14 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.4 - 2027-01-01
+
+- With the app lock on, going back no longer closes a page behind the PIN. A short look at a notification leaves the keyboard open.
+- *What's new* shows all versions you have not installed yet, not only the newest one.
+- The glass menu is less work for the phone, and it stays glass while a page slides over it.
+- Android: the code that connects another phone can no longer be seen in screenshots, as it holds the key to your data.
+- The calculation is unchanged.
+
 ## 0.9.3 - 2027-01-01
 
 - Android: *Open* after an update should no longer leave the app open twice.
