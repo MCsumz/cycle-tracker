@@ -71,7 +71,7 @@
   "legendRed": "fruchtbar möglich",
   "legendForecast": "blass = Prognose",
   "legendNone": "keine Aussage",
-  "legendMeasured": "gemessen",
+  "legendMeasured": "Eisprung bestätigt",
   "sex": "Sex",
   "reallyNewTitle": "Wirklich eine neue Periode?",
   "reallyNewText": "{n, plural, =1{Der nächste eingetragene Beginn ist nur 1 Tag entfernt.} other{Der nächste eingetragene Beginn ist nur {n} Tage entfernt.}} Das ist eher eine Zwischenblutung, etwa rund um den Eisprung, also mitten in der fruchtbaren Zeit. Schmierblutungen lieber nur als Blutung am jeweiligen Tag eintragen.",

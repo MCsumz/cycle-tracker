@@ -19,6 +19,7 @@ import 'ui.dart';
 import 'update.dart';
 import 'version.dart';
 import 'widgets/glass_bar.dart';
+import 'widgets/keyboard_dismisser.dart';
 import 'widgets/liquid_glass.dart';
 import 'widgets/motion.dart';
 
@@ -96,7 +97,9 @@ class CycleTrackerApp extends StatelessWidget {
           // Für Seiten ohne AppBar.
           builder: (context, child) => AnnotatedRegion(
             value: Theme.of(context).appBarTheme.systemOverlayStyle!,
-            child: LockGate(lock: lock, child: child!),
+            child: KeyboardDismisser(
+              child: LockGate(lock: lock, child: child!),
+            ),
           ),
           home: store.data.accepted
               ? Shell(

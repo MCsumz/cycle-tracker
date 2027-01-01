@@ -12,6 +12,8 @@ import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:cycle_tracker/ui.dart' show Accent;
 import 'package:cycle_tracker/update.dart';
+import 'package:cycle_tracker/version.dart';
+import 'package:cycle_tracker/screens/update_view.dart';
 import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:cycle_tracker/widgets/motion.dart';
 import 'package:flutter/material.dart';
@@ -91,22 +93,28 @@ class NoUpdates extends UpdateClient {
 }
 
 /// Eine neue Version mit Text, wie sie im Fenster erscheint.
+/// Immer eine Version weiter als die App, sonst bietet sie es nicht an.
 class FoundUpdate extends UpdateClient {
+  static final version = () {
+    final [major, minor, _] = appVersion.split('.').map(int.parse).toList();
+    return '$major.${minor + 1}.0';
+  }();
+
   @override
   Future<Release?> latest() async => Release(
-      '0.9.0',
-      Uri.parse('https://example.com/Cycle-Tracker-0.9.0.apk'),
+      version,
+      Uri.parse('https://example.com/Cycle-Tracker-$version.apk'),
       60 << 20,
       'a' * 64,
       '**This is not an effective method of contraception.** Use a proven '
-          'one.\n\n'
-          '**New**\n\n'
-          '- **Liquid glass menu:** the page shines through the menu.\n'
-          '- **Colors:** seven app colors, light or dark. Red and green days '
-          'keep their colors.\n\n'
-          '**Changed**\n\n'
-          '- Tapping a page further away slides through all pages in between.\n\n'
-          'The calculation and the home server are unchanged.');
+      'one.\n\n'
+      '**New**\n\n'
+      '- **Liquid glass menu:** the page shines through the menu.\n'
+      '- **Colors:** seven app colors, light or dark. Red and green days '
+      'keep their colors.\n\n'
+      '**Changed**\n\n'
+      '- Tapping a page further away slides through all pages in between.\n\n'
+      'The calculation and the home server are unchanged.');
 }
 
 class NoPhone extends UpdatePhone {
@@ -200,6 +208,7 @@ void main() {
   testWidgets('update', (t) async {
     final s = await demo(18, temps: true);
     await shot(t, s, 'update', updates: FoundUpdate());
+    expect(find.byType(UpdateSheet), findsOneWidget);
   });
   testWidgets('changes', (t) async {
     final s = await demo(12);

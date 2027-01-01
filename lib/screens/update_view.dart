@@ -4,17 +4,15 @@ import '../notes.dart';
 import '../ui.dart';
 import '../update.dart';
 import '../version.dart';
+import '../widgets/pull_sheet.dart';
 import 'changes_screen.dart';
 import 'log_screen.dart';
 
 /// Zeigt die neue Version oder den Stand. Weggewischt kommt sie beim nächsten
 /// Start wieder, Später gilt drei Tage.
 Future<void> showUpdateSheet(BuildContext context, Updater updater) async {
-  final answered = await showModalBottomSheet<bool>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
+  final answered = await showPullSheet<bool>(
+    context,
     builder: (_) => UpdateSheet(updater: updater),
   );
   // Läuft es schon, bedeutet Schließen nicht Abbrechen: Es lädt weiter und

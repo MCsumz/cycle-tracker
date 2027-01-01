@@ -529,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @legendMeasured.
   ///
   /// In en, this message translates to:
-  /// **'measured'**
+  /// **'ovulation confirmed'**
   String get legendMeasured;
 
   /// No description provided for @sex.

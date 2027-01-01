@@ -9,6 +9,7 @@ import 'package:cycle_tracker/reminders.dart';
 import 'package:cycle_tracker/store.dart';
 import 'package:cycle_tracker/sync/home_sync.dart';
 import 'package:cycle_tracker/ui.dart' show Accent;
+import 'package:cycle_tracker/screens/update_view.dart';
 import 'package:cycle_tracker/update.dart';
 import 'package:cycle_tracker/widgets/glass_bar.dart';
 import 'package:cycle_tracker/widgets/liquid_glass.dart';
@@ -120,7 +121,19 @@ Future<void> _all(LiveWidgetController t) async {
     }
     await show(find.byTooltip('Violet'), .5);
   });
-  await _shot(t, await demo(18, temps: true), 'update', updates: FoundUpdate());
+  await _shot(t, await demo(18, temps: true), 'update', updates: FoundUpdate(),
+      act: () async {
+    // Hinter anderen Fenstern fragt die App nicht.
+    if (find.byType(UpdateSheet).evaluate().isEmpty) {
+      WidgetsBinding.instance
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _wait();
+    }
+    if (find.byType(UpdateSheet).evaluate().isEmpty) {
+      stdout.writeln('FEHLER update: kein Fenster');
+    }
+  });
   await _shot(t, await demo(12), 'changes', tab: 3, dark: true, act: () async {
     await group('About the app');
     final list = t.state<ScrollableState>(find.byType(Scrollable).first);

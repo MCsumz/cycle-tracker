@@ -281,7 +281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendNone => 'no statement';
 
   @override
-  String get legendMeasured => 'measured';
+  String get legendMeasured => 'ovulation confirmed';
 
   @override
   String get sex => 'Sex';

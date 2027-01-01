@@ -2,6 +2,13 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.5 - 2027-01-01
+
+- The window of a day, and the one for updates, can be swiped down from anywhere, not only at the handle.
+- iPhone: a tap beside the field closes the keyboard, on a button too.
+- Calendar: the green check is now called *ovulation confirmed* instead of *measured*. It was never about single readings, those have the blue thermometer.
+- The calculation is unchanged.
+
 ## 0.9.4 - 2027-01-01
 
 - With the app lock on, going back no longer closes a page behind the PIN. A short look at a notification leaves the keyboard open.

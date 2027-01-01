@@ -723,6 +723,40 @@ void main() {
     expect((await Store.load(today: today)).log(today).tempCenti, 3652);
   });
 
+  testWidgets(
+    'Tag: überall nach unten wischen schließt, daneben tippen die Tastatur',
+    (t) async {
+      final s = await open(t);
+      await s.addPeriod(addDays(today, -10));
+      await t.tap(find.text('Kalender'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('23'));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(TextField).first);
+      await t.pumpAndSettle();
+      expect(t.testTextInput.isVisible, isTrue);
+      await t.tap(find.text('Basaltemperatur').last, warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(t.testTextInput.isVisible, isFalse);
+
+      // Auch auf einer Auswahl, und die gilt trotzdem.
+      await t.tap(find.byType(TextField).first);
+      await t.pumpAndSettle();
+      final dry = find.widgetWithText(ChoiceChip, 'Trocken / nichts');
+      await t.tap(dry);
+      await t.pumpAndSettle();
+      expect(t.testTextInput.isVisible, isFalse);
+      expect(t.widget<ChoiceChip>(dry).selected, isTrue);
+
+      // Mitten in der Liste, mit dem Finger auf der Auswahl.
+      await t.fling(dry, const Offset(0, 150), 2000);
+      await t.pumpAndSettle();
+      expect(find.byType(DaySheet), findsNothing);
+    },
+    variant: const TargetPlatformVariant(
+        {TargetPlatform.android, TargetPlatform.iOS}),
+  );
+
   testWidgets('Kurzer Abstand fragt nach einer Zwischenblutung', (t) async {
     final s = await open(t);
     await s.addPeriod(addDays(today, -14));
@@ -1233,9 +1267,8 @@ void main() {
     await t.pumpAndSettle();
     final updater = Updater(s.prefs, client: updates, phone: phone);
     await updater.checkIfDue();
-    unawaited(t
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<void>(
+    unawaited(t.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(
             builder: (_) => ChangesScreen(updater: updater))));
     await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -1250,9 +1283,8 @@ void main() {
   testWidgets('Sperre: Zurück schließt nichts dahinter', (t) async {
     await open(t, pin: '2468');
     await enterPin(t, '2468');
-    unawaited(t
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<void>(
+    unawaited(t.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(
             builder: (_) => const Scaffold(body: TextField(autofocus: true)))));
     await t.pumpAndSettle();
     final field = find.byType(TextField, skipOffstage: false);

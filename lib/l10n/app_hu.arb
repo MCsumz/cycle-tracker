@@ -71,7 +71,7 @@
   "legendRed": "termékeny lehet",
   "legendForecast": "halvány = előrejelzés",
   "legendNone": "nincs adat",
-  "legendMeasured": "mért",
+  "legendMeasured": "peteérés igazolva",
   "sex": "Szex",
   "reallyNewTitle": "Tényleg új menstruáció?",
   "reallyNewText": "A legközelebbi beírt kezdet csak {n} napra van. Ez inkább köztes vérzés, például a peteérés körül, vagyis épp a termékeny időben. A pecsételő vérzést inkább csak vérzésként írd be az adott napra.",

@@ -8,13 +8,11 @@ import '../engine.dart';
 import '../insights.dart';
 import '../store.dart';
 import '../ui.dart';
+import '../widgets/pull_sheet.dart';
 
 Future<void> showDaySheet(BuildContext context, Store store, DateTime date) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
+    showPullSheet<void>(
+      context,
       builder: (_) => DaySheet(store: store, date: date),
     );
 

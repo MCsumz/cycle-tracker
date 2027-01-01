@@ -173,7 +173,7 @@
   "legendRed": "possibly fertile",
   "legendForecast": "faded = forecast",
   "legendNone": "no statement",
-  "legendMeasured": "measured",
+  "legendMeasured": "ovulation confirmed",
   "sex": "Sex",
   "reallyNewTitle": "Really a new period?",
   "reallyNewText": "{n, plural, =1{The nearest recorded start is only 1 day away.} other{The nearest recorded start is only {n} days away.}} This is more likely bleeding between periods, for example around ovulation, right in the fertile time. Better log spotting only as bleeding on that day.",

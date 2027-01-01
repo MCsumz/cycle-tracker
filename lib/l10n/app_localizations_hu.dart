@@ -280,7 +280,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get legendNone => 'nincs adat';
 
   @override
-  String get legendMeasured => 'mért';
+  String get legendMeasured => 'peteérés igazolva';
 
   @override
   String get sex => 'Szex';

@@ -283,7 +283,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get legendNone => 'keine Aussage';
 
   @override
-  String get legendMeasured => 'gemessen';
+  String get legendMeasured => 'Eisprung bestätigt';
 
   @override
   String get sex => 'Sex';
