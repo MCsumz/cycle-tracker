@@ -82,6 +82,8 @@ class CycleTrackerApp extends StatelessWidget {
           theme: buildTheme(Brightness.light, store.accent),
           darkTheme: buildTheme(Brightness.dark, store.accent),
           themeMode: store.themeMode,
+          // Der Übergang baute sonst 200 ms lang in jedem Bild alles neu.
+          themeAnimationStyle: AnimationStyle.noAnimation,
           locale: store.language == null ? null : Locale(store.language!),
           // Die Länder bestimmen Datumsformat und Wochenbeginn. Englisch
           // steht vorne und gilt damit für alle anderen Handy-Sprachen.

@@ -2,6 +2,12 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.1 - 2027-01-01
+
+- Less work for the phone: cards are drawn more simply while scrolling, and the groups under *More* are prepared before you open them.
+- A new color, or changing between light and dark, now switches at once.
+- The calculation is unchanged.
+
 ## 0.9.0 - 2027-01-01
 
 - Sync on the go: with a tunnel to your home server, phones now also stay the same away from home. Enter its address under *More > Several phones > Automatic sync*. Without one, everything stays as it was. The home server needs an update for this, see the README.

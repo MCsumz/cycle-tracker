@@ -4,7 +4,7 @@ library;
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import 'app_lock.dart' show BiometricKind;
 import 'engine.dart';
@@ -93,7 +93,7 @@ ThemeData _build(Brightness b, Accent accent) {
       elevation: 0,
       margin: EdgeInsets.zero,
       color: b == Brightness.light ? Colors.white : scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
+      shape: ThinOutline(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
       ),
@@ -241,6 +241,24 @@ IconData colorIcon(DayColor c) => switch (c) {
       DayColor.red => Icons.do_not_disturb_on_rounded,
       DayColor.none => Icons.help_rounded,
     };
+
+/// Der Rand einer Karte als Linie. Sonst füllt Flutter den Ring zwischen zwei
+/// Umrissen, was beim Scrollen in jedem Bild so viel kostet wie die ganze
+/// Fläche der Karte.
+class ThinOutline extends RoundedRectangleBorder {
+  const ThinOutline({super.side, super.borderRadius});
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none) return;
+    canvas.drawRRect(
+        borderRadius
+            .resolve(textDirection)
+            .toRRect(rect)
+            .deflate(side.width / 2),
+        side.toPaint());
+  }
+}
 
 class Section extends StatelessWidget {
   const Section({super.key, this.title, required this.child, this.padding});

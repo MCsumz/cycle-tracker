@@ -719,6 +719,14 @@ void main() {
     expect(s.data.periods, hasLength(1));
   });
 
+  testWidgets('Mehr: Inhalt ist vor dem ersten Tippen gebaut', (t) async {
+    await open(t);
+    await t.tap(find.text('Mehr'));
+    await t.pumpAndSettle();
+    expect(find.text('Strenger Modus'), findsNothing);
+    expect(find.text('Strenger Modus', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('Mehr: Gruppen sind zu, und was gilt, steht trotzdem da',
       (t) async {
     final s = await open(t);

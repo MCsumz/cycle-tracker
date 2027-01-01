@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'motion.dart';
 
@@ -25,9 +26,9 @@ class IconChip extends StatelessWidget {
 /// Eine Gruppe von Einstellungen in einer eigenen Karte, geschlossen, bis man
 /// sie öffnet. So bleibt die Seite überschaubar.
 ///
-/// Der Inhalt entsteht, sobald der Finger aufliegt, damit er sich beim Öffnen
-/// nur noch bewegen muss, und bleibt danach erhalten. Auf dem Weg lässt sich
-/// jederzeit umkehren.
+/// Der Inhalt entsteht, sobald die Seite ruht, eine Gruppe je Bild, spätestens
+/// wenn der Finger aufliegt. Beim Öffnen muss er sich also nur noch bewegen, und
+/// er bleibt danach erhalten. Auf dem Weg lässt sich jederzeit umkehren.
 class SettingsGroup extends StatefulWidget {
   const SettingsGroup({
     super.key,
@@ -65,9 +66,28 @@ class _SettingsGroupState extends State<SettingsGroup>
   late final _size = AnimationController(vsync: this)
     ..addStatusListener((_) => setState(() {}));
 
-  /// Sonst vergäße die Liste, dass sie offen ist, sobald man weiterscrollt.
+  /// Sonst vergäße die Liste, dass sie offen ist, sobald man weiterscrollt, und
+  /// baute beim Zurückscrollen alles neu.
   @override
-  bool get wantKeepAlive => _open;
+  bool get wantKeepAlive => _built;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _prepare();
+  }
+
+  void _prepare() {
+    if (_built) return;
+    final frames = SchedulerBinding.instance;
+    frames.addPostFrameCallback((_) {
+      if (!mounted || _built) return;
+      // Es bewegt sich etwas, oder eine andere Gruppe ist dran: danach.
+      if (frames.hasScheduledFrame) return _prepare();
+      setState(() => _built = true);
+      updateKeepAlive();
+    });
+  }
 
   @override
   void dispose() {
@@ -102,7 +122,6 @@ class _SettingsGroupState extends State<SettingsGroup>
       child: Material(
         color: theme.cardTheme.color,
         shape: shape,
-        clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -112,6 +131,10 @@ class _SettingsGroupState extends State<SettingsGroup>
                 onPointerDown:
                     _built ? null : (_) => setState(() => _built = true),
                 child: ListTile(
+                  // Statt die ganze Karte zu beschneiden. Ohne Rand, den hat
+                  // schon die Karte.
+                  shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                   leading: Badge(

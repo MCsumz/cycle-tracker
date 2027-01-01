@@ -77,7 +77,10 @@ class _OnboardingState extends State<Onboarding> {
         Center(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
-            child: Image.asset('assets/icon.png', width: 96),
+            child: Image.asset('assets/icon.png',
+                width: 96,
+                cacheWidth:
+                    (96 * MediaQuery.devicePixelRatioOf(context)).round()),
           ),
         ),
         const SizedBox(height: 12),

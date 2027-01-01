@@ -349,7 +349,12 @@ class AppSignature extends StatelessWidget {
           ExcludeSemantics(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(15),
-              child: Image.asset('assets/icon.png', width: 64, height: 64),
+              child: Image.asset('assets/icon.png',
+                  width: 64,
+                  height: 64,
+                  // In der Größe, in der es zu sehen ist, statt 1024.
+                  cacheWidth:
+                      (64 * MediaQuery.devicePixelRatioOf(context)).round()),
             ),
           ),
           const SizedBox(height: 8),
