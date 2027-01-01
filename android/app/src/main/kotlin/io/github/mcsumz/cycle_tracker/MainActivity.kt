@@ -1,5 +1,6 @@
 package io.github.mcsumz.cycle_tracker
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -15,6 +16,26 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
         // Bis die App sagt, dass keine Sperre an ist.
         showPreview(false)
+        closeOthers()
+    }
+
+    /**
+     * Nach einem Update kann „Öffnen“ im Installationsprogramm die App neben dem
+     * Fenster starten, in dem das Update begann. Das alte geht dann zu, sonst
+     * wäre sie zweimal offen.
+     */
+    @Suppress("DEPRECATION") // taskId gibt es erst ab Android 10
+    private fun closeOthers() {
+        for (task in getSystemService(ActivityManager::class.java).appTasks) {
+            try {
+                val info = task.taskInfo
+                if (info.persistentId != taskId &&
+                    info.baseIntent.component?.className == javaClass.name
+                ) task.finishAndRemoveTask()
+            } catch (e: IllegalArgumentException) {
+                // Inzwischen von selbst zu.
+            }
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

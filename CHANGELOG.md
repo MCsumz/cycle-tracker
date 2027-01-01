@@ -2,6 +2,11 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.3 - 2027-01-01
+
+- Android: *Open* after an update should no longer leave the app open twice.
+- The calculation is unchanged.
+
 ## 0.9.2 - 2027-01-01
 
 - The keys for syncing now lie in the phone's own protected key storage instead of the app's settings. They move there by themselves and your phones stay connected.
