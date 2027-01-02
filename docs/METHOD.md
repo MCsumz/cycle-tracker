@@ -43,7 +43,7 @@ Basal temperature rises after ovulation. The rise counts as confirmed when
 - three consecutive readings are above the six before them, and
 - the third is at least 0.2 °C above. Otherwise a fourth has to be at least 0.1 °C above.
 
-Days are green from the day **after** the last reading needed, even in the very first cycle. Readings marked as disturbed do not count. If the temperature falls back again, the rise does not count (an infection, for example).
+Days are green from the day **after** the last reading needed, even in the very first cycle. Readings marked as disturbed do not count. If the temperature falls back again for three readings in a row within nine days of the first high one, the rise does not count (an infection, for example).
 
 With at least six readings in a cycle, the calendar **no longer** gives green after ovulation, only the confirmed rise does.
 

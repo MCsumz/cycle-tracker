@@ -205,7 +205,9 @@ class AppLock extends ChangeNotifier {
   /// Sperrt nach längerer Abwesenheit.
   bool _lockIfAway() {
     if (_left == null || _background || _asking) return false;
-    if (enabled && _now().difference(_left!) >= grace) _locked = true;
+    final away = _now().difference(_left!);
+    // Unter null, wenn inzwischen jemand die Uhr zurückgestellt hat.
+    if (enabled && (away >= grace || away.isNegative)) _locked = true;
     _left = null;
     return _locked;
   }

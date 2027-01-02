@@ -2,6 +2,15 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.7 - 2027-01-02
+
+- Android: reminders stay. When the app was still open from the day before, a reminder could disappear the moment it came, so nobody saw it.
+- Android: reminders come at the time you set. They could be up to an hour late.
+- The reminder to measure goes away once today's temperature is logged.
+- App lock: it also locks when the phone's clock was set back meanwhile.
+- Android: no bright frame around the app when a keyboard is connected.
+- The calculation is unchanged.
+
 ## 0.9.6 - 2027-01-02
 
 - Dark design: errors are in a strong red instead of a pale pink, and messages at the bottom are dark grey instead of a glaring white bar.

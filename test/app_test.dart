@@ -40,7 +40,8 @@ class FakeNotifier implements Notifier {
   Future<bool> askPermission() async => allowed;
 
   @override
-  Future<void> replaceAll(List<Reminder> reminders, AppLocalizations l) async =>
+  Future<void> replaceAll(List<Reminder> reminders, AppLocalizations l,
+          {List<Reminder> done = const []}) async =>
       planned = reminders;
 }
 
@@ -643,6 +644,24 @@ void main() {
     expect(await create().checkPin('1234'), isTrue);
     expect(await create().checkPin('0000'), isFalse);
     expect(create().waitUntil, isNull);
+  });
+
+  test('Sperre: nach kurzem Blick weg offen, nach zurückgestellter Uhr zu',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final lock = AppLock(await SharedPreferences.getInstance(),
+        biometrics: biometrics, now: () => clock);
+    await lock.setPin('1234');
+    void away(Duration time) {
+      lock.onLifecycle(AppLifecycleState.hidden);
+      clock = clock.add(time);
+      lock.onLifecycle(AppLifecycleState.resumed);
+    }
+
+    away(const Duration(seconds: 10));
+    expect(lock.locked, isFalse);
+    away(const Duration(hours: -2));
+    expect(lock.locked, isTrue);
   });
 
   test('Sperre: Abfrage beim Einrichten lässt nichts verdeckt', () async {
