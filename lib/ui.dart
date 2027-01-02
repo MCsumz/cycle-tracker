@@ -45,7 +45,7 @@ class AppColors {
 
   /// Für kleine Symbole auf dem Hintergrund.
   Color get redIcon => dark ? const Color(0xFFFF8095) : red;
-  Color get none => dark ? const Color(0xFF3A3336) : const Color(0xFFEDE6E8);
+  Color get none => dark ? const Color(0xFF363636) : const Color(0xFFEDE6E8);
   Color get egg => dark ? const Color(0xFFFFC857) : const Color(0xFFE09A00);
 
   Color strong(DayColor c) => switch (c) {
@@ -67,7 +67,7 @@ ThemeData buildTheme(Brightness b, [Accent accent = Accent.rose]) =>
 
 ThemeData _build(Brightness b, Accent accent) {
   final dark = b == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(
+  var scheme = ColorScheme.fromSeed(
       seedColor: accent.color,
       // Das Rot von Material ist im Dunkeln ein blasses Rosa.
       error: dark ? const Color(0xFFFF5449) : null,
@@ -83,6 +83,24 @@ ThemeData _build(Brightness b, Accent accent) {
           : accent == Accent.rose
               ? const Color(0xFFBF2354)
               : accent.color);
+  if (dark) {
+    // Aus Rosa macht Material im Dunkeln Braun, darum reines Grau.
+    scheme = scheme.copyWith(
+      surface: const Color(0xFF121212),
+      onSurface: const Color(0xFFF5F5F5),
+      onSurfaceVariant: const Color(0xFFC4C4C4),
+      surfaceContainerLowest: const Color(0xFF0C0C0C),
+      surfaceContainerLow: const Color(0xFF1C1C1C),
+      surfaceContainer: const Color(0xFF202020),
+      surfaceContainerHigh: const Color(0xFF262626),
+      surfaceContainerHighest: const Color(0xFF333333),
+      outline: const Color(0xFF8C8C8C),
+      outlineVariant: const Color(0xFF404040),
+      tertiaryContainer: const Color(0xFF333333),
+      onTertiaryContainer: const Color(0xFFF5F5F5),
+      surfaceTint: Colors.transparent,
+    );
+  }
   final theme = ThemeData(
     colorScheme: scheme,
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
@@ -195,6 +213,7 @@ extension Format on AppLocalizations {
         Reason.noPeriod => reasonNoPeriod,
         Reason.special => reasonSpecial,
         Reason.tempConfirmed => reasonTempConfirmed,
+        Reason.tempDropped => reasonTempDropped,
         Reason.longerThanAll => reasonLongerThanAll,
         Reason.calendarAfter => reasonCalendarAfter,
         Reason.calendarBefore => reasonCalendarBefore,
@@ -320,7 +339,12 @@ class Hint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: s.onTertiaryContainer),
+          Icon(icon,
+              size: 20,
+              // Auf dem Grau macht erst die Farbe es zum Hinweis.
+              color: s.brightness == Brightness.dark
+                  ? s.primary
+                  : s.onTertiaryContainer),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

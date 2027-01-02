@@ -24,6 +24,7 @@
   "reasonNoPeriod": "Az első beírt menstruáció előtt.",
   "reasonSpecial": "Különleges helyzet bekapcsolva (szoptatás, szülés vagy hormonok után): nincsenek zöld napok.",
   "reasonTempConfirmed": "A hőmérséklet-emelkedés igazolt, a peteérés tehát valószínűleg lezajlott. Garancia nincs.",
+  "reasonTempDropped": "A hőmérséklet újra leesett. Piros, amíg ismét magasabb nem lesz.",
   "reasonLongerThanAll": "Ez a ciklus hosszabb minden korábbinál. A peteérés eltolódhatott.",
   "reasonCalendarAfter": "A naptár szerint a peteérés valószínűleg lezajlott. Mérve nem volt. Garancia nincs.",
   "reasonCalendarBefore": "Korai ciklusnap, a naptár szerint még a termékeny időszak előtt. Garancia nincs.",

@@ -428,6 +428,46 @@ void main() {
       expect(at(a, 15).current!.shift, isNull);
     });
 
+    test('fällt die Temperatur wieder, ist es rot, bis sie neu steigt', () {
+      AppData rise(List<int> after) {
+        final a = history([]);
+        temps(a, 6, [...low, 3670, 3672, 3675, ...after]); // frei ab Tag 18
+        return a;
+      }
+
+      // Ein Ausrutscher kostet nur die Tage bis zur nächsten hohen Messung.
+      expect(colors(rise([3670, 3645, 3671]), 20, 17, 20), 'RGRG');
+      expect(at(rise([3670, 3645]), 19).info(day(history([]), 19)).reason,
+          Reason.tempDropped);
+      // Ohne neue Messung bleibt es rot, auch in der Prognose.
+      expect(colors(rise([3670, 3645]), 22, 18, 30), 'G${'R' * 12}');
+      expect(at(rise([3670, 3645]), 22).info(day(history([]), 22)).confirmed,
+          isFalse);
+      // Zwei tiefe nacheinander, dann wieder hoch.
+      expect(colors(rise([3645, 3645, 3671]), 21, 17, 21), 'RRRGG');
+      // Drei heben den Anstieg auf wie bisher.
+      final a = rise([3645, 3645, 3645]);
+      expect(at(a, 20).current!.shift, isNull);
+      // Gestört zählt weder als Rückfall noch als neuer Anstieg.
+      final b = rise([3670]);
+      log(b, 19, const DayLog(tempCenti: 3640, disturbed: true));
+      expect(colors(b, 20, 18, 20), 'GGG');
+      final c = rise([3670, 3645]);
+      log(c, 20, const DayLog(tempCenti: 3680, disturbed: true));
+      expect(colors(c, 20, 18, 20), 'GRR');
+      // Kurz vor der Periode sinkt sie ohnehin.
+      final d = rise([for (var i = 18; i <= 24; i++) 3670, 3645, 3645]);
+      expect(colors(d, 26, 18, 26), 'G' * 9);
+    });
+
+    test('ein Rückfall macht auch mit Verlauf keinen künftigen Tag grün', () {
+      final a = history(year);
+      temps(a, 6, [...low, 3670, 3672, 3675, 3670]);
+      expect(colors(a, 18, 19, 60), contains('G'));
+      log(a, 19, const DayLog(tempCenti: 3645));
+      expect(colors(a, 19, 19, 110), isNot(contains('G')));
+    });
+
     test('wer misst, bekommt ohne Anstieg kein Grün vom Kalender', () {
       final a = history(year);
       temps(a, 8, low);

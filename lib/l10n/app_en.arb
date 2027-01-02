@@ -31,6 +31,7 @@
   "reasonNoPeriod": "Before the first recorded period.",
   "reasonSpecial": "Special situation is on (breastfeeding, after birth or hormones): no green days.",
   "reasonTempConfirmed": "The temperature rise is confirmed, so ovulation is probably over. No guarantee.",
+  "reasonTempDropped": "The temperature has dropped again. Red until it is higher again.",
   "reasonLongerThanAll": "This cycle is longer than all before. Ovulation may have shifted.",
   "reasonCalendarAfter": "By the calendar, ovulation is probably over. It was not measured. No guarantee.",
   "reasonCalendarBefore": "Early cycle day, by the calendar still before the fertile window. No guarantee.",

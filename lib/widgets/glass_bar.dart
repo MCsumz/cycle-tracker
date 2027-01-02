@@ -298,7 +298,7 @@ class _GlassBarState extends State<GlassBar>
               ? [
                   Color.lerp(const Color(0xFF403C3E), accent, .05)!
                       .withValues(alpha: inDark),
-                  Color.lerp(const Color(0xFF252223), accent, .03)!
+                  Color.lerp(const Color(0xFF232323), accent, .03)!
                       .withValues(alpha: inDark),
                 ]
               : [
@@ -338,7 +338,7 @@ class _GlassBarState extends State<GlassBar>
             repaint: _motion,
             lens: (size) => (shape: _lens.shape(size), lift: _lens.lift),
             tint: dark
-                ? Color.lerp(const Color(0xFF221E20), scheme.primary, .05)!
+                ? Color.lerp(const Color(0xFF1E1E1E), scheme.primary, .05)!
                 : Color.lerp(Colors.white, scheme.primary, .05)!,
             tintAmount: dark ? .5 : .42,
           )

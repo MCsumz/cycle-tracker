@@ -91,9 +91,13 @@ class CyclesScreen extends StatelessWidget {
                           height: 180,
                           child: DrawIn(child: TempChart(cycle: e.current!))),
                       const SizedBox(height: 8),
-                      Text(e.current!.shift != null
-                          ? l.riseConfirmed(e.current!.shift!.confirmedDay)
-                          : l.riseMissing),
+                      Text(e.current!.shift == null
+                          ? l.riseMissing
+                          : e.current!.droppedOn(
+                                  daysBetween(e.current!.start, e.today) + 1)
+                              ? l.reasonTempDropped
+                              : l.riseConfirmed(
+                                  e.current!.shift!.confirmedDay)),
                     ],
                   ),
           ),

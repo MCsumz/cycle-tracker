@@ -17,6 +17,7 @@ enum Reason {
   noPeriod,
   special,
   tempConfirmed,
+  tempDropped,
   longerThanAll,
   calendarAfter,
   calendarBefore,
@@ -113,6 +114,27 @@ class TempShift {
   /// Zyklustag der Messung, mit der die Auswertung abgeschlossen ist.
   final int confirmedDay;
   final int coverline;
+
+  /// So viele Tage nach der ersten höheren Messung zählt ein Rückfall noch.
+  /// Später sinkt die Temperatur oft schon vor der nächsten Periode.
+  static const watch = 9;
+
+  /// Ob an Zyklustag [n] die Temperatur wieder gefallen und seither nicht neu
+  /// gestiegen ist. Eine einzelne tiefe Messung kann ein Ausrutscher sein, aber
+  /// auch der Anfang eines Rückfalls, und das weiß man erst danach.
+  bool droppedOn(int n, List<Reading> readings) {
+    var dropped = false;
+    for (final r in readings) {
+      if (r.day > n) break;
+      if (r.day <= confirmedDay) continue;
+      if (r.centi > coverline) {
+        dropped = false;
+      } else if (r.day <= firstHighDay + watch) {
+        dropped = true;
+      }
+    }
+    return dropped;
+  }
 }
 
 class Reading {
@@ -145,7 +167,7 @@ TempShift? findTempShift(List<Reading> r) {
     var lows = 0;
     var relapsed = false;
     for (var k = done + 1; k < r.length; k++) {
-      if (r[k].day > r[i].day + 9) break;
+      if (r[k].day > r[i].day + TempShift.watch) break;
       lows = r[k].centi <= cover ? lows + 1 : 0;
       if (lows >= 3) {
         relapsed = true;
@@ -209,6 +231,8 @@ class Cycle {
 
   /// Als ungewöhnlich markiert: Grün nur nach Temperatur.
   final bool unusual;
+
+  bool droppedOn(int n) => shift?.droppedOn(n, readings) ?? false;
 }
 
 class DayInfo {
@@ -454,7 +478,9 @@ class CycleEngine {
     final from = c.greenFrom;
     if (from != null && n >= from) {
       if (c.shift != null) {
-        return (DayColor.green, Reason.tempConfirmed);
+        return c.droppedOn(n)
+            ? (DayColor.red, Reason.tempDropped)
+            : (DayColor.green, Reason.tempConfirmed);
       }
       if (n > c.limit!) {
         return (DayColor.red, Reason.longerThanAll);
@@ -517,7 +543,11 @@ class CycleEngine {
     final predicted = inNext && day <= periodLength;
     final running = !inNext && c.period.end == null && day <= periodLength;
 
-    final (color, reason) = _forecastColor(date, c, n);
+    var (color, reason) = _forecastColor(date, c, n);
+    // Ist der Anstieg gerade fraglich, dann auch alles, was auf ihm aufbaut.
+    if (color == DayColor.green && c.droppedOn(n)) {
+      (color, reason) = (DayColor.red, Reason.tempDropped);
+    }
     return DayInfo(
       date: date,
       color: color,

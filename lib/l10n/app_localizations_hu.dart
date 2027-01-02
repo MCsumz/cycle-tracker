@@ -91,6 +91,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hőmérséklet-emelkedés igazolt, a peteérés tehát valószínűleg lezajlott. Garancia nincs.';
 
   @override
+  String get reasonTempDropped =>
+      'A hőmérséklet újra leesett. Piros, amíg ismét magasabb nem lesz.';
+
+  @override
   String get reasonLongerThanAll =>
       'Ez a ciklus hosszabb minden korábbinál. A peteérés eltolódhatott.';
 

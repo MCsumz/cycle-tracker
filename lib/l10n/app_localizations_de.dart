@@ -92,6 +92,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Temperaturanstieg ist bestätigt, der Eisprung ist also wahrscheinlich vorbei. Ohne Garantie.';
 
   @override
+  String get reasonTempDropped =>
+      'Die Temperatur ist wieder gefallen. Rot, bis sie wieder höher ist.';
+
+  @override
   String get reasonLongerThanAll =>
       'Der Zyklus ist länger als alle bisherigen. Der Eisprung kann sich verschoben haben.';
 

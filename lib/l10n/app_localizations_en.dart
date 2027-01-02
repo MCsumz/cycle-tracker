@@ -91,6 +91,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The temperature rise is confirmed, so ovulation is probably over. No guarantee.';
 
   @override
+  String get reasonTempDropped =>
+      'The temperature has dropped again. Red until it is higher again.';
+
+  @override
   String get reasonLongerThanAll =>
       'This cycle is longer than all before. Ovulation may have shifted.';
 

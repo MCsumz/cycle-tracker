@@ -244,6 +244,12 @@ abstract class AppLocalizations {
   /// **'The temperature rise is confirmed, so ovulation is probably over. No guarantee.'**
   String get reasonTempConfirmed;
 
+  /// No description provided for @reasonTempDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'The temperature has dropped again. Red until it is higher again.'**
+  String get reasonTempDropped;
+
   /// No description provided for @reasonLongerThanAll.
   ///
   /// In en, this message translates to:

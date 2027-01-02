@@ -24,6 +24,7 @@
   "reasonNoPeriod": "Vor der ersten eingetragenen Periode.",
   "reasonSpecial": "Besondere Situation aktiv (Stillzeit, nach Geburt oder Hormonen): keine grünen Tage.",
   "reasonTempConfirmed": "Der Temperaturanstieg ist bestätigt, der Eisprung ist also wahrscheinlich vorbei. Ohne Garantie.",
+  "reasonTempDropped": "Die Temperatur ist wieder gefallen. Rot, bis sie wieder höher ist.",
   "reasonLongerThanAll": "Der Zyklus ist länger als alle bisherigen. Der Eisprung kann sich verschoben haben.",
   "reasonCalendarAfter": "Laut Kalender ist der Eisprung wahrscheinlich vorbei. Gemessen wurde er nicht. Ohne Garantie.",
   "reasonCalendarBefore": "Früher Zyklustag, laut Kalender noch vor der fruchtbaren Zeit. Ohne Garantie.",

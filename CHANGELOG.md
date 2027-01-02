@@ -2,6 +2,11 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.8 - 2027-01-02
+
+- Stricter after a temperature rise: if the temperature drops again, days are red at once, until it is higher again. Until now they stayed green unless it was low three times in a row. No day is green that was not green before.
+- Dark design: neutral dark grey instead of a brownish tone, also in the hint boxes.
+
 ## 0.9.7 - 2027-01-02
 
 - Android: reminders stay. When the app was still open from the day before, a reminder could disappear the moment it came, so nobody saw it.

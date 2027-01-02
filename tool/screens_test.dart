@@ -250,6 +250,14 @@ void main() {
       await t.pumpAndSettle();
     });
   });
+  testWidgets('hint in the dark', (t) async {
+    final s = await demo(18, temps: true);
+    await s.setSpecialSituation(true);
+    await shot(t, s, 'hint-dark', dark: true, act: () async {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -700));
+      await t.pumpAndSettle();
+    });
+  });
   testWidgets('error and message in the dark', (t) async {
     final s = await demo(12);
     await shot(t, s, 'error-dark', tab: 'Calendar', dark: true, act: () async {
