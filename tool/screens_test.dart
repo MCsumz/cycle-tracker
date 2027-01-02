@@ -250,6 +250,25 @@ void main() {
       await t.pumpAndSettle();
     });
   });
+  testWidgets('error and message in the dark', (t) async {
+    final s = await demo(12);
+    await shot(t, s, 'error-dark', tab: 'Calendar', dark: true, act: () async {
+      await t.tap(find.text('23'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).first, '20');
+    });
+    Navigator.of(t.element(find.byType(TextField).first)).pop();
+    await t.pumpAndSettle();
+    ScaffoldMessenger.of(t.element(find.byType(Scaffold).first)).showSnackBar(
+        SnackBar(
+            content: const Text('This file holds no data of Cycle Tracker'),
+            action: SnackBarAction(label: 'Log', onPressed: () {})));
+    debugDisableShadows = false;
+    await t.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('../docs/screens/message-dark.png'));
+    debugDisableShadows = true;
+  });
   for (final language in ['de', 'hu']) {
     testWidgets('home $language', (t) async {
       final s = await demo(18, temps: true, language: language);

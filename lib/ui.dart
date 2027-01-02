@@ -66,8 +66,14 @@ ThemeData buildTheme(Brightness b, [Accent accent = Accent.rose]) =>
     _themes[(b, accent)] ??= _build(b, accent);
 
 ThemeData _build(Brightness b, Accent accent) {
+  final dark = b == Brightness.dark;
   final scheme = ColorScheme.fromSeed(
       seedColor: accent.color,
+      // Das Rot von Material ist im Dunkeln ein blasses Rosa.
+      error: dark ? const Color(0xFFFF5449) : null,
+      onError: dark ? Colors.black : null,
+      errorContainer: dark ? const Color(0xFF8C1410) : null,
+      onErrorContainer: dark ? Colors.white : null,
       brightness: b,
       dynamicSchemeVariant: accent == Accent.graphite
           ? DynamicSchemeVariant.neutral
@@ -77,13 +83,12 @@ ThemeData _build(Brightness b, Accent accent) {
           : accent == Accent.rose
               ? const Color(0xFFBF2354)
               : accent.color);
-  return ThemeData(
+  final theme = ThemeData(
     colorScheme: scheme,
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     scaffoldBackgroundColor: b == Brightness.light
         ? accent == Accent.rose
             ? const Color(0xFFFFF8F9)
@@ -108,6 +113,18 @@ ThemeData _build(Brightness b, Accent accent) {
             b == Brightness.light ? Brightness.dark : Brightness.light,
         statusBarBrightness: b,
       ),
+    ),
+  );
+  return theme.copyWith(
+    // Im Dunkeln kein weißer Balken.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: dark ? const Color(0xFF333333) : const Color(0xFF2B2B2B),
+      // Mit der Schrift der App.
+      contentTextStyle: theme.textTheme.bodyMedium!
+          .copyWith(color: Colors.white, fontSize: 14, height: 1.43),
+      actionTextColor: dark ? scheme.primary : scheme.inversePrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
   );
 }

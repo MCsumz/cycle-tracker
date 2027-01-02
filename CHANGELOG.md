@@ -2,6 +2,11 @@
 
 Always update all phones: older versions may not know newer entries and could show green days where the current version shows red.
 
+## 0.9.6 - 2027-01-02
+
+- Dark design: errors are in a strong red instead of a pale pink, and messages at the bottom are dark grey instead of a glaring white bar.
+- The calculation is unchanged.
+
 ## 0.9.5 - 2027-01-01
 
 - The window of a day, and the one for updates, can be swiped down from anywhere, not only at the handle.

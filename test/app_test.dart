@@ -892,6 +892,10 @@ void main() {
           (c.colorScheme.primary, c.scaffoldBackgroundColor),
           (c.colorScheme.primary, c.colorScheme.onPrimary),
           (Accent.values[a.index].color, Colors.white),
+          (c.colorScheme.error, c.colorScheme.surfaceContainerLow),
+          (c.colorScheme.error, c.colorScheme.onError),
+          (Colors.white, c.snackBarTheme.backgroundColor!),
+          (c.snackBarTheme.actionTextColor!, c.snackBarTheme.backgroundColor!),
         ]) {
           final l = [x.computeLuminance(), y.computeLuminance()]..sort();
           expect((l[1] + .05) / (l[0] + .05), greaterThan(4.5),
